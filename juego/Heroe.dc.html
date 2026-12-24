@@ -686,7 +686,7 @@ class Component extends DCLogic {
     var cells = [], count = {};
     var push = function (cell, group) {
       count[group] = (count[group] || 0) + 1;
-      if (tab === group || (tab === 'all' && group !== 'use' && group !== 'book' && group !== 'quest')) cells.push(cell);
+      if (tab === group || tab === 'all') cells.push(cell);
     };
     var cell = function (o) {
       var on = sel && sel.kind === o.kind && sel.id === o.id && !sel.slot;
@@ -705,7 +705,7 @@ class Component extends DCLogic {
     c.books.forEach(function (id) { books[id] = (books[id] || 0) + 1; });
     Object.keys(books).forEach(function (id) { var b = BOOKS[id]; push(cell({ kind: 'book', id: id, icon: b.icon, name: b.name, qty: books[id], color: '#c9a6ff', ok: canUse(h, b.cls) }), 'book'); });
     questItems(c).forEach(function (q) { push(cell({ kind: 'quest', id: q.name, icon: q.icon, name: q.name, qty: 1, color: 'var(--md-extended-color-ember)', ok: true }), 'quest'); });
-    count.all = (count.weapon || 0) + (count.armor || 0) + (count.jewel || 0);
+    count.all = ['weapon', 'armor', 'jewel', 'use', 'book', 'quest'].reduce(function (n, k) { return n + (count[k] || 0); }, 0);
     var tabs = TABS.map(function (t) {
       var on = tab === t[0];
       return { label: t[1] + ' (' + (count[t[0]] || 0) + ')', bg: on ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-container-high)', fg: on ? 'var(--md-sys-color-on-primary)' : 'var(--md-sys-color-on-surface)', pick: function () { set({ tab: t[0], only: null, sel: null }); } };

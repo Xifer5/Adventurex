@@ -58,5 +58,38 @@
     else if (!ev.shiftKey && (at === last || !dialog.contains(at))) { ev.preventDefault(); first.focus(); }
   });
 
+  // Botón «atrás» del teléfono: cierra lo que esté abierto. Si no hay nada, avisa antes de salir.
+  var armed = false;
+  function shown(e) { return e && !e.disabled && e.getClientRects().length; }
+  function arm() { if (!armed) { armed = true; history.pushState({ valdren: 1 }, ''); } }
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    document.addEventListener('pointerup', arm, true);
+    window.addEventListener('popstate', function () {
+      armed = false;
+      var dialog = topDialog(), menu = document.querySelector('.mn-chips');
+      var close = Array.prototype.find.call((dialog || document).querySelectorAll('[data-esc]'), function (b) { return shown(b) && !b.closest('.mp-toast'); });
+      var back = close || (!dialog && document.querySelector('.hv-head [data-esc]'));
+      var story = dialog && dialog.querySelector('.rd-back');
+      if (shown(back)) { back.click(); arm(); return; }
+      if (dialog || menu || document.querySelector('.screen')) { if (shown(story)) story.click(); arm(); return; }
+      var note = document.createElement('div');
+      note.className = 'fx-exit'; note.setAttribute('role', 'status'); note.textContent = 'Pulsa «atrás» otra vez para salir';
+      document.body.appendChild(note);
+      setTimeout(function () { note.remove(); arm(); }, 2500);
+    });
+  }
+
+  // Historia: deslizar pasa de página.
+  var from = null;
+  document.addEventListener('touchstart', function (ev) { from = ev.target.closest && ev.target.closest('.rd-body') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
+  document.addEventListener('touchend', function (ev) {
+    if (!from) return;
+    var dx = ev.changedTouches[0].clientX - from[0], dy = ev.changedTouches[0].clientY - from[1];
+    from = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    var button = document.querySelector(dx < 0 ? '.rd-next' : '.rd-back');
+    if (shown(button)) button.click();
+  }, { passive: true });
+
   new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
 })();

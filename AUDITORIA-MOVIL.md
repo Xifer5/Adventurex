@@ -15,27 +15,27 @@ Versión 9, 24 de diciembre de 2026. Revisado en navegador simulando un teléfon
 - [x] **A4. La guía del combate tapa a los enemigos.** En 360×640 no se ve ninguno. Arreglo: ponerla sobre el panel de acciones o como franja de una línea.
 
 ## 2. Cuesta usarlo
-- [ ] **B1. Tienda: se ven 2 o 3 artículos.** El panel ocupa como mucho un tercio de la pantalla. Arreglo M3: hoja inferior que se pueda expandir a pantalla completa.
-- [ ] **B2. Tienda: lista larga sin filtros.** Arreglo: chips de filtro (Armas, Armaduras, Libros, Consumibles) y nombres sin el «Comprar:» repetido.
-- [ ] **B3. Mapa pequeño.** Con la tienda abierta, en 360 px las casillas son diminutas y no hay zoom. Arreglo: casilla mínima, arrastrar para moverse y botón «centrar en mi héroe».
-- [ ] **B4. Cabecera del mapa en tres filas.** «Terminar el día» ocupa una sola. Arreglo M3: barra superior compacta y esa acción como botón flotante (FAB).
-- [ ] **B5. Aviso que tapa el mapa hasta que lo cierras.** Arreglo M3: snackbar que desaparece solo.
-- [ ] **B6. Barra inferior sin iconos.** M3 pide icono y etiqueta en Lugar, Grupo, Lugares y Diario.
-- [ ] **B7. Huecos «Libre» ocupan sitio** y el nombre se recorta («Bra…») en 360 px. Arreglo: mostrar solo los héroes que tienes.
-- [ ] **B8. Cabecera del combate en dos filas,** con «Huir» junto a Registro y Sonido. Arreglo: dejar a mano velocidad y registro, y llevar Huir y Sonido a un menú.
+- [x] **B1. Tienda: se ven 2 o 3 artículos.** El panel ocupa como mucho un tercio de la pantalla. Arreglo M3: hoja inferior que se pueda expandir a pantalla completa.
+- [x] **B2. Tienda: lista larga sin filtros.** Arreglo: chips de filtro (Armas, Armaduras, Libros, Consumibles) y nombres sin el «Comprar:» repetido.
+- [x] **B3. Mapa pequeño.** Con la tienda abierta, en 360 px las casillas son diminutas y no hay zoom. Arreglo: casilla mínima, arrastrar para moverse y botón «centrar en mi héroe».
+- [x] **B4. Cabecera del mapa en tres filas.** «Terminar el día» ocupa una sola. Arreglo M3: barra superior compacta y esa acción como botón flotante (FAB).
+- [x] **B5. Aviso que tapa el mapa hasta que lo cierras.** Arreglo M3: snackbar que desaparece solo.
+- [x] **B6. Barra inferior sin iconos.** M3 pide icono y etiqueta en Lugar, Grupo, Lugares y Diario.
+- [x] **B7. Huecos «Libre» ocupan sitio** y el nombre se recorta («Bra…») en 360 px. Arreglo: mostrar solo los héroes que tienes.
+- [x] **B8. Cabecera del combate en dos filas,** con «Huir» junto a Registro y Sonido. Arreglo: dejar a mano velocidad y registro, y llevar Huir y Sonido a un menú.
 
 ## 3. Adaptarlo a teléfono
-- [ ] **C1. El botón «atrás» de Android sale del juego.** Debería cerrar la ventana o volver a la pantalla anterior.
-- [ ] **C2. No se puede instalar como app.** Falta manifiesto e icono para «Añadir a pantalla de inicio» y abrir sin barra del navegador.
-- [ ] **C3. Gestos del navegador.** Deslizar hacia abajo puede recargar la página; mantener pulsado puede seleccionar texto.
-- [ ] **C4. Muescas y barra de gestos.** No se reservan los márgenes seguros ni se tiñe la barra del navegador.
+- [x] **C1. El botón «atrás» de Android sale del juego.** Debería cerrar la ventana o volver a la pantalla anterior.
+- [x] **C2. No se puede instalar como app.** Falta manifiesto e icono para «Añadir a pantalla de inicio» y abrir sin barra del navegador.
+- [x] **C3. Gestos del navegador.** Deslizar hacia abajo puede recargar la página; mantener pulsado puede seleccionar texto.
+- [x] **C4. Muescas y barra de gestos.** No se reservan los márgenes seguros ni se tiñe la barra del navegador.
 
 ## 4. Detalle y acabado M3
-- [ ] **D1. Mochila: «Todo (0)» junto a «Consumibles (3)».** La cuenta no cuadra.
-- [ ] **D2. Texto de 11 px** en etiquetas de enemigos, versión y ficha. Subir a 12 px como mínimo.
-- [ ] **D3. Opciones con botones «Sí / No».** M3 usa interruptores.
-- [ ] **D4. Dificultad en dos filas.** Usar chips más compactos.
-- [ ] **D5. Historia:** pasar página deslizando, además del botón.
+- [x] **D1. Mochila: «Todo (0)» junto a «Consumibles (3)».** La cuenta no cuadra.
+- [x] **D2. Texto de 11 px** en etiquetas de enemigos, versión y ficha. Subir a 12 px como mínimo.
+- [x] **D3. Opciones con botones «Sí / No».** M3 usa interruptores.
+- [x] **D4. Dificultad en dos filas.** Usar chips más compactos.
+- [x] **D5. Historia:** pasar página deslizando, además del botón.
 
 ## Orden sugerido
 1. Bloque 1 (A1 a A4).
@@ -44,3 +44,9 @@ Versión 9, 24 de diciembre de 2026. Revisado en navegador simulando un teléfon
 4. Lo demás.
 
 Cada bloque se comprueba con capturas en los tres tamaños y después en tu teléfono.
+
+## Estado (versión 11)
+Todo lo anterior está hecho y probado en navegador con pantalla táctil simulada. Falta probarlo en un teléfono real,
+sobre todo: instalación en la pantalla de inicio, botón «atrás» de Android, muescas y Safari de iPhone.
+- B3: el mapa se arrastra y se centra; no hay zoom con los dedos propio.
+- B8: la cabecera del combate sigue en dos filas en vertical, ahora con tres botones.

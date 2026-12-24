@@ -162,6 +162,12 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .screen .pre{left:6px;top:6px;right:calc(min(360px,45%) + 6px)}
 .screen .wide,.screen .last{display:none}
 }
+.screen .more{display:none}
+@media (max-width:839px), (max-height:500px) and (orientation:landscape){
+.screen .more{display:inline-block;min-width:48px}
+.screen .tools .xtra{display:none}
+.screen .tools.open .xtra{display:inline-block}
+}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </helmet>
@@ -180,8 +186,8 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </div>
 </sc-for>
 </div>
-<div class="tools" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
-<sc-if value="{{canFlee}}" hint-placeholder-val="{{false}}"><button onClick="{{flee}}" style="min-height: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-error); background: var(--md-sys-color-error-container); font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">Huir</button></sc-if>
+<div class="{{toolsClass}}" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<sc-if value="{{canFlee}}" hint-placeholder-val="{{false}}"><button class="xtra" onClick="{{flee}}" style="min-height: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-error); background: var(--md-sys-color-error-container); font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">Huir</button></sc-if>
 <sc-if value="{{standalone}}" hint-placeholder-val="{{true}}">
 <button class="btn btn-outlined" onClick="{{toggleMenu}}" aria-expanded="{{menuOn}}" style="padding: 0 16px">Práctica ▾</button>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
@@ -196,8 +202,9 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </sc-if>
 </sc-if>
 <button onClick="{{toggleLog}}" aria-pressed="{{logOn}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 10px; font-size: var(--md-sys-typescale-body-medium-size)">Registro</button>
-<button onClick="{{toggleSound}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 10px; font-size: var(--md-sys-typescale-body-medium-size)">{{soundLabel}}</button>
+<button onClick="{{toggleSound}}" class="btn btn-outlined xtra" style="min-height: 48px; padding: 0 10px; font-size: var(--md-sys-typescale-body-medium-size)">{{soundLabel}}</button>
 <button onClick="{{cycleSpeed}}" aria-label="Velocidad de animación" class="btn btn-outlined" style="min-height: 48px; font-size: var(--md-sys-typescale-body-medium-size)">{{speedLabel}}</button>
+<button class="btn btn-outlined more" aria-label="Más opciones" aria-expanded="{{more}}" onClick="{{toggleMore}}">⋮</button>
 </div>
 </header>
 
@@ -1611,6 +1618,7 @@ class Component extends DCLogic {
         if (sp && !sp.timer) sp.timer = setTimeout(function () { if (g.speech === sp) { g.speech = null; self.refresh(); } }, Math.max(0, sp.until - Date.now()));
         return g.speech && !g.over ? { who: g.speech.who, text: g.speech.text, ok: function () { g.speech = null; self.refresh(); } } : false; })(),
       tip: this.tip(),
+      toolsClass: this.more ? 'tools open' : 'tools', more: this.more ? 'true' : 'false', toggleMore: function () { self.more = !self.more; self.refresh(); },
       toggleLog: toggleLog, logOn: !!ui.log, lastLine: g.log.length ? g.log[0].text : '',
       soundLabel: this.muted ? 'Sin sonido' : 'Sonido',
       toggleSound: function () { self.muted = !self.muted; try { var p = JSON.parse(localStorage.getItem('brisaluz.ajustes')) || {}; p.sound = !self.muted; localStorage.setItem('brisaluz.ajustes', JSON.stringify(p)); } catch (e) {} self.refresh(); },

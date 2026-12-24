@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const port = Number(process.env.PORT) || 8765;
 const imagenes = require('./imagenes.json');
-const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   // El navegador pide huecos como {{map}} antes de que el motor los rellene.

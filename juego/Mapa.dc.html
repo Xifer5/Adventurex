@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161b2b">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icono-192.png">
 <title>Mapa de campaña</title>
 <link rel="stylesheet" href="./vendor/fonts.css">
 <link rel="stylesheet" href="./tokens.css">
@@ -132,6 +135,52 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mn-sub{margin:0}
 .mp-picks{padding:8px 16px;gap:8px}
 }
+.mp-fab,.mp-center,.mp-grow{display:none}
+.mp-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.mp .mp-filters button{flex:none;min-height:48px;padding:0 14px;border-radius:var(--md-sys-shape-corner-small);border:1px solid var(--md-sys-color-outline-variant);background:transparent;font-weight:800;font-size:var(--md-sys-typescale-body-medium-size)}
+.mp .mp-filters button[aria-pressed="true"]{background:var(--md-sys-color-primary-container);border-color:var(--md-sys-color-primary);color:var(--md-sys-color-primary-bright)}
+.mn .mn-switch{position:relative;min-width:64px;width:64px;border:0!important;background:transparent!important;font-size:0}
+.mn-switch::before{content:'';position:absolute;left:6px;top:50%;width:52px;height:32px;margin-top:-16px;box-sizing:border-box;border-radius:16px;border:2px solid var(--md-sys-color-outline);background:var(--md-sys-color-surface-container-highest)}
+.mn-switch::after{content:'';position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--md-sys-color-outline);transition:left .15s,width .15s}
+.mn-switch[aria-pressed="true"]::before{background:var(--md-sys-color-primary);border-color:var(--md-sys-color-primary)}
+.mn-switch[aria-pressed="true"]::after{left:30px;width:24px;height:24px;margin-top:-12px;background:var(--md-sys-color-on-primary)}
+/* Teléfono, en vertical u horizontal. */
+@media (max-width:839px), (max-height:500px) and (orientation:landscape){
+.mp .mp-end{display:none}
+.mp .mp-fab,.mp .mp-center{display:flex;position:absolute;right:8px;z-index:7;align-items:center;justify-content:center;border:2px solid var(--md-sys-color-primary);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary-bright);font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.mp .mp-fab{top:8px;min-height:48px;padding:0 16px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-body-medium-size)}
+.mp .mp-center{top:64px;width:48px;height:48px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-title-large-size)}
+.mp .mp-grow{display:block;flex:none;position:sticky;top:-10px;z-index:3;min-height:48px;margin:-10px 0 -6px;border:0;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-weight:800}
+.mp .mp-head .mp-res{width:auto;margin-left:0;flex:1 1 100%}
+.mp .mp-head{gap:2px 10px;padding:4px 10px}
+.mp .mp-map{width:max(100cqw,100cqh * 24 / 14,960px)}
+.mp .mp-empty{display:none!important}
+.mp .mp-grid:not(.big){grid-template-rows:auto minmax(0,1fr) fit-content(42%) auto auto}
+.mp .mp-filters{margin:-4px 0}
+.mp .mp-party{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.mp .mp-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--md-sys-typescale-label-medium-size)}
+.mp-tabs button::before{content:'';width:22px;height:22px;background:currentColor;mask:var(--i) center/contain no-repeat;-webkit-mask:var(--i) center/contain no-repeat}
+.mp-tab-lugar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+.mp-tab-grupo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 7M18 14.500c2 1 3 3 3 5.5'/%3E%3C/svg%3E")}
+.mp-tab-lugares{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'/%3E%3C/svg%3E")}
+.mp-tab-diario{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6'/%3E%3C/svg%3E")}
+.mp .mp-grid.big .mp-main,.mp .mp-grid.big .mp-party{display:none}
+.mp .mp-grid.big{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "panel" "tabs"}
+.mp .mn-chip{padding:0 10px}
+}
+@media (max-height:500px) and (orientation:landscape){
+.mp .mp-head .mp-res{flex:1 1 auto;margin-left:auto}
+.mp .mp-grid:not(.big){grid-template-rows:auto auto minmax(0,1fr) auto}
+.mp .mp-tabs button{flex-direction:row;gap:4px}
+.mp-tabs button::before{width:16px;height:16px}
+.mp .mp-grid.big{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head" "tabs" "panel"}
+}
+@media (max-width:479px){
+.mp .mp-picks [role="group"]{flex-wrap:nowrap!important;gap:4px!important;width:100%}
+.mp .mp-picks [role="group"] button{flex:1 1 auto;min-width:0;padding:0 4px!important;font-size:var(--md-sys-typescale-label-medium-size)}
+.mp .mn-chips .mn-chip{flex:1 1 auto;min-width:0;padding:0 4px;font-size:var(--md-sys-typescale-label-small-size)}
+.mp .mn-chips{gap:4px}
+}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </helmet>
@@ -145,7 +194,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 10 · 24 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 11 · 24 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>
@@ -192,8 +241,8 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </div>
 <div class="rd-foot">
 <button onClick="{{reader.skip}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 18px">{{reader.skipText}}</button>
-<button onClick="{{reader.back}}" disabled="{{reader.first}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 18px; margin-left: auto">Atrás</button>
-<button onClick="{{reader.next}}" disabled="{{reader.waiting}}" class="btn btn-filled" style="min-height: 48px; padding: 0 26px; font-size: var(--md-sys-typescale-body-large-size)">{{reader.nextText}}</button>
+<button onClick="{{reader.back}}" disabled="{{reader.first}}" class="btn btn-outlined rd-back" style="min-height: 48px; padding: 0 18px; margin-left: auto">Atrás</button>
+<button onClick="{{reader.next}}" disabled="{{reader.waiting}}" class="btn btn-filled rd-next" style="min-height: 48px; padding: 0 26px; font-size: var(--md-sys-typescale-body-large-size)">{{reader.nextText}}</button>
 </div>
 </div>
 </sc-if>
@@ -240,7 +289,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 
 <sc-if value="{{playing}}" hint-placeholder-val="{{true}}">
 <div class="mp-game">
-<div class="mp-grid">
+<div class="{{gridClass}}">
 <header class="mp-head">
 <div style="display: flex; align-items: baseline; gap: 10px"><h1>{{regionName}}</h1><span style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant)">Día {{day}}</span><span role="status" style="font-size: var(--md-sys-typescale-body-small-size); color: {{savedColor}}">{{savedText}}</span></div>
 <div class="mp-res">
@@ -254,6 +303,8 @@ body{margin:0;background:var(--md-sys-color-surface)}
 
 <main class="mp-main">
 <div class="mp-legend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--md-extended-color-danger)" stroke="#fff" stroke-width="2"></circle><path d="M7 7l10 10M17 7L7 17M6 14l4 4M18 14l-4 4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path></svg>Vigilado</span><span><img src="{{flagSrc}}" alt="">Tuyo</span></div>
+<button class="mp-fab" data-key="e" aria-label="Terminar el día" onClick="{{endDay}}">Fin del día</button>
+<button class="mp-center" aria-label="Centrar en mi héroe" onClick="{{recenter}}">◎</button>
 <div class="mp-stage">
 <div class="mp-map" style="outline: 2px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small); overflow: hidden">
 <img src="{{map}}" alt="Mapa de la región" style="position: absolute; inset: 0; width: 100%; height: 100%">
@@ -284,11 +335,12 @@ body{margin:0;background:var(--md-sys-color-surface)}
 
 <nav class="mp-tabs" aria-label="Panel">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
-<button data-key="{{t.key}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.name}}</button>
+<button class="mp-tab-{{t.id}}" data-key="{{t.key}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.name}}</button>
 </sc-for>
 </nav>
 
 <section class="mp-panel" aria-label="{{tabName}}">
+<button class="mp-grow" aria-expanded="{{big}}" onClick="{{grow}}">{{growText}}</button>
 <sc-if value="{{tabPlace}}" hint-placeholder-val="{{true}}">
 <div class="mp-info">
 <h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-body-large-size); color: var(--md-sys-color-primary)">{{place.title}}</h2>
@@ -298,6 +350,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div style="font-size: var(--md-sys-typescale-body-medium-size); line-height: 1.4"><div><b>Guardianes:</b> {{place.guard}}</div><div>{{place.rec}} · <b style="color: {{place.riskColor}}">{{place.risk}}</b></div></div>
 </sc-if>
 <div style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-extended-color-flare)">{{place.blocked}}</div></div></sc-if>
+<sc-if value="{{hasFilters}}" hint-placeholder-val="{{false}}"><div class="mp-filters" role="group" aria-label="Filtrar la lista"><sc-for list="{{filters}}" as="f" hint-placeholder-count="0"><button aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.name}}</button></sc-for></div></sc-if>
 <div class="mp-acts">
 <sc-if value="{{canFight}}" hint-placeholder-val="{{false}}">
 <button onClick="{{fightIt}}" style="min-height: 48px; border-radius: var(--md-sys-shape-corner-small); border: 2px solid var(--md-sys-color-error); background: var(--md-sys-color-error-container); font-weight: 800; font-size: var(--md-sys-typescale-body-large-size)">Combatir</button>
@@ -358,7 +411,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </button>
 </sc-for>
 <sc-for list="{{empty}}" as="e" hint-placeholder-count="3">
-<div style="min-height: 48px; border-radius: var(--md-sys-shape-corner-small); border: 1px dashed var(--md-sys-color-outline-variant); display: flex; align-items: center; justify-content: center; font-size: var(--md-sys-typescale-label-small-size); color: var(--md-sys-color-outline-muted)">Libre</div>
+<div class="mp-empty" style="min-height: 48px; border-radius: var(--md-sys-shape-corner-small); border: 1px dashed var(--md-sys-color-outline-variant); display: flex; align-items: center; justify-content: center; font-size: var(--md-sys-typescale-label-small-size); color: var(--md-sys-color-outline-muted)">Libre</div>
 </sc-for>
 </div>
 </div>
@@ -1271,16 +1324,16 @@ function actionsAt(c, n) {
   var hire = function (id, gold) { if (!has(c, id)) add('Reclutar a ' + HERO[id].name + ' (' + HERO[id].cls + ')', gold ? { gold: gold } : {}, function () { join(c, id); }); };
   var can = function (cost) { return c.gold >= (cost.gold || 0) && c.wood >= (cost.wood || 0) && c.crystal >= (cost.crystal || 0); };
   var price = function (cost) { return [cost.gold && cost.gold + ' oro', cost.wood && cost.wood + ' madera', cost.crystal && cost.crystal + ' cristal'].filter(Boolean).join(' · ') || 'Gratis'; };
-  var add = function (label, cost, run, off) {
-    out.push({ label: label, price: price(cost), off: !!off || !can(cost), run: function () { c.gold -= cost.gold || 0; c.wood -= cost.wood || 0; c.crystal -= cost.crystal || 0; run(); } });
+  var add = function (label, cost, run, off, cat) {
+    out.push({ cat: cat || 'Servicios', label: label, price: price(cost), off: !!off || !can(cost), run: function () { c.gold -= cost.gold || 0; c.wood -= cost.wood || 0; c.crystal -= cost.crystal || 0; run(); } });
   };
   var boost = function (key, value) { everyone(c).forEach(function (h) { h.bonus[key] = (h.bonus[key] || 0) + value; }); };
   var once = function (key, label, cost, run) { add(done(key) ? label + ' (hecho)' : label, cost, function () { c.node[key] = true; run(); }, done(key)); };
-  var buy = function (key, label, gold) { add(label + ' (tienes ' + (c.items[key] || 0) + ')', { gold: gold }, function () { c.items[key] = (c.items[key] || 0) + 1; }); };
-  var sell = function (id, cost) { var g = GEAR[id], sold = done('buy_' + id); add((sold ? 'Vendido: ' : 'Comprar: ') + g.name + ' (' + g.type + ')', sold ? {} : cost, function () { c.node['buy_' + id] = true; c.bag.push(id); note(c, g.name + ' va a la mochila.'); }, sold); };
+  var buy = function (key, label, gold) { add(label + ' (tienes ' + (c.items[key] || 0) + ')', { gold: gold }, function () { c.items[key] = (c.items[key] || 0) + 1; }, false, 'Consumibles'); };
+  var sell = function (id, cost) { var g = GEAR[id], sold = done('buy_' + id); add((sold ? 'Vendido: ' : 'Comprar: ') + g.name + ' (' + g.type + ')', sold ? {} : cost, function () { c.node['buy_' + id] = true; c.bag.push(id); note(c, g.name + ' va a la mochila.'); }, sold, /ring|amulet/.test(g.slot) ? 'Joyas' : /main|off/.test(g.slot) ? 'Armas' : 'Armaduras'); };
   // Artículos nuevos: cada uno se vende una vez y después desaparece de la lista.
   var sellNew = function (id, cost) { if (!done('buy_' + id)) sell(id, cost); };
-  var sellBook = function (id, cost) { var b = BOOKS[id]; if (!done('buy_' + id)) add('Comprar: ' + b.name, cost, function () { c.node['buy_' + id] = true; c.books.push(id); note(c, b.name + ' va a la mochila.'); }); };
+  var sellBook = function (id, cost) { var b = BOOKS[id]; if (!done('buy_' + id)) add('Comprar: ' + b.name, cost, function () { c.node['buy_' + id] = true; c.books.push(id); note(c, b.name + ' va a la mochila.'); }, false, 'Libros'); };
   var gamble = function (tier, gold) { add('Fardo sin identificar (pieza al azar)', { gold: gold }, function () { var id = randomGear(tier); c.bag.push(id); note(c, 'El fardo esconde: ' + item(id).name + ' (' + RARITY[item(id).r].name.toLowerCase() + ').'); }); };
   if (n.id === 'aldea') {
     gamble(1, 150);
@@ -1435,9 +1488,16 @@ var ABOUT = {
 
 /* ===================== INTERFAZ ===================== */
 class Component extends DCLogic {
-  componentWillUnmount() { this.stop(); }
-  componentDidMount() { this.center(); }
-  componentDidUpdate() { this.center(); }
+  componentWillUnmount() { this.stop(); clearTimeout(this.fadeTimer); }
+  componentDidMount() { this.center(); this.fade(); }
+  componentDidUpdate() { this.center(); this.fade(); }
+  // Los avisos duran según su largo y desaparecen solos.
+  fade() {
+    var self = this, msg = this.msg;
+    if (msg === this.faded) return;
+    this.faded = msg; clearTimeout(this.fadeTimer);
+    if (msg) this.fadeTimer = setTimeout(function () { if (self.msg === msg) { self.msg = ''; self.refresh(); } }, 5000 + msg.length * 40);
+  }
   // En pantallas estrechas el mapa se arrastra: se centra al moverse el grupo o al elegir un lugar de la lista.
   center() {
     var st = document.querySelector('.mp-stage'), map = st && st.firstElementChild, c = this.c;
@@ -1688,8 +1748,12 @@ class Component extends DCLogic {
   };
     var canFight = !!(node && guard && this.reachable(node));
     var acts = node && here && !guard ? actionsAt(c, node).map(function (a) {
-      return { label: a.label, price: a.price, off: a.off, pick: function () { var from = c.region; a.run(); if (c.region !== from) { self.sel = null; self.msg = 'Has llegado a ' + regionOf(c).name + '.'; } self.refresh(); } };
+      return { cat: a.cat, label: a.label.replace('Comprar: ', ''), price: a.price, off: a.off, pick: function () { var from = c.region; a.run(); if (c.region !== from) { self.sel = null; self.msg = 'Has llegado a ' + regionOf(c).name + '.'; } self.refresh(); } };
     }) : [];
+    var cats = ['Armas', 'Armaduras', 'Joyas', 'Libros', 'Consumibles', 'Servicios'].filter(function (k) { return acts.some(function (a) { return a.cat === k; }); });
+    var hasFilters = acts.length > 7 && cats.length > 1, filter = hasFilters && cats.indexOf(this.filter) >= 0 ? this.filter : 'Todo';
+    var filters = hasFilters ? ['Todo'].concat(cats).map(function (k) { return { name: k, on: filter === k ? 'true' : 'false', pick: function () { self.filter = k; self.refresh(); } }; }) : [];
+    if (filter !== 'Todo') acts = acts.filter(function (a) { return a.cat === filter; });
     var party = c.party.map(function (h) {
       var s = full(h), hp = Math.min(h.hp, s.maxHp);
       h.hp = hp; h.mp = Math.min(h.mp, s.maxMp);
@@ -1745,10 +1809,12 @@ class Component extends DCLogic {
       levelUp: c.ups && c.ups.length && !this.battle && !this.alert ? { heroes: c.ups.map(function (u) { return { name: u.name, level: 'Nivel ' + u.from + ' → ' + u.to, rows: u.rows, learned: u.learned || [] }; }), close: function () { delete c.ups; saveGame(c); self.refresh(); } } : false,
       alert: this.alert,
       travelGo: function () { self.focus = null; self.travel(); },
-      tabs: [['lugar', 'Lugar'], ['grupo', 'Grupo'], ['lugares', 'Lugares'], ['diario', 'Diario']].map(function (t, i) { return { key: String(i + 1), name: t[1], on: (self.tab || 'lugar') === t[0] ? 'true' : 'false', pick: function () { self.tab = t[0]; self.refresh(); } }; }),
+      tabs: [['lugar', 'Lugar'], ['grupo', 'Grupo'], ['lugares', 'Lugares'], ['diario', 'Diario']].map(function (t, i) { return { id: t[0], key: String(i + 1), name: t[1], on: (self.tab || 'lugar') === t[0] ? 'true' : 'false', pick: function () { self.tab = t[0]; self.refresh(); } }; }),
       tabName: { lugar: 'Lugar', grupo: 'Grupo', lugares: 'Lugares', diario: 'Diario' }[this.tab || 'lugar'],
       tabPlace: (this.tab || 'lugar') === 'lugar', tabGroup: this.tab === 'grupo', tabList: this.tab === 'lugares', tabDiary: this.tab === 'diario',
-      actions: acts, party: party, empty: empty,
+      actions: acts, party: party, empty: empty, hasFilters: hasFilters, filters: filters,
+      gridClass: this.big ? 'mp-grid big' : 'mp-grid', big: this.big ? 'true' : 'false', growText: this.big ? '▾ Ver el mapa' : '▴ Ampliar', grow: function () { self.big = !self.big; self.refresh(); },
+      recenter: function () { var st = document.querySelector('.mp-stage'); if (st) st.dataset.k = ''; self.focus = null; self.center(); },
       goals: objectives(c).map(function (o) { return { text: o[0], mark: o[1] ? '✓' : '○', color: o[1] ? 'var(--md-sys-color-tertiary)' : 'var(--md-sys-color-on-surface)' }; }),
       known: places.map(function (p) { return { name: p.n.name + (p.guard ? ' ⚔' : c.owned[p.n.id] ? ' ⚑' : ''), pick: function () { if (!self.walking) { self.sel = p.p.slice(); self.focus = p.p.slice(); self.msg = ''; self.tab = 'lugar'; self.refresh(); } } }; }),
       log: c.log.map(function (l) { return { text: l }; }),
