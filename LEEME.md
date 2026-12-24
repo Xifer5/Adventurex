@@ -23,3 +23,9 @@ La partida se guarda en tu navegador.
 
     node herramientas/simular.js      combates simulados por lugar
     node herramientas/pruebas.js      recorrido en el navegador (necesita playwright)
+
+## Versión web
+
+Al subir cambios a `main`, GitHub publica el juego (`.github/workflows/pages.yml`). En el repositorio,
+Settings → Pages → Source debe estar en «GitHub Actions». En tu equipo sigue igual: `iniciar.bat`.
+Las partidas guardadas en la web y en tu equipo son independientes.

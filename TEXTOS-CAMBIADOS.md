@@ -412,3 +412,16 @@ El guion se generaba con `guion.build.js`: si lo vuelves a generar, pasa antes e
 
 - Antes: Los goblins levantan una barricada con carros confiscados a sus captores. Los liberados del hospital preparan vendas y agua. Los soldados obtenidos mediante negociación sostienen el puente; si no están, mineros y ciudadanos lo desmontan por tramos. Publicar las pruebas permite que una compañía provincial desobedezca a sus superiores y llegue con voluntarios.
 - Ahora: Los goblins levantan una barricada con carros confiscados a sus captores. Los liberados del hospital preparan vendas y agua. / [si pruebas=0] Como publicasteis las pruebas, una compañía provincial desobedece a sus superiores y llega con voluntarios para sostener el puente. / [si pruebas=1] Los soldados que conseguisteis al negociar sostienen el puente. / [si pruebas=2] Sin soldados, mineros y vecinos se preparan para desmontar el puente por tramos.
+
+# Versión 9: revisión narrativa
+
+- Portón Negro: pide el nido del dragón y las luces de Cuervo y Escarcha, que las enciende la historia. Ceniza queda dentro de la capital.
+- Minas, Darel y defensa de Brisaluz: ahora se anuncia el viaje o el paso del tiempo.
+- Maeroth: se ve su filacteria, la entrega y queda bajo custodia.
+- Final: las dos opciones explican qué pasará antes de elegir, y el dispositivo se presenta antes del Portón.
+- Aldren ya no sugiere en combate que la Corona retiene a Elin.
+- Escena de las cuatro sillas: recuperada la transición hacia la regla acordada.
+- Respuestas visibles para la oferta del rey y la promesa a Hesta.
+- Aveline tiene una conversación distinta si ya se decidió sobre el conde.
+- Notas de autor convertidas en escena; ajustes de Tomas, Ada, los cinco cuencos y la despedida «Solo respeto».
+- «Fortaleza del Mal» pasa a «Fortaleza de Aldren».

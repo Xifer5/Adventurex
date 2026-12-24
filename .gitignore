@@ -5,3 +5,4 @@ respaldo-*/
 node_modules/
 *.log
 brisaluz-partida*.json
+_site/
