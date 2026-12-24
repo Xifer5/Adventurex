@@ -58,6 +58,30 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .hv .hv-hero{flex-direction:column;gap:2px;padding:3px;justify-content:center;font-size: var(--md-sys-typescale-body-small-size)}
 .hv-face{width:34px;height:34px}
 }
+/* Teléfono en horizontal: héroes en una columna a la izquierda y una sola vista a la vez. */
+@media (max-height:500px) and (orientation:landscape){
+.hv-screen{min-height:0;display:grid;grid-template-columns:96px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head views" "foot body body"}
+.hv-head{grid-area:head;gap:8px;padding:2px 8px}
+.hv-head h1{font-size:var(--md-sys-typescale-body-large-size)!important}
+.hv-views{grid-area:views;display:grid;grid-template-columns:repeat(3,auto);align-items:center;gap:4px;padding:2px 8px;background:var(--md-sys-color-surface-container-low);border-bottom:2px solid var(--md-sys-color-outline)}
+.hv .hv-views button{min-height:48px;padding:0 14px;border-radius:var(--md-sys-shape-corner-extra-large);border:0;background:transparent;font-weight:800;color:var(--md-sys-color-on-surface-variant)}
+.hv .hv-views button[aria-pressed="true"]{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary-bright)}
+.hv-body{grid-area:body;display:flex;flex-direction:column;padding:4px;gap:0;min-height:0}
+.hv-body>.hv-gear,.hv-body>.hv-bag,.hv-body>.hv-skills{display:none;flex:1;min-height:0;max-height:none}
+.hv-body.v-bag>.hv-bag,.hv-body.v-skills>.hv-skills{display:flex}
+.hv-body.v-gear>.hv-gear{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:4px 10px;align-content:start;padding:6px}
+.hv-gear>*{grid-column:2;min-width:0;align-self:start}
+.hv-gear>.hv-doll{grid-column:1;grid-row:1 / span 4;align-self:stretch;min-height:0;height:100%}
+.hv-col{width:74px}
+.hv .hv-slot{min-height:48px}
+.hv-side{display:none;position:absolute;z-index:20;top:0;right:0;bottom:0;left:auto;width:min(380px,60%);max-height:none;padding:8px;background:var(--md-sys-color-surface);border-left:3px solid var(--md-sys-color-outline);box-shadow:-10px 0 30px rgba(0,0,0,.65)}
+.hv-side.on{display:flex}
+.hv-hint,.hv-klass{display:none}
+.hv .hv-mobile{display:block}
+.hv-foot{grid-area:foot;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:4px;padding:4px;min-height:0;border-top:0;border-right:2px solid var(--md-sys-color-outline)}
+.hv .hv-hero{flex-direction:column;gap:0;min-height:0;padding:2px;justify-content:center;font-size:var(--md-sys-typescale-body-small-size)}
+.hv-face{width:32px;height:32px}
+}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </helmet>

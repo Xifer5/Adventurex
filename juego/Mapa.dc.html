@@ -111,6 +111,27 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mn-text span{color:var(--md-sys-color-on-surface-variant);font-size:var(--md-sys-typescale-body-small-size)}
 .mp .mn-switch{flex:none;min-width:64px;min-height:48px;border-radius: var(--md-sys-shape-corner-full);border:1px solid var(--md-sys-color-outline);font-weight:800}
 .brisaluz-calm *,.brisaluz-calm *::before,.brisaluz-calm *::after{animation:none!important;transition:none!important}
+/* Teléfono en horizontal: cabecera en una fila, mapa a la izquierda y panel a la derecha. */
+@media (max-height:500px) and (orientation:landscape){
+.mp-game,.mp-pick,.mn{min-height:0}
+.mp-game .mp-grid{grid-template-columns:minmax(0,1fr) min(320px,42%);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head head" "main tabs" "main panel" "party panel"}
+.mp-game .mp-head{padding:2px 8px;gap:4px 10px}
+.mp-game .mp-head h1{font-size:var(--md-sys-typescale-body-medium-size)}
+.mp-game .mp-res{order:0;width:auto;margin-left:auto;justify-content:flex-end;gap:2px 10px;font-size:var(--md-sys-typescale-body-medium-size)}
+.mp-game .mp-end{order:0}
+.mp-game .mp-tabs{padding:2px 4px;border-left:2px solid var(--md-sys-color-outline)}
+.mp-game .mp-panel{padding:6px 10px;gap:6px;border-top:0;border-left:2px solid var(--md-sys-color-outline)}
+.mp-game .mp-party{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px 6px}
+.mp-game .mp-hcard{padding:2px 4px;gap:6px}
+.mp-game .mp-face{width:32px;height:32px}
+.mp-game .mp-sub,.mp-game .mp-legend{display:none}
+.mp-game .mp-toast{left:6px;right:6px;bottom:4px;font-size:var(--md-sys-typescale-body-small-size)}
+.mn-scroll{padding:8px 16px}
+.mn-box{gap:6px}
+.mn-heroes{height:72px}
+.mn-sub{margin:0}
+.mp-picks{padding:8px 16px;gap:8px}
+}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </helmet>
@@ -124,7 +145,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 9 · 24 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 10 · 24 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>

@@ -131,6 +131,37 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .last{display:none}
 }
 @media (prefers-reduced-motion:reduce){.idle,.lr,.ll,.hit,.pulse,.tired,.cheer,.shake,.windR,.windL,.shot{animation:none}.unit{transition:none}.shot{display:none}.rig img{animation:none!important;transition:none}.fx,.float{animation-duration:.01s;animation-fill-mode:none}}
+@container (max-width:839px){
+.screen .tip{position:static!important;flex:none;margin:4px 6px;padding:4px 10px!important;gap:4px 8px!important}
+.screen .tip>div{flex:1 1 180px!important}
+}
+@media (max-height:700px){.screen .tip>button+button{display:none}}
+/* Teléfono en horizontal: campo y grupo a la izquierda, todas las órdenes a la derecha. */
+@media (max-height:500px) and (orientation:landscape){
+.screen{min-height:0}
+.screen>.top{min-height:0!important;padding:2px 8px!important;gap:4px 8px;flex-wrap:nowrap}
+.screen>.top h1{font-size:var(--md-sys-typescale-body-large-size)!important}
+.screen .turns{gap:4px!important}.screen .turns>div{width:28px!important;height:28px!important}.screen .turns>span{display:none}
+.screen .tools{flex-wrap:nowrap!important}
+.screen>main{display:grid;grid-template-columns:minmax(0,1fr) min(360px,45%);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tip cmd" "field cmd" "party cmd"}
+.screen .field{grid-area:field}
+.screen .u{width:calc(var(--w) * min(1.2cqw, 2.3cqh))}
+.screen .hud{display:contents}
+.screen .tip{grid-area:tip;position:static!important;width:auto!important;margin:3px 4px;padding:2px 8px!important;gap:4px 8px!important}
+.screen .tip>div{flex:1 1 180px!important;font-size:var(--md-sys-typescale-body-small-size)!important}
+.screen .tip>button+button{display:none}
+.screen .party{grid-area:party;order:0;gap:4px;padding:3px 4px}
+.screen .party>button{padding:2px 4px!important;min-height:52px!important;gap:4px!important}
+.screen .face,.screen .klass,.screen .party .num{display:none}
+.screen .party .hpn{display:block;font-weight:800;font-size:var(--md-sys-typescale-label-small-size)}
+.screen .cmd{grid-area:cmd;order:0;height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"who" "tabs" "acts";gap:4px!important;padding:4px!important;border-width:0 0 0 2px!important}
+.screen .tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important}
+.screen .tabs button{flex-direction:column;gap:2px!important;padding:2px 0!important;font-size:var(--md-sys-typescale-label-small-size)!important;min-height:48px!important}
+.screen .acts{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.screen .acts button{min-height:50px!important}
+.screen .pre{left:6px;top:6px;right:calc(min(360px,45%) + 6px)}
+.screen .wide,.screen .last{display:none}
+}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </helmet>
@@ -288,13 +319,6 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <sc-if value="{{speech}}" hint-placeholder-val="{{false}}">
 <button class="speech" onClick="{{speech.ok}}" aria-label="Cerrar frase" style="position: absolute; z-index: 225; left: 8px; bottom: 8px; width: min(420px, calc(100% - 16px)); box-sizing: border-box; min-height: 48px; padding: 8px 12px; text-align: left; border-radius: var(--md-sys-shape-corner-medium); background: rgba(13,17,27,.94); border: 2px solid var(--md-sys-color-primary-bright); color: var(--md-sys-color-on-surface); font-size: var(--md-sys-typescale-body-large-size); line-height: 1.3"><b style="display: block; color: var(--md-sys-color-primary-bright); font-size: var(--md-sys-typescale-body-medium-size)">{{speech.who}}</b>{{speech.text}}</button>
 </sc-if>
-<sc-if value="{{tip}}" hint-placeholder-val="{{false}}">
-<div class="tip" role="status" style="position: absolute; z-index: 230; width: min(380px, 96%); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-on-surface); color: var(--md-sys-color-on-primary); border: 2px solid var(--md-sys-color-outline)">
-<div style="flex: 1 1 260px; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 700; line-height: 1.3">{{tip.text}}</div>
-<button onClick="{{tip.ok}}" style="min-height: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-small); border: 0; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-surface); font-weight: 800">Entendido</button>
-<button onClick="{{tip.off}}" style="min-height: 48px; padding: 0 8px; border: 0; background: transparent; color: var(--md-sys-color-primary-container); font-size: var(--md-sys-typescale-body-small-size); text-decoration: underline">Ocultar guía</button>
-</div>
-</sc-if>
 <sc-if value="{{over}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(8,10,18,.84); text-align: center; padding: 16px">
 <h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-display-medium-size); color: var(--md-sys-color-primary)">{{overTitle}}</h2>
@@ -303,6 +327,13 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </div>
 </sc-if>
 </section>
+<sc-if value="{{tip}}" hint-placeholder-val="{{false}}">
+<div class="tip" role="status" style="position: absolute; z-index: 230; width: min(380px, 96%); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-on-surface); color: var(--md-sys-color-on-primary); border: 2px solid var(--md-sys-color-outline)">
+<div style="flex: 1 1 260px; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 700; line-height: 1.3">{{tip.text}}</div>
+<button onClick="{{tip.ok}}" style="min-height: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-small); border: 0; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-surface); font-weight: 800">Entendido</button>
+<button onClick="{{tip.off}}" style="min-height: 48px; padding: 0 8px; border: 0; background: transparent; color: var(--md-sys-color-primary-container); font-size: var(--md-sys-typescale-body-small-size); text-decoration: underline">Ocultar guía</button>
+</div>
+</sc-if>
 
 <div class="hud" style="background: var(--md-sys-color-surface); border-top: 2px solid var(--md-sys-color-outline)">
 <section class="party" aria-label="Estado del grupo">
