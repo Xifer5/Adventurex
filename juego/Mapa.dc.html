@@ -124,7 +124,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 7 · 24 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 8 · 24 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>
@@ -881,14 +881,14 @@ function noteLevel(c, h, level, before) {
 /* Ataques especiales por nivel: [nivel, id, nombre, descripción]. No ocupan ranura.
    Repetido en Mapa y en Heroe; el efecto de cada uno está en Main. */
 var SPECIALS = {
-  bram: [[3,"sp_bram3","Revés de escudo","Golpe que puede aturdir."],[6,"sp_bram6","Muro de acero","Barrera para todo el grupo, mayor con su defensa."],[12,"sp_bram12","Juicio de la guardia","Golpea a todos y puede dejarlos vulnerables."]],
-  kael: [[3,"sp_kael3","Hachazo salvaje","Un golpe brutal a un enemigo."],[6,"sp_kael6","Rugido de guerra","Entra en furia y recupera vida."],[12,"sp_kael12","Ira ancestral","Golpe devastador con mucho crítico."]],
-  aldric: [[3,"sp_aldric3","Tajo consagrado","Golpe de luz arcana."],[6,"sp_aldric6","Plegaria de batalla","Cura a todo el grupo."],[12,"sp_aldric12","Amanecer","Fuego sagrado sobre todos los enemigos."]],
-  nyx: [[3,"sp_nyx3","Tiro al corazón","No falla. Muy probable crítico."],[6,"sp_nyx6","Abanico de flechas","Flechas contra todos los enemigos."],[12,"sp_nyx12","Flecha del cometa","No falla e ignora casi toda la armadura."]],
-  sable: [[3,"sp_sable3","Doble sombra","Dos cuchilladas seguidas."],[6,"sp_sable6","Golpe desde las sombras","No falla y después queda en guardia evasiva."],[12,"sp_sable12","Danza de dagas","Cinco cortes contra un enemigo."]],
-  lyra: [[3,"sp_lyra3","Dardo arcano","Proyectil arcano rápido y barato."],[6,"sp_lyra6","Tormenta de chispas","Rayo sobre todos los enemigos."],[12,"sp_lyra12","Supernova","Una explosión de fuego sobre todos."]],
-  mira: [[3,"sp_mira3","Luz punzante","Rayo de luz contra un enemigo."],[6,"sp_mira6","Círculo de sanación","Cura al grupo y limpia estados."],[12,"sp_mira12","Juicio celestial","Luz sagrada sobre todos los enemigos."]],
-  morwen: [[3,"sp_morwen3","Toque de la tumba","Daño arcano; recupera la mitad como vida."],[6,"sp_morwen6","Estallido de huesos","Huesos afilados contra todos."],[12,"sp_morwen12","Cosecha de almas","Daña a todos y recupera vida."]]
+  bram: [[3,"sp_bram3","Revés de escudo","Golpe que puede aturdir."],[6,"sp_bram6","Muro de acero","Barrera para todo el grupo, mayor con su defensa."],[12,"sp_bram12","Juicio de la guardia","Golpea a todos y puede dejarlos vulnerables."],[18,"sp_bram18","La última muralla","Golpea a todos y puede aturdirlos."]],
+  kael: [[3,"sp_kael3","Hachazo salvaje","Un golpe brutal a un enemigo."],[6,"sp_kael6","Rugido de guerra","Entra en furia y recupera vida."],[12,"sp_kael12","Ira ancestral","Golpe devastador con mucho crítico."],[18,"sp_kael18","Furia del clan","Cuatro hachazos contra un enemigo."]],
+  aldric: [[3,"sp_aldric3","Tajo consagrado","Golpe de luz arcana."],[6,"sp_aldric6","Plegaria de batalla","Cura a todo el grupo."],[12,"sp_aldric12","Amanecer","Fuego sagrado sobre todos los enemigos."],[18,"sp_aldric18","Juramento cumplido","Luz arcana devastadora sobre todos."]],
+  nyx: [[3,"sp_nyx3","Tiro al corazón","No falla. Muy probable crítico."],[6,"sp_nyx6","Abanico de flechas","Flechas contra todos los enemigos."],[12,"sp_nyx12","Flecha del cometa","No falla e ignora casi toda la armadura."],[18,"sp_nyx18","Cielo de flechas","No falla y alcanza a todos."]],
+  sable: [[3,"sp_sable3","Doble sombra","Dos cuchilladas seguidas."],[6,"sp_sable6","Golpe desde las sombras","No falla y después queda en guardia evasiva."],[12,"sp_sable12","Danza de dagas","Cinco cortes contra un enemigo."],[18,"sp_sable18","El último aliento","No falla. Doble daño a enemigos malheridos."]],
+  lyra: [[3,"sp_lyra3","Dardo arcano","Proyectil arcano rápido y barato."],[6,"sp_lyra6","Tormenta de chispas","Rayo sobre todos los enemigos."],[12,"sp_lyra12","Supernova","Una explosión de fuego sobre todos."],[18,"sp_lyra18","Cometa","El mayor hechizo de fuego, sobre todos."]],
+  mira: [[3,"sp_mira3","Luz punzante","Rayo de luz contra un enemigo."],[6,"sp_mira6","Círculo de sanación","Cura al grupo y limpia estados."],[12,"sp_mira12","Juicio celestial","Luz sagrada sobre todos los enemigos."],[18,"sp_mira18","Aurora","Gran curación a todo el grupo y limpia estados."]],
+  morwen: [[3,"sp_morwen3","Toque de la tumba","Daño arcano; recupera la mitad como vida."],[6,"sp_morwen6","Estallido de huesos","Huesos afilados contra todos."],[12,"sp_morwen12","Cosecha de almas","Daña a todos y recupera vida."],[18,"sp_morwen18","Señor de la tumba","Daña a todos y recupera mucha vida."]]
 };
 function specialsOf(h) { return (SPECIALS[h.id] || []).filter(function (x) { return (h.level || 1) >= x[0]; }); }
 function heroXp(h, xp) {
@@ -989,9 +989,9 @@ function savePrefs(p) { try { localStorage.setItem('brisaluz.ajustes', JSON.stri
 var LEVELS = {
   facil: ['Fácil', 'Enemigos con menos vida y daño. Para disfrutar la historia.', 0.1],
   normal: ['Normal', 'El reto pensado: decide bien y ganarás.', 0.25],
-  dificil: ['Difícil', 'Enemigos más duros que ocultan parte de sus planes.', 0.35],
-  legendaria: ['Legendaria', 'Cada error se paga. Exige buen equipo y sinergias.', 0.5],
-  imposible: ['Imposible', 'Para quien ya domina el juego. Pocos sobreviven.', 0.6]
+  dificil: ['Difícil', 'Enemigos más duros que ocultan parte de sus planes. Menos experiencia y oro.', 0.35, 0.85, 0.75],
+  legendaria: ['Legendaria', 'Cada error se paga. Exige buen equipo y sinergias. Menos experiencia y oro.', 0.5, 0.75, 0.6],
+  imposible: ['Imposible', 'Para quien ya domina el juego. Pocos sobreviven. Mucha menos experiencia y oro.', 0.6, 0.65, 0.5]
   };
 function levelOf(c) { return LEVELS[c.diff] ? c.diff : 'normal'; }
 function newCampaign(first) {
@@ -1047,6 +1047,9 @@ function passable(c, x, y) {
   return !(t === 'G' && !gateOpen(c));
 }
 // Camino más barato. Las casillas con guardianes solo pueden ser el destino.
+// Desde Difícil se gana menos; en Fácil y Normal no cambia nada.
+function xpGain(c, xp) { return Math.round(xp * (LEVELS[levelOf(c)][3] || 1)); }
+function goldGain(c, gold) { return Math.round(gold * (LEVELS[levelOf(c)][4] || 1)); }
 function findPath(c, tx, ty) {
   var from = c.pos.join(), to = tx + ',' + ty;
   if (!passable(c, tx, ty) || from === to) return null;
@@ -1082,6 +1085,7 @@ function heal(c, frac) {
   });
 }
 function addXp(c, xp) {
+  xp = xpGain(c, xp);
   var ups = [];
   everyone(c).forEach(function (h) {
     var resting = c.party.indexOf(h) < 0;
@@ -1099,6 +1103,7 @@ function income(c) {
   if (c.owned.r2_fort) r.gold += 800;
   if (c.owned.r3_fort) r.gold += 1000;
   if (c.owned.r4_fort) r.gold += 1500;
+  r.gold = goldGain(c, r.gold);
   return r;
 }
 function recruit(c, slot) {
@@ -1143,7 +1148,7 @@ function withChoices(c, n) {
 function battleFor(c, node) {
   var n = withChoices(c, node), g = n.g, bless = c.bless ? 1.2 : 1;
   return {
-    scene: g.sc, place: n.name, reward: rewardFor(n).xp + ' XP · ' + rewardFor(n).gold + ' de oro', scale: g.s, diff: levelOf(c), affix: g.affix, named: n.named || NAMED[n.id], hp: n.hp, barrel: n.id !== 'gob1' && n.t !== 'castillo' && g.f.length > 1, noFlee: g.noFlee, noTips: c.fights > 3,
+    scene: g.sc, place: n.name, reward: xpGain(c, rewardFor(n).xp) + ' XP · ' + goldGain(c, rewardFor(n).gold) + ' de oro', scale: g.s, diff: levelOf(c), affix: g.affix, named: n.named || NAMED[n.id], hp: n.hp, barrel: n.id !== 'gob1' && n.t !== 'castillo' && g.f.length > 1, noFlee: g.noFlee, noTips: c.fights > 3,
     items: Object.assign({}, c.items),
     foes: g.f.map(function (type, i) { return [type, SLOTS_FOE[g.f.length][i][0], SLOTS_FOE[g.f.length][i][1]]; }),
     party: c.party.map(function (h) {
@@ -1169,9 +1174,9 @@ function applyBattle(c, n, res) {
     note(c, 'Derrota. Te rescatan en la aldea.');
     return { text: 'El grupo ha caído. Os rescatan en Aldea Brisaluz; pierdes ' + lost + ' de oro.' };
 }
-  var xp = rewardFor(n).xp, gold = rewardFor(n).gold;
+  var xp = rewardFor(n).xp, gold = goldGain(c, rewardFor(n).gold);
   c.done['g_' + n.id] = true; c.gold += gold;
-  var lines = ['+' + xp + ' XP y +' + gold + ' de oro.'].concat(addXp(c, xp));
+  var lines = ['+' + xpGain(c, xp) + ' XP y +' + gold + ' de oro.'].concat(addXp(c, xp));
   if (n.t === 'nucleo') { c.coreDone = true; note(c, 'Victoria: ' + n.name + '.'); return { text: 'El vínculo ha terminado. ' + lines.join(' ') }; }
   if (n.t === 'enemigo') c.done[n.id] = true;
   if (n.mine) { c.owned[n.id] = true; lines.push(n.name + ' ahora es tuya.'); }
@@ -1197,7 +1202,7 @@ function applyBattle(c, n, res) {
 // Lo que ocurre al llegar a un lugar sin guardianes.
 function arrive(c, n) {
   if (!n) return '';
-  if (n.gold) { c.gold += n.gold; c.done[n.id] = true; return '+' + n.gold + ' de oro.'; }
+  if (n.gold) { var found = goldGain(c, n.gold); c.gold += found; c.done[n.id] = true; return '+' + found + ' de oro.'; }
   if (n.wood) { c.wood += n.wood; c.done[n.id] = true; return '+' + n.wood + ' de madera.'; }
   if (n.crystal) { c.crystal += n.crystal; c.done[n.id] = true; return '+' + n.crystal + ' cristales.'; }
   return '';
@@ -1324,7 +1329,7 @@ function actionsAt(c, n) {
     buy('stormstone', "Piedra de tormenta", 220);
 }
   if (n.id === 'r3_entr') {
-    once('r3_xp', 'Instrucción: +900 XP a todos', { gold: 1100 }, function () { var u = addXp(c, 900); if (u.length) note(c, u.join('. ') + '.'); });
+    once('r3_xp', 'Instrucción: +' + xpGain(c, 900) + ' XP a todos', { gold: 1100 }, function () { var u = addXp(c, 900); if (u.length) note(c, u.join('. ') + '.'); });
     once('r3_vida', 'Temple del frío: +90 vida máxima a todos', { gold: 1200 }, function () { boost('hp', 90); heal(c, 0.2); });
 }
   if (n.id === 'r3_obel') once('r3_obel', 'Meditar: +40 maná y +9 magia a todos', {}, function () { boost('mp', 40); boost('mag', 9); });
@@ -1349,7 +1354,7 @@ function actionsAt(c, n) {
     sellNew('cuero_sombras', {"gold":3500,"crystal":10});
 }
   if (n.id === 'r4_entr') {
-    once('r4_xp', 'Último entrenamiento: +1200 XP a todos', { gold: 1600 }, function () { var u = addXp(c, 1200); if (u.length) note(c, u.join('. ') + '.'); });
+    once('r4_xp', 'Último entrenamiento: +' + xpGain(c, 1200) + ' XP a todos', { gold: 1600 }, function () { var u = addXp(c, 1200); if (u.length) note(c, u.join('. ') + '.'); });
     once('r4_vida', 'Juramento: +130 vida máxima a todos', { gold: 1700 }, function () { boost('hp', 130); heal(c, 0.2); });
 }
   if (n.id === 'r4_merc') {
@@ -1358,7 +1363,7 @@ function actionsAt(c, n) {
     buy('potion', 'Poción', 80); buy('ether', 'Éter', 100);
 }
   if (n.id === 'r2_entr') {
-    once('r2_xp', 'Instrucción: +600 XP a todos', { gold: 700 }, function () { var u = addXp(c, 600); if (u.length) note(c, u.join('. ') + '.'); });
+    once('r2_xp', 'Instrucción: +' + xpGain(c, 600) + ' XP a todos', { gold: 700 }, function () { var u = addXp(c, 600); if (u.length) note(c, u.join('. ') + '.'); });
     once('r2_vida', 'Resistencia: +60 vida máxima a todos', { gold: 800 }, function () { boost('hp', 60); heal(c, 0.2); });
 }
   if (n.id === 'r2_obel') once('r2_obel', 'Meditar: +30 maná y +6 magia a todos', {}, function () { boost('mp', 30); boost('mag', 6); });
@@ -1368,7 +1373,7 @@ function actionsAt(c, n) {
     buy('potion', 'Poción', 80); buy('ether', 'Éter', 100);
 }
   if (n.id === 'entr') {
-    once('xp', 'Instrucción: +120 XP a todos', { gold: 200 }, function () { var u = addXp(c, 120); if (u.length) note(c, u.join('. ') + '.'); });
+    once('xp', 'Instrucción: +' + xpGain(c, 120) + ' XP a todos', { gold: 200 }, function () { var u = addXp(c, 120); if (u.length) note(c, u.join('. ') + '.'); });
     once('vida', 'Resistencia: +30 vida máxima a todos', { gold: 250 }, function () { boost('hp', 30); heal(c, 0.2); });
 }
   if (n.id === 'obel') once('obel', 'Meditar: +20 maná y +4 magia a todos', {}, function () { boost('mp', 20); boost('mag', 4); });
@@ -1386,8 +1391,8 @@ function actionsAt(c, n) {
     buy('potion', 'Poción', 80);
 }
   if (n.t === 'cofre') {
-    add('Abrir: quedarse 300 de oro y lo que haya', {}, function () { c.gold += 300; c.done[n.id] = true; note(c, gainLoot(c, n.id, n.zone)); });
-    add('Abrir: estudiar el pergamino (+80 XP) y lo que haya', {}, function () { c.done[n.id] = true; note(c, gainLoot(c, n.id, n.zone)); var u = addXp(c, 80); note(c, u.join('. ') || '+80 XP.'); });
+    add('Abrir: quedarse ' + goldGain(c, 300) + ' de oro y lo que haya', {}, function () { c.gold += goldGain(c, 300); c.done[n.id] = true; note(c, gainLoot(c, n.id, n.zone)); });
+    add('Abrir: estudiar el pergamino (+' + xpGain(c, 80) + ' XP) y lo que haya', {}, function () { c.done[n.id] = true; note(c, gainLoot(c, n.id, n.zone)); var u = addXp(c, 80); note(c, u.join('. ') || '+' + xpGain(c, 80) + ' XP.'); });
 }
   if (n.id === 'camp') {
     var k = RECRUITS[c.first][2], inside = has(c, k);
@@ -2054,7 +2059,7 @@ var NODES3 = [
   { id: 'r3_porton', t: 'porton', x: 17, y: 6, name: 'Portón de Hielo', zone: 5, fixed: true },
   { id: 'r3_oro2', t: 'oro', x: 21, y: 2, name: 'Botín de la ciudadela', zone: 5, gold: 1400 },
   { id: 'r3_cris', t: 'cristales', x: 21, y: 11, name: 'Cristales de magma', zone: 5, crystal: 8 },
-  { id: 'r3_fort', t: 'castillo', x: 21, y: 6, name: 'Palacio de Veyr', zone: 5, fixed: true, g: { f: ['golem', 'vampire', 'lich'], s: 7.75, sc: 'frost', lv: 15, n: 4, affix: ['golem'], noFlee: false } },
+  { id: 'r3_fort', t: 'castillo', x: 21, y: 6, name: 'Palacio de Veyr', zone: 5, fixed: true, g: { f: ['golem', 'vampire', 'lich'], s: 7.2, sc: 'frost', lv: 15, n: 4, affix: ['golem'], noFlee: false } },
   { id: 'r3_patrulla', t: 'enemigo', x: 11, y: 6, name: 'Cortesano errante', zone: 5, route: [[11, 6], [11, 7], [11, 8], [11, 9], [11, 8], [11, 7], [11, 6], [11, 5]], g: { f: ['vampire'], s: 6.98, sc: 'frost', lv: 12, n: 3 } }
 ];
 REGIONS[3] = { name: 'Cumbres de Escarcha', GRID: GRID3, NODES: NODES3, START: [2, 6], TOWN: [3, 9], map: 'mapa3', seal: 'seal3' };

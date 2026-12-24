@@ -1,6 +1,7 @@
 // Simula los combates del mapa con el motor real del juego.
 // Uso: node herramientas/simular.js [carpeta del juego] [combates por lugar]
 // Con SIN_FORJA=1 simula a un jugador que no gasta en forjas ni en equipo raro.
+// DIFF=dificil cambia la dificultad; REAL=1 usa el nivel que de verdad alcanza el jugador.
 // El primer guardia de la Fortaleza se simula a nivel 17, el mínimo para bajar hasta él.
 const fs = require('fs');
 const dir = process.argv[2] || 'juego', N = Number(process.argv[3] || 60);
@@ -8,7 +9,7 @@ global.window = {}; global.DCLogic = class {}; global.localStorage = { getItem: 
 const script = f => { const h = fs.readFileSync(`${dir}/${f}.dc.html`, 'utf8'); const a = h.indexOf('>', h.indexOf('data-dc-script')); const b = h.indexOf('\n', a); return h.slice(b, h.indexOf('</script>', b)); };
 let main = script('Main'); main = main.slice(0, main.indexOf('class Component'));
 const M = new Function(main + '; return { Engine, ACTIONS, ITEMS, MOVES };')();
-const W = new Function(script('Mapa') + '; return { ALL_NODES, makeHero, full, allBonus, rollItem, GEAR, SPECS, kindOf, withChoices, coreNode, battleFor };')();
+const W = new Function(script('Mapa') + '; return { rewardFor, ALL_NODES, makeHero, full, allBonus, rollItem, GEAR, SPECS, kindOf, withChoices, coreNode, battleFor };')();
 
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 Math.random = rnd;
@@ -18,9 +19,18 @@ const WAR = { main: 'espada_hierro', off: 'escudo_hierro', chest: 'malla', head:
 const RARE = { war: { main: 'mandoble_paso', head: 'yelmo_ogro', chest: 'malla', legs: 'grebas', ring1: 'anillo_fuerza' }, arc: { main: 'arco_largo', head: 'capucha_sombra', chest: 'peto_cazador', gloves: 'guantes_certeros' }, mage: { main: 'baculo_susurros', head: 'sombrero_sabio', chest: 'tunica_luna', ring1: 'anillo_sabio' } };
 const BASIC = { war: WAR, arc: { main: 'arco_corto', chest: 'cuero', head: 'casco_cuero' }, mage: { main: 'varita_roble', head: 'sombrero_sabio', chest: 'tunica' } };
 const FORGE = { 1: 0, 2: 0, 3: 4, 4: 8, 5: 18, 6: 28 };
+const DIFF = process.env.DIFF || 'normal';
+// Nivel que de verdad tiene quien ha limpiado las regiones anteriores y media de la actual.
+function realLevel(zone, boss) {
+  const k = { dificil: 0.85, legendaria: 0.75, imposible: 0.65 }[DIFF] || 1;
+  let xp = 0;
+  for (const n of W.ALL_NODES) if (n.g && n.zone && n.zone <= zone) xp += W.rewardFor(n).xp * k * (n.zone < zone ? 1 : boss ? (n.t === 'castillo' ? 0 : 1) : 0.5);
+  let l = 1; while (xp >= 90 * l) { xp -= 90 * l; l++; }
+  return l;
+}
 const style = id => ({ war: 'war', bar: 'war', rog: 'war', pal: 'war', arc: 'arc', mage: 'mage', cle: 'mage', nec: 'mage' })[W.kindOf(id)];
 function makeParty(node) {
-  const z = node.zone, lv = (node.g.lv || 1) + (node.id === 'r4_paso' ? 2 : 0), ids = ['bram', 'lyra', 'nyx', 'mira'].slice(0, Math.max(1, node.g.n || 4));
+  const z = node.zone, lv = process.env.REAL ? realLevel(z, node.t === 'castillo') : (node.g.lv || 1) + (node.id === 'r4_paso' ? 2 : 0), ids = ['bram', 'lyra', 'nyx', 'mira'].slice(0, Math.max(1, node.g.n || 4));
   return ids.map(id => {
     const h = W.makeHero(id, lv), k = style(id);
     const set = z >= 4 && lv >= 9 && !process.env.SIN_FORJA ? RARE[k] : z >= 3 ? BASIC[k] : {};
@@ -62,8 +72,8 @@ function choose(g) {
 }
 
 function fight(node) {
-  const c = { party: makeParty(node), items: { potion: 4, ether: 2, tonic: 2, feather: 1 }, diff: 'normal', fights: 9, choices: {}, first: 'bram' };
-  const g = new M.Engine('normal', 'normal', {}, W.battleFor(c, node));
+  const c = { party: makeParty(node), items: { potion: 4, ether: 2, tonic: 2, feather: 1 }, diff: DIFF, fights: 9, choices: {}, first: 'bram' };
+  const g = new M.Engine('normal', DIFF, {}, W.battleFor(c, node));
   let turns = 0; g.advance();
   while (g.phase !== 'over' && turns < 600) {
     turns++;

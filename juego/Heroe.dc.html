@@ -584,14 +584,14 @@ function gainLoot(c, key, tier) {
 /* Ataques especiales por nivel: [nivel, id, nombre, descripción]. No ocupan ranura.
    Repetido en Mapa y en Heroe; el efecto de cada uno está en Main. */
 var SPECIALS = {
-  bram: [[3,"sp_bram3","Revés de escudo","Golpe que puede aturdir."],[6,"sp_bram6","Muro de acero","Barrera para todo el grupo, mayor con su defensa."],[12,"sp_bram12","Juicio de la guardia","Golpea a todos y puede dejarlos vulnerables."]],
-  kael: [[3,"sp_kael3","Hachazo salvaje","Un golpe brutal a un enemigo."],[6,"sp_kael6","Rugido de guerra","Entra en furia y recupera vida."],[12,"sp_kael12","Ira ancestral","Golpe devastador con mucho crítico."]],
-  aldric: [[3,"sp_aldric3","Tajo consagrado","Golpe de luz arcana."],[6,"sp_aldric6","Plegaria de batalla","Cura a todo el grupo."],[12,"sp_aldric12","Amanecer","Fuego sagrado sobre todos los enemigos."]],
-  nyx: [[3,"sp_nyx3","Tiro al corazón","No falla. Muy probable crítico."],[6,"sp_nyx6","Abanico de flechas","Flechas contra todos los enemigos."],[12,"sp_nyx12","Flecha del cometa","No falla e ignora casi toda la armadura."]],
-  sable: [[3,"sp_sable3","Doble sombra","Dos cuchilladas seguidas."],[6,"sp_sable6","Golpe desde las sombras","No falla y después queda en guardia evasiva."],[12,"sp_sable12","Danza de dagas","Cinco cortes contra un enemigo."]],
-  lyra: [[3,"sp_lyra3","Dardo arcano","Proyectil arcano rápido y barato."],[6,"sp_lyra6","Tormenta de chispas","Rayo sobre todos los enemigos."],[12,"sp_lyra12","Supernova","Una explosión de fuego sobre todos."]],
-  mira: [[3,"sp_mira3","Luz punzante","Rayo de luz contra un enemigo."],[6,"sp_mira6","Círculo de sanación","Cura al grupo y limpia estados."],[12,"sp_mira12","Juicio celestial","Luz sagrada sobre todos los enemigos."]],
-  morwen: [[3,"sp_morwen3","Toque de la tumba","Daño arcano; recupera la mitad como vida."],[6,"sp_morwen6","Estallido de huesos","Huesos afilados contra todos."],[12,"sp_morwen12","Cosecha de almas","Daña a todos y recupera vida."]]
+  bram: [[3,"sp_bram3","Revés de escudo","Golpe que puede aturdir."],[6,"sp_bram6","Muro de acero","Barrera para todo el grupo, mayor con su defensa."],[12,"sp_bram12","Juicio de la guardia","Golpea a todos y puede dejarlos vulnerables."],[18,"sp_bram18","La última muralla","Golpea a todos y puede aturdirlos."]],
+  kael: [[3,"sp_kael3","Hachazo salvaje","Un golpe brutal a un enemigo."],[6,"sp_kael6","Rugido de guerra","Entra en furia y recupera vida."],[12,"sp_kael12","Ira ancestral","Golpe devastador con mucho crítico."],[18,"sp_kael18","Furia del clan","Cuatro hachazos contra un enemigo."]],
+  aldric: [[3,"sp_aldric3","Tajo consagrado","Golpe de luz arcana."],[6,"sp_aldric6","Plegaria de batalla","Cura a todo el grupo."],[12,"sp_aldric12","Amanecer","Fuego sagrado sobre todos los enemigos."],[18,"sp_aldric18","Juramento cumplido","Luz arcana devastadora sobre todos."]],
+  nyx: [[3,"sp_nyx3","Tiro al corazón","No falla. Muy probable crítico."],[6,"sp_nyx6","Abanico de flechas","Flechas contra todos los enemigos."],[12,"sp_nyx12","Flecha del cometa","No falla e ignora casi toda la armadura."],[18,"sp_nyx18","Cielo de flechas","No falla y alcanza a todos."]],
+  sable: [[3,"sp_sable3","Doble sombra","Dos cuchilladas seguidas."],[6,"sp_sable6","Golpe desde las sombras","No falla y después queda en guardia evasiva."],[12,"sp_sable12","Danza de dagas","Cinco cortes contra un enemigo."],[18,"sp_sable18","El último aliento","No falla. Doble daño a enemigos malheridos."]],
+  lyra: [[3,"sp_lyra3","Dardo arcano","Proyectil arcano rápido y barato."],[6,"sp_lyra6","Tormenta de chispas","Rayo sobre todos los enemigos."],[12,"sp_lyra12","Supernova","Una explosión de fuego sobre todos."],[18,"sp_lyra18","Cometa","El mayor hechizo de fuego, sobre todos."]],
+  mira: [[3,"sp_mira3","Luz punzante","Rayo de luz contra un enemigo."],[6,"sp_mira6","Círculo de sanación","Cura al grupo y limpia estados."],[12,"sp_mira12","Juicio celestial","Luz sagrada sobre todos los enemigos."],[18,"sp_mira18","Aurora","Gran curación a todo el grupo y limpia estados."]],
+  morwen: [[3,"sp_morwen3","Toque de la tumba","Daño arcano; recupera la mitad como vida."],[6,"sp_morwen6","Estallido de huesos","Huesos afilados contra todos."],[12,"sp_morwen12","Cosecha de almas","Daña a todos y recupera vida."],[18,"sp_morwen18","Señor de la tumba","Daña a todos y recupera mucha vida."]]
 };
 function specialsOf(h) { return (SPECIALS[h.id] || []).filter(function (x) { return (h.level || 1) >= x[0]; }); }
 function heroXp(h, xp) {
@@ -728,7 +728,7 @@ class Component extends DCLogic {
         c.books.splice(c.books.indexOf(sel.id), 1);
         var msg;
         if (b.spell) { h.known.push(b.spell); msg = HERO_NAME[h.id] + ' aprende ' + SKILL_NAMES[b.spell] + '. Equípalo en sus habilidades.'; }
-        else { var was = full(h), ups = heroXp(h, b.xp), is = full(h); msg = HERO_NAME[h.id] + ' gana ' + b.xp + ' XP' + (ups ? ' y sube a nivel ' + h.level + ': ataque +' + (is.atk - was.atk) + ', magia +' + (is.mag - was.mag) + ', defensa +' + (is.def - was.def) + ', vida +' + (is.maxHp - was.maxHp) : '') + '.'; }
+        else { var gained = Math.round(b.xp * ({ dificil: 0.85, legendaria: 0.75, imposible: 0.65 }[c.diff] || 1)), was = full(h), ups = heroXp(h, gained), is = full(h); msg = HERO_NAME[h.id] + ' gana ' + gained + ' XP' + (ups ? ' y sube a nivel ' + h.level + ': ataque +' + (is.atk - was.atk) + ', magia +' + (is.mag - was.mag) + ', defensa +' + (is.def - was.def) + ', vida +' + (is.maxHp - was.maxHp) : '') + '.'; }
         set({ sel: null, note: msg });
       }, true, !can || known);
     } else if (sel && sel.kind === 'quest') {

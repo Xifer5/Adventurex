@@ -616,6 +616,16 @@ Object.assign(ACTIONS, {
   sp_morwen6: {"book":true,"name":"★ Estallido de huesos","desc":"Huesos afilados contra todos.","mp":24,"type":"mag","target":"foes","elem":"tierra","mult":1.15,"fx":"quake"},
   sp_morwen12: {"book":true,"name":"★ Cosecha de almas","desc":"Daña a todos y recupera vida.","mp":44,"type":"mag","target":"foes","elem":"arcano","mult":1.6,"leech":0.4,"fx":"arcane"}
 });
+Object.assign(ACTIONS, {
+  sp_bram18: {"book":true,"name":"★ La última muralla","desc":"Golpea a todos y puede aturdirlos.","en":55,"type":"phys","target":"foes","mult":1.9,"status":["aturdido",0.4,1],"fx":"quake"},
+  sp_kael18: {"book":true,"name":"★ Furia del clan","desc":"Cuatro hachazos contra un enemigo.","en":55,"type":"phys","target":"foe","mult":1.1,"hits":4,"fx":"smash"},
+  sp_aldric18: {"book":true,"name":"★ Juramento cumplido","desc":"Luz arcana devastadora sobre todos.","en":55,"type":"phys","target":"foes","elem":"arcano","mult":1.9,"fx":"bolt"},
+  sp_nyx18: {"book":true,"name":"★ Cielo de flechas","desc":"No falla y alcanza a todos.","en":55,"type":"phys","target":"foes","mult":1.5,"sure":true,"fx":"rain"},
+  sp_sable18: {"book":true,"name":"★ El último aliento","desc":"No falla. Doble daño a enemigos malheridos.","en":55,"type":"phys","target":"foe","mult":3,"sure":true,"exec":2,"crit":30,"fx":"pierce"},
+  sp_lyra18: {"book":true,"name":"★ Cometa","desc":"El mayor hechizo de fuego, sobre todos.","mp":60,"type":"mag","target":"foes","elem":"fuego","mult":2.6,"status":["quemado",0.7,3],"fx":"fire"},
+  sp_mira18: {"book":true,"name":"★ Aurora","desc":"Gran curación a todo el grupo y limpia estados.","mp":55,"target":"party","heal":60,"healK":1.1,"cure":true,"fx":"heal"},
+  sp_morwen18: {"book":true,"name":"★ Señor de la tumba","desc":"Daña a todos y recupera mucha vida.","mp":60,"type":"mag","target":"foes","elem":"arcano","mult":2.2,"leech":0.5,"fx":"arcane"}
+});
 var MOVES = {
   stab: { name: 'Puñalada', kind: 'phys', mult: 1, aim: 'weak', info: 2, fx: 'slash' },
   flurry: { name: 'Doble puñalada', kind: 'phys', mult: 0.7, hits: 2, aim: 'weak', info: 1, fx: 'slash' },
