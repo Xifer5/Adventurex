@@ -1,0 +1,7 @@
+# Copias de seguridad locales (git ya guarda el historial)
+respaldo-*/
+
+# Temporales y partidas exportadas
+node_modules/
+*.log
+brisaluz-partida*.json

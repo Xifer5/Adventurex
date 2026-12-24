@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Héroe e inventario</title>
+<link rel="stylesheet" href="./vendor/fonts.css">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./ui.css">
+<script src="./ui.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+
+body{margin:0;background:var(--md-sys-color-surface)}
+.hv{font-family:'Alegreya Sans',sans-serif;color:var(--md-sys-color-on-surface)}
+.hv button{font-family:inherit;color:inherit;cursor:pointer}
+.hv button:disabled{cursor:default;opacity:.38}
+.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}
+
+.hv{container-type:inline-size}
+.hv-screen{height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.hv-head{flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--md-sys-color-surface-container-low);border-bottom:2px solid var(--md-sys-color-outline)}
+.hv-views{display:none}
+.hv-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"gear bag side" "gear skills side";gap:10px;padding:10px}
+.hv-gear{grid-area:gear;min-height:0;overflow:auto;padding:10px;border-radius: var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container);border:2px solid var(--md-sys-color-outline);display:flex;flex-direction:column;gap:6px}
+.hv-gear>*{flex:none}
+.hv-gear>.hv-doll{flex:1;min-height:300px;display:flex;gap:8px}
+.hv-col{display:flex;flex-direction:column;gap:5px;width:90px;flex:none;min-height:0}
+.hv .hv-slot{flex:1;min-height:52px;max-height:92px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;border-radius: var(--md-sys-shape-corner-small);border:2px solid;background:var(--md-sys-color-surface-container-lowest)}
+.hv-slot img{width:min(44px,5vh);height:min(44px,5vh)}
+.hv-bag{grid-area:bag;min-height:0;overflow:auto;padding:12px;border-radius: var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container-low);border:1px solid var(--md-sys-color-outline-variant);display:flex;flex-direction:column;gap:10px}
+.hv-skills{grid-area:skills;max-height:26vh;overflow:auto;padding:10px 12px;border-radius: var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant);display:flex;flex-direction:column;gap:6px}
+.hv-side{grid-area:side;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.hv-side>*{flex:none}
+.hv-foot{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,300px));justify-content:center;gap:10px;padding:6px 10px;background:var(--md-sys-color-surface-container-low);border-top:2px solid var(--md-sys-color-outline)}
+.hv .hv-hero{display:flex;align-items:center;gap:10px;min-height:52px;min-width:0;padding:4px 8px;border-radius: var(--md-sys-shape-corner-medium);border:2px solid;text-align:left}
+.hv-face{flex:none;position:relative;width:40px;height:40px;border-radius: var(--md-sys-shape-corner-small);overflow:hidden;background:var(--md-sys-color-surface-container-highest)}
+.hv .hv-mobile{display:none}
+@container (max-width:839px){
+.hv-head{gap:8px;padding:6px 8px}
+.hv-head h1{font-size: var(--md-sys-typescale-body-large-size)!important}
+.hv-views{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 8px;background:var(--md-sys-color-surface-container-low)}
+.hv .hv-views button{min-height:48px;border-radius: var(--md-sys-shape-corner-extra-large);border:0;background:transparent;font-weight:800;color:var(--md-sys-color-on-surface-variant)}
+.hv .hv-views button[aria-pressed="true"]{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary-bright)}
+.hv-body{display:flex;flex-direction:column;padding:6px;gap:0}
+.hv-body>.hv-gear,.hv-body>.hv-bag,.hv-body>.hv-skills{display:none;flex:1;min-height:0;max-height:none}
+.hv-body.v-gear>.hv-gear,.hv-body.v-bag>.hv-bag,.hv-body.v-skills>.hv-skills{display:flex}
+.hv-col{width:74px}
+.hv-side{display:none;position:absolute;z-index:20;left:0;right:0;bottom:0;max-height:72%;padding:10px;background:var(--md-sys-color-surface);border-top:3px solid var(--md-sys-color-outline);border-radius: var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.65)}
+.hv-side.on{display:flex}
+.hv-hint,.hv-klass{display:none}
+.hv .hv-mobile{display:block}
+.hv-foot{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 6px}
+.hv .hv-hero{flex-direction:column;gap:2px;padding:3px;justify-content:center;font-size: var(--md-sys-typescale-body-small-size)}
+.hv-face{width:34px;height:34px}
+}
+.rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div class="hv" style="background: var(--md-sys-color-surface)">
+<div class="hv-screen">
+<header class="hv-head">
+<h1 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-title-large-size); color: var(--md-sys-color-primary)">Héroe e inventario</h1>
+<span style="margin-left: auto; font-weight: 800; color: var(--md-sys-color-primary-bright); white-space: nowrap">Oro {{gold}}</span>
+<sc-if value="{{embedded}}" hint-placeholder-val="{{false}}"><button data-esc onClick="{{close}}" class="btn btn-tonal" style="min-height: 48px; padding: 0 16px">Volver al mapa</button></sc-if>
+</header>
+<nav class="hv-views" aria-label="Vista">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+<button onClick="{{v.pick}}" aria-pressed="{{v.on}}">{{v.name}}</button>
+</sc-for>
+</nav>
+
+<div class="hv-body v-{{view}}">
+
+<section class="hv-gear" aria-label="Equipo">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-body-large-size); color: var(--md-sys-color-primary)">{{name}}</h2><span style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-secondary); font-weight: 800">{{cls}}</span></div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: var(--md-sys-typescale-body-small-size)"><span style="flex: 1; height: 6px; background: var(--md-sys-color-surface-container-highest); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><span style="display: block; height: 100%; width: {{xpPct}}; background: var(--md-extended-color-arcane)"></span></span>{{xpText}}</div>
+<div class="hv-doll">
+<div class="hv-col">
+<sc-for list="{{left}}" as="s" hint-placeholder-count="5">
+<button class="hv-slot" onClick="{{s.pick}}" title="{{s.name}}" style="border-color: {{s.border}}">
+<sc-if value="{{s.img}}" hint-placeholder-val="{{false}}"><img src="{{s.img}}" alt="" style="opacity: {{s.dim}}"></sc-if>
+<span style="font-size: var(--md-sys-typescale-label-small-size); font-weight: 800; color: var(--md-sys-color-on-surface-variant)">{{s.label}}</span><span style="font-size: var(--md-sys-typescale-label-small-size); line-height: 1.1; color: {{s.color}}">{{s.name}}</span>
+</button>
+</sc-for>
+</div>
+<div style="flex: 1; min-width: 0; position: relative; border-radius: var(--md-sys-shape-corner-medium); background: radial-gradient(ellipse at 50% 60%, var(--md-sys-color-surface-container-highest), var(--md-sys-color-surface-container-lowest) 75%)">
+<div style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); aspect-ratio: 5 / 6">
+<sc-for list="{{layers}}" as="l" hint-placeholder-count="2"><img src="{{l.src}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; filter: {{l.fx}}"></sc-for>
+</div>
+</div>
+<div class="hv-col">
+<sc-for list="{{right}}" as="s" hint-placeholder-count="3">
+<button class="hv-slot" onClick="{{s.pick}}" title="{{s.name}}" style="border-color: {{s.border}}">
+<sc-if value="{{s.img}}" hint-placeholder-val="{{false}}"><img src="{{s.img}}" alt="" style="opacity: {{s.dim}}"></sc-if>
+<span style="font-size: var(--md-sys-typescale-label-small-size); font-weight: 800; color: var(--md-sys-color-on-surface-variant)">{{s.label}}</span><span style="font-size: var(--md-sys-typescale-label-small-size); line-height: 1.1; color: {{s.color}}">{{s.name}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{hands}}" as="s" hint-placeholder-count="2">
+<button onClick="{{s.pick}}" title="{{s.name}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 3px 8px; text-align: left; border-radius: var(--md-sys-shape-corner-small); border: 2px solid {{s.border}}; background: var(--md-sys-color-surface-container-lowest)">
+<sc-if value="{{s.img}}" hint-placeholder-val="{{false}}"><img src="{{s.img}}" alt="" style="width: 46px; height: 46px; flex: none; opacity: {{s.dim}}"></sc-if>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: var(--md-sys-typescale-label-small-size); font-weight: 800; color: var(--md-sys-color-on-surface-variant)">{{s.label}}</span><span style="font-size: var(--md-sys-typescale-body-small-size); line-height: 1.15; color: {{s.color}}">{{s.name}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: var(--md-sys-typescale-body-medium-size); padding-top: 4px">
+<sc-for list="{{stats}}" as="t" hint-placeholder-count="8"><div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--md-sys-color-surface-container-highest)"><span style="color: var(--md-sys-color-on-surface-variant)">{{t.k}}</span><span><b>{{t.v}}</b> <small title="Lo que suma el siguiente nivel" style="color: var(--md-sys-color-tertiary)">{{t.up}}</small></span></div></sc-for>
+</div>
+</section>
+
+<section class="hv-bag" aria-label="Inventario">
+<div style="display: flex; flex-wrap: wrap; gap: 5px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
+<button onClick="{{t.pick}}" style="min-height: 48px; padding: 0 12px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-outline-variant); background: {{t.bg}}; color: {{t.fg}}; font-weight: 800; font-size: var(--md-sys-typescale-body-medium-size)">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 7px">
+<sc-for list="{{cells}}" as="i" hint-placeholder-count="12">
+<button onClick="{{i.pick}}" title="{{i.name}}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 100px; padding: 5px 3px; border-radius: var(--md-sys-shape-corner-small); border: 2px solid {{i.border}}; background: var(--md-sys-color-surface-container)">
+<img src="{{i.img}}" alt="" style="width: 56px; height: 56px; opacity: {{i.dim}}">
+<span style="font-size: var(--md-sys-typescale-label-small-size); line-height: 1.1; color: {{i.color}}">{{i.name}}</span>
+<span style="position: absolute; right: 4px; top: 2px; font-size: var(--md-sys-typescale-body-small-size); font-weight: 800">{{i.qty}}</span>
+</button>
+</sc-for>
+</div>
+<div style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-outline-muted)">{{emptyText}}</div>
+</section>
+
+<section class="hv-skills" aria-label="Habilidades">
+<div style="font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800; color: var(--md-sys-color-primary); padding-top: 4px">Habilidades equipadas · {{skillCount}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 5px">
+<sc-for list="{{skills}}" as="k" hint-placeholder-count="6">
+<button onClick="{{k.pick}}" disabled="{{k.off}}" style="min-height: 48px; padding: 0 10px; border-radius: var(--md-sys-shape-corner-large); border: 1px solid {{k.border}}; background: {{k.bg}}; font-size: var(--md-sys-typescale-body-small-size); font-weight: 700">{{k.label}}</button>
+</sc-for>
+</div>
+<div style="font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800; color: var(--md-sys-color-primary); padding-top: 10px">Ataques especiales · siempre disponibles, no ocupan ranura</div>
+<sc-for list="{{specials}}" as="e" hint-placeholder-count="3"><div style="padding: 4px 0; opacity: {{e.opacity}}"><b style="font-size: var(--md-sys-typescale-body-medium-size)">{{e.name}}</b><div style="font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant)">{{e.note}}</div></div></sc-for>
+</section>
+
+<aside class="hv-side {{sideOn}}" aria-label="Objeto elegido">
+<sc-if value="{{note}}" hint-placeholder-val="{{false}}">
+<div role="status" style="padding: 10px 12px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-on-surface); color: var(--md-sys-color-on-primary); font-weight: 800">{{note}}</div>
+</sc-if>
+<sc-if value="{{detail}}" hint-placeholder-val="{{false}}">
+<div style="padding: 14px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); border: 2px solid {{detail.color}}; display: flex; flex-direction: column; gap: 6px">
+<img src="{{detail.img}}" alt="" style="width: 96px; height: 96px; align-self: center">
+<h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-body-large-size); text-align: center; color: {{detail.color}}">{{detail.name}}</h2>
+<div style="font-size: var(--md-sys-typescale-body-medium-size); text-align: center; color: var(--md-sys-color-secondary); font-weight: 700">{{detail.type}}</div>
+<div style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant); line-height: 1.35">{{detail.desc}}</div>
+<sc-for list="{{diff}}" as="x" hint-placeholder-count="2"><div style="font-size: var(--md-sys-typescale-body-medium-size); font-weight: 700; color: {{x.color}}">{{x.text}}</div></sc-for>
+<div style="font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800; color: var(--md-sys-color-error)">{{detail.warn}}</div>
+<sc-for list="{{buttons}}" as="b" hint-placeholder-count="1">
+<button class="{{b.cls}}" onClick="{{b.pick}}" disabled="{{b.off}}" style="min-height: 48px; border-radius: var(--md-sys-shape-corner-small); border: 2px solid {{b.border}}; background: {{b.bg}}; font-weight: 800">{{b.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button class="hv-mobile" onClick="{{dismiss}}" style="min-height: 48px; border-radius: var(--md-sys-shape-corner-extra-large); border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-high); font-weight: 800">Cerrar</button>
+<div class="hv-hint" style="padding: 10px 12px; border-radius: var(--md-sys-shape-corner-medium); border: 1px dashed var(--md-sys-color-outline-variant); font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-outline-muted); line-height: 1.4">Toca un hueco del héroe para ver qué puedes ponerle, o un objeto de la mochila para compararlo. Los atenuados no son para su clase.</div>
+</aside>
+</div>
+
+<nav class="hv-foot" aria-label="Héroes">
+<sc-for list="{{heroes}}" as="h" hint-placeholder-count="4">
+<button class="hv-hero" onClick="{{h.pick}}" style="border-color: {{h.border}}; background: {{h.bg}}">
+<span class="hv-face"><img src="{{h.face.img}}" alt="" style="position: absolute; max-width: none; width: {{h.face.iw}}; left: {{h.face.il}}; top: {{h.face.it}}"></span>
+<span style="display: flex; flex-direction: column; line-height: 1.15; min-width: 0"><b>{{h.name}}</b><span class="hv-klass" style="font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant)">{{h.cls}}</span></span>
+</button>
+</sc-for>
+<sc-for list="{{empty}}" as="e" hint-placeholder-count="0">
+<div style="min-height: 52px; border-radius: var(--md-sys-shape-corner-medium); border: 1px dashed var(--md-sys-color-outline-variant); display: flex; align-items: center; justify-content: center; font-size: var(--md-sys-typescale-label-small-size); color: var(--md-sys-color-outline-muted)">Libre</div>
+</sc-for>
+</nav>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":930},"save":{"editor":null},"onClose":{"editor":null},"start":{"editor":null}}'>
+var HEROES = [
+  { id: 'bram', name: 'Bram', k: 'war', color: '#c8404a', hp: 180, mp: 30, en: 100, atk: 24, mag: 8, def: 28, spd: 10, eva: 4, crit: 8, row: 'front', lane: 0 },
+  { id: 'lyra', name: 'Lyra', k: 'mage', color: '#6f4bc4', hp: 100, mp: 120, en: 40, atk: 10, mag: 30, def: 10, spd: 12, eva: 6, crit: 5, row: 'back', lane: 1 },
+  { id: 'nyx', name: 'Nyx', k: 'arc', color: '#2f8a6a', hp: 125, mp: 45, en: 100, atk: 21, mag: 12, def: 15, spd: 18, eva: 14, crit: 18, row: 'back', lane: 2 },
+  { id: 'kael', name: 'Kael', k: 'war', c: 'bar', color: '#2f6fc0', hp: 195, mp: 10, en: 100, atk: 28, mag: 5, def: 18, spd: 11, eva: 5, crit: 12, row: 'front', lane: 3 },
+  { id: 'mira', name: 'Miren', k: 'mage', c: 'cle', color: '#d9a838', hp: 130, mp: 120, en: 40, atk: 12, mag: 25, def: 18, spd: 11, eva: 5, crit: 5, row: 'back', lane: 1 },
+  { id: 'sable', name: 'Silas', k: 'war', c: 'rog', color: '#a83a68', hp: 135, mp: 20, en: 100, atk: 25, mag: 8, def: 17, spd: 20, eva: 18, crit: 26, row: 'front', lane: 2 },
+  { id: 'aldric', name: 'Aveline', k: 'war', c: 'pal', color: '#3a6ac8', hp: 185, mp: 60, en: 100, atk: 21, mag: 17, def: 30, spd: 8, eva: 3, crit: 6, row: 'front', lane: 0 },
+  { id: 'morwen', name: 'Orven', k: 'mage', c: 'nec', color: '#6a3a8a', hp: 110, mp: 115, en: 40, atk: 9, mag: 29, def: 12, spd: 11, eva: 6, crit: 5, row: 'back', lane: 3 }
+];
+// Vida y fuerza crecen con el nivel; 'bonus' son mejoras compradas o halladas en el mapa.
+var GROWTH = {
+  bram: { hp: 0.13, mp: 0.03, atk: 0.12, mag: 0.03, def: 0.1 },
+  kael: { hp: 0.14, mp: 0.02, atk: 0.13, mag: 0.02, def: 0.07 },
+  aldric: { hp: 0.12, mp: 0.06, atk: 0.1, mag: 0.07, def: 0.1 },
+  nyx: { hp: 0.08, mp: 0.05, atk: 0.13, mag: 0.05, def: 0.07 },
+  sable: { hp: 0.08, mp: 0.03, atk: 0.13, mag: 0.03, def: 0.07 },
+  lyra: { hp: 0.07, mp: 0.11, atk: 0.03, mag: 0.14, def: 0.06 },
+  morwen: { hp: 0.08, mp: 0.1, atk: 0.03, mag: 0.13, def: 0.06 },
+  mira: { hp: 0.09, mp: 0.11, atk: 0.05, mag: 0.11, def: 0.07 }
+};
+function heroStats(p) {
+  var h = HEROES.find(function (x) { return x.id === p.id; }), n = (p.level || 1) - 1, b = p.bonus || {};
+  var g = GROWTH[p.id], up = function (k, key) { return Math.round(h[k] * (1 + g[key || k] * n)); };
+  return {
+    maxHp: up('hp') + (b.hp || 0), maxMp: up('mp') + (b.mp || 0), maxEn: h.en,
+    atk: up('atk') + (b.atk || 0), mag: up('mag') + (b.mag || 0), def: up('def') + (b.def || 0),
+    spd: h.spd + (b.spd || 0), crit: h.crit + (b.crit || 0), eva: h.eva + (b.eva || 0)
+  };
+}
+var PICS = {"mapa":"/_blob/ca95568ad594aba308c6d33fb081b3c0","mapa2":"/_blob/1be1feaf3708ea0b65ae827c2d73b701","mapa3":"/_blob/a4883874b00bae092802934e0a6bfbd5","mapa4":"/_blob/320900a99309d16354585f172c052805","pueblo":"/_blob/ac0bea859f80c484d0406bfb78522d2f","castillo":"/_blob/96526efe919801e758a7c5c22bcfe09d","porton":"/_blob/bde833c563fb134b2b45b541034de809","aserradero":"/_blob/15e443a4e4fe746f445460bc75a07631","mina_oro":"/_blob/357172e8a964b9435a00ce93251308c9","mina_cristal":"/_blob/453a914e8fdf81de7d24af0271fee1a1","cofre":"/_blob/a2ca27a73f6f5bb20acace67099b9be4","oro":"/_blob/041ad2b56994654cdeb635e3c15b9b33","madera":"/_blob/06b2b0b896486aa6e9ac25e07c7ce59d","cristales":"/_blob/fe464115b2ee4852109ace48551baa87","jaula":"/_blob/339916007f53f1a9e27a51d030b1434a","campamento":"/_blob/0d971920fa2861f068a66677badaa12e","entrenamiento":"/_blob/820d9677c8837ec4fee22e95dda90101","obelisco":"/_blob/98c4be5c509c0e17aa1aa5af0957a74d","altar":"/_blob/4881db333c701e138dbc105dc24d4923","mercader":"/_blob/81cf5097f17ef8ed95050cae3df02dbc","cripta":"/_blob/5407a893840dedbce31165c56b73384f","bandera":"/_blob/d05fe1918d5a76f24785ae6ffaf5ace3","bram":"/_blob/e58e3fd2751cbab35bca0419753e9d5c","kael":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7","mira":"/_blob/33b9b2f49234824b1f4d273ec10929b1","sable":"/_blob/5019a88c9d9ab9e3721b8704d084d54a","aldric":"/_blob/e80fae9bbf81458de72a42501242197a","morwen":"/_blob/8bd51a1b049ce912df4634f64cb9c69f","lyra":"/_blob/02bba62ef2f9089035fcb15bbb4d41df","nyx":"/_blob/4bbec787eb9b751c0844db650fc3e712","goblin":"/_blob/9a51703a6c71216ea1e6cf700a5851cb","spider":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5","skeleton":"/_blob/dd8823a8d119e02b087635735cbaf5e8","shaman":"/_blob/6bcd3dc79765447197bebc3e7c41e34c","ogre":"/_blob/183c083eec54a767d6162b42667d03a3","wyvern":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7","knight":"/_blob/565977ef17028fa5e23e760ea68e56a4","troll":"/_blob/2fb797cce4d967b6ded0703c0848f105","witch":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9","hydra":"/_blob/71b04054671d6e45686334f36e9c6729","vampire":"/_blob/56a8e906362c73082e6ddd29287c1ebb","lich":"/_blob/22a6c1e16e7948139aec65de21146d0b","golem":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d","dragon":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e","abyss":"/_blob/3d0222963944e208c357eb092547c2dd","king":"/_blob/515fc3d200be815ecfc51d3846ac1cc1","necro":"/_blob/df6205969ae3cbf2613e642117347cfc"};
+var LAYERS = {"bram":[{"src":"/_blob/107dfbb843814697cc8d67f47b9ba64d"},{"src":"/_blob/e58e3fd2751cbab35bca0419753e9d5c"},{"src":"/_blob/13b88ff1f8106195ebcbfec0348b33c9"}],"kael":[{"src":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7"},{"src":"/_blob/845099546c931c2531d30ab68e315846"}],"mira":[{"src":"/_blob/33b9b2f49234824b1f4d273ec10929b1"},{"src":"/_blob/50a3db97ac8cc506a3bf518c7f8d8736"}],"sable":[{"src":"/_blob/5019a88c9d9ab9e3721b8704d084d54a"},{"src":"/_blob/15dc715c49a32df223d64b7c7240773c"}],"aldric":[{"src":"/_blob/e80fae9bbf81458de72a42501242197a"},{"src":"/_blob/40ea9da7f3984bacb5203011d8c915cd"}],"morwen":[{"src":"/_blob/8bd51a1b049ce912df4634f64cb9c69f"},{"src":"/_blob/b5f64f944e7548dc13cdd109caa441f2"}],"lyra":[{"src":"/_blob/02bba62ef2f9089035fcb15bbb4d41df"},{"src":"/_blob/2e800f1deabe91d001deadc0328a6491"}],"nyx":[{"src":"/_blob/4bbec787eb9b751c0844db650fc3e712"},{"src":"/_blob/4fba00e570c3798586643c986bdb10d9"}],"goblin":[{"src":"/_blob/9a51703a6c71216ea1e6cf700a5851cb"},{"src":"/_blob/c0e50c3276ff77df851ea70239b74875"}],"spider":[{"src":"/_blob/8c82e900eabbdc0d908695b0a98808e8"},{"src":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5"},{"src":"/_blob/f139448c43b63fbe5db87b7464d81f4f"}],"skeleton":[{"src":"/_blob/dd8823a8d119e02b087635735cbaf5e8"},{"src":"/_blob/a9c3dd89f646558125a97625c4df54a3"}],"shaman":[{"src":"/_blob/6bcd3dc79765447197bebc3e7c41e34c"},{"src":"/_blob/0055e8799b299587c7fea1f32cc7155e"}],"ogre":[{"src":"/_blob/183c083eec54a767d6162b42667d03a3"},{"src":"/_blob/1e76c2a61f5e2432165d01916fab31ab"}],"wyvern":[{"src":"/_blob/4f047c19a580ce3756e526cc1b222f71"},{"src":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7"},{"src":"/_blob/96c83754125b42ecdaac1a880df1c524"}],"knight":[{"src":"/_blob/2a5f815db355c3d1dccd3e280fcfb0b4"},{"src":"/_blob/565977ef17028fa5e23e760ea68e56a4"},{"src":"/_blob/c5e6463f922ff523c31998d18cc13a53"}],"troll":[{"src":"/_blob/2fb797cce4d967b6ded0703c0848f105"},{"src":"/_blob/d4b50c5151d62ba7d06b35a66f019a53"}],"witch":[{"src":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9"},{"src":"/_blob/e32fbe09df3a9568e37b240e80339405"}],"hydra":[{"src":"/_blob/7fdc330aa9e11d4dad386619943046a3"},{"src":"/_blob/71b04054671d6e45686334f36e9c6729"},{"src":"/_blob/986cc08f75d7f35f3cea15668b65dee2"}],"vampire":[{"src":"/_blob/56a8e906362c73082e6ddd29287c1ebb"},{"src":"/_blob/aafee55ad7dd01355ab5de7e33a74b8c"}],"lich":[{"src":"/_blob/22a6c1e16e7948139aec65de21146d0b"},{"src":"/_blob/17988a8e48985c7db7ef128735be8e75"}],"golem":[{"src":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d"},{"src":"/_blob/90be61e57ae5abaa7e6183ffe50e9de0"}],"dragon":[{"src":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e"},{"src":"/_blob/e684cbd030ca2236d317aef8a495ee9c"}],"abyss":[{"src":"/_blob/d854004e2e4afcc092eca5987dc15c3e"},{"src":"/_blob/3d0222963944e208c357eb092547c2dd"},{"src":"/_blob/18139a8bbc2ffe34e89968689c069761"}],"king":[{"src":"/_blob/515fc3d200be815ecfc51d3846ac1cc1"},{"src":"/_blob/f09325ee5681169289b0c72837a6da69"}],"necro":[{"src":"/_blob/df6205969ae3cbf2613e642117347cfc"},{"src":"/_blob/e81b1dd8ace750c4bd067fb92040d04b"}]};
+var GEARART = {"bram_mandoble":"/_blob/3c9fa17718c0a3d2cc4cba5b92453866","lyra_daga":"/_blob/43eb0fd2c8ec69e6eb479d95331d48da","lyra_orbe":"/_blob/a8fb3bcdbdd71fdc51dcba4ef3d0d381","lyra_sombrero":"/_blob/385ec9ed3b18b927d36aabbbe54f2189","lyra_varita":"/_blob/cee327ec559b1d4fdf24d12ff9de4e49","nyx_capucha":"/_blob/ab69c11f8afa78706ae076d692860a9a","nyx_casco":"/_blob/13572eb63e138a8d79fb0044fe2daacb","nyx_daga":"/_blob/a64a10ace936e550e732f8629b910907","war_casco":"/_blob/6231d38266943cdd040e400f135eb7a7","war_escudo":"/_blob/7f14f4a5439227195c26164e3ed25596","war_yelmo":"/_blob/3b9ba2c6e7a592b15a98e46fc656e8b9","war_malla":"/_blob/c2c3928b20b50a2ceff12592a38eb5c0","war_malla_top":"/_blob/6b94898d89f46731361bd3101d25ee23","war_pantalon":"/_blob/a436c4b0ddf71d6e657341864e1fce01","war_grebas":"/_blob/f3b2dcc72a2af86e063122d9475e2e96","war_botas":"/_blob/2ec0c3f1a6493d744be9b421b4694274","war_botas_viento":"/_blob/332cc2d346feaff35132fa2fc030b83d","nyx_peto":"/_blob/88bd4edc958062aa495d9a4de1802aed","nyx_pantalon":"/_blob/943d13503c826b621e46378ab16de711","nyx_botas":"/_blob/c383ef456979502f63192174949eb07b","nyx_botas_viento":"/_blob/794f87c73c54141c40db32f54bbc2073","lyra_luna":"/_blob/fa096adc9bd5b1a25e2220dd77a01be8","lyra_luna_top":"/_blob/a0d47c2fa2719663da6bd01a427a4780","war_guantes":"/_blob/80a2fe9ceb43f71cdbd2cced34520d06","lyra_guantes":"/_blob/bd40ee8f18280881af29cef440b99419","nyx_guantes":"/_blob/4a30bf68f44e33f3b6912a3178b6e1fb","war_guantes_certeros":"/_blob/b73d345f75cb50d0918b145964e27cb5","lyra_guantes_certeros":"/_blob/34b36bf29ba6dbeb2f61eb8177ac1f1b","nyx_guantes_certeros":"/_blob/a7e2949b9b0ebb6a4bab32a7b4efba02"};
+var ITEMPICS = {"espada":"/_blob/ae81532ae5e476fa18391dcccda3525a","mandoble":"/_blob/28343d406efb3bc5865a23fbcd8cee4e","daga":"/_blob/744fbd54d75db8d6138bd5c8a0d52ba1","arco":"/_blob/cd8b3ebbafd7e4820db0e152da97b9d1","baculo":"/_blob/f59dfd202b8c8dcee3dc4d01bf564b50","varita":"/_blob/81f64827996bab177e0cb2ed52e474c1","escudo":"/_blob/c6262fbe73d78de6aaec49029bf6f356","orbe":"/_blob/99c243ec52c6710d9b13982374698918","carcaj":"/_blob/6e6f5c4567b344a9f8f36127274f7847","casco":"/_blob/c365843948a96cd72b42f63ae3057025","capucha":"/_blob/8be5a55192a89a2f038b676489a96cb0","sombrero":"/_blob/98fcac1d81bc03e7f065abf22e956cfb","armadura":"/_blob/cbac2626072afdb67e1da6be7c87e447","tunica":"/_blob/3cac16530ab016e1413b5164335829f9","pantalon":"/_blob/e3219df2e610a7b0e9eaff87eb6ea1f9","botas":"/_blob/6a027b5d0f578abc88a56aad643f2107","guantes":"/_blob/bff76bf3fca05aaa045960ecb19332aa","anillo":"/_blob/89b3d19cf8e93e06282f44b439ccb481","anillo2":"/_blob/32b59f7d1b4fe00cc3d001ccc44359d6","amuleto":"/_blob/561dbd5165d835a6bbc83f0b7fb4e8ee","pocion":"/_blob/0fedc4ebd4d4fbcdc6e4c4e0d8e187c2","eter":"/_blob/63e25f906426dd89dabb49c9be36415d","tonico":"/_blob/620e0b57fdf33e3e915aa76b03d54625","panacea":"/_blob/73b4a7f5d8f0b70987fa8c0d708642fa","pluma":"/_blob/93655b2bbb0bd31eb9edb507fcc21ea2","bomba":"/_blob/e4eb5c3dff61678559cd1528785a1e64","libro":"/_blob/94ccd2f6645ed7733e41fd5a27702834","grimorio":"/_blob/e22df182a3e11b3c6dfa41da2735b6a4","sello":"/_blob/1dd28e0ce4f3d89504dd1977cc532a71","estandarte":"/_blob/d822073282b2a84fe05f0fb2ac48c5ba","mochila":"/_blob/4c413ac4de16fa0579e45948635fe962"};
+/* ===================== OBJETOS (compartido por el mapa y la pantalla de héroe) ===================== */
+var SLOT_NAMES = { head: 'Casco', amulet: 'Amuleto', chest: 'Armadura', gloves: 'Guantes', legs: 'Pantalón', boots: 'Botas', ring1: 'Anillo derecho', ring2: 'Anillo izquierdo', main: 'Mano principal', off: 'Mano secundaria' };
+var RARITY = { c: { name: 'Común', color: '#c9c4b8' }, m: { name: 'Mágico', color: 'var(--md-extended-color-frost)' }, r: { name: 'Raro', color: '#ffd84a' }, l: { name: 'Legendario', color: 'var(--md-extended-color-ember)' } };
+var STAT_NAMES = { atk: 'Ataque', mag: 'Magia', def: 'Defensa', hp: 'Vida', mp: 'Maná', spd: 'Velocidad', crit: 'Crítico', eva: 'Evasión' };
+var CLASS_NAMES = { war: 'Guerrero', mage: 'Maga', arc: 'Arquera', bar: 'Bárbaro', cle: 'Clériga', rog: 'Pícaro', pal: 'Paladín', nec: 'Nigromante' };
+function G(name, type, slot, cls, r, stats, icon, extra) { return Object.assign({ name: name, type: type, slot: slot, cls: cls, r: r, stats: stats, icon: icon }, extra || {}); }
+var GEAR = {
+  espada_vieja: G('Espada gastada', 'Espada · una mano', 'main', ['war'], 'c', { atk: 2 }, 'espada'),
+  espada_hierro: G('Espada de hierro', 'Espada · una mano', 'main', ['war'], 'm', { atk: 7 }, 'espada'),
+  hoja_cuervo: G('Hoja del Cuervo', 'Espada · una mano', 'main', ['war'], 'l', { atk: 16, crit: 8, spd: 2 }, 'espada'),
+  mandoble_paso: G('Mandoble del Paso', 'Mandoble · dos manos', 'main', ['war'], 'r', { atk: 15, crit: 5 }, 'mandoble', { hands: 2 }),
+  daga_goblin: G('Daga goblin', 'Daga · una mano', 'main', ['arc', 'mage'], 'c', { atk: 3, crit: 4 }, 'daga'),
+  arco_corto: G('Arco corto', 'Arco · dos manos', 'main', ['arc'], 'c', { atk: 2 }, 'arco', { hands: 2, bow: true }),
+  arco_largo: G('Arco largo de fresno', 'Arco · dos manos', 'main', ['arc'], 'r', { atk: 12, crit: 6 }, 'arco', { hands: 2, bow: true }),
+  baculo_aprendiz: G('Báculo de aprendiz', 'Báculo · dos manos', 'main', ['mage'], 'c', { mag: 2 }, 'baculo', { hands: 2 }),
+  baculo_susurros: G('Báculo de los Susurros', 'Báculo · dos manos', 'main', ['mage'], 'l', { mag: 18, mp: 30 }, 'baculo', { hands: 2 }),
+  varita_roble: G('Varita de roble', 'Varita · una mano', 'main', ['mage'], 'm', { mag: 7, mp: 8 }, 'varita'),
+  escudo_madera: G('Escudo de madera', 'Escudo', 'off', ['war'], 'c', { def: 3 }, 'escudo'),
+  escudo_hierro: G('Escudo de hierro', 'Escudo', 'off', ['war'], 'm', { def: 9, hp: 15 }, 'escudo'),
+  orbe_cristal: G('Orbe de cristal', 'Orbe', 'off', ['mage'], 'r', { mag: 8, mp: 20 }, 'orbe'),
+  carcaj_cuero: G('Carcaj de cuero', 'Carcaj', 'off', ['arc'], 'c', { crit: 3 }, 'carcaj'),
+  casco_cuero: G('Casco de cuero', 'Casco', 'head', ['war', 'arc'], 'c', { def: 3 }, 'casco'),
+  yelmo_ogro: G('Yelmo del Ogro', 'Casco pesado', 'head', ['war'], 'r', { def: 8, hp: 30 }, 'casco'),
+  capucha_sombra: G('Capucha de sombra', 'Capucha', 'head', ['arc'], 'm', { def: 3, eva: 5 }, 'capucha'),
+  sombrero_sabio: G('Sombrero del sabio', 'Sombrero', 'head', ['mage'], 'm', { mag: 4, mp: 20 }, 'sombrero'),
+  cuero: G('Peto de cuero', 'Armadura ligera', 'chest', ['war', 'arc'], 'c', { def: 3 }, 'armadura'),
+  tunica: G('Túnica gastada', 'Túnica', 'chest', ['mage'], 'c', { def: 1, mp: 5 }, 'tunica'),
+  malla: G('Cota de malla', 'Armadura pesada', 'chest', ['war'], 'm', { def: 10, hp: 25, spd: -1 }, 'armadura'),
+  tunica_luna: G('Túnica de la Luna', 'Túnica', 'chest', ['mage'], 'r', { def: 7, mag: 8, mp: 25 }, 'tunica'),
+  peto_cazador: G('Peto del cazador', 'Armadura ligera', 'chest', ['arc'], 'r', { def: 8, eva: 5, spd: 2 }, 'armadura'),
+  pantalon_cuero: G('Pantalón de cuero', 'Pantalón', 'legs', null, 'c', { def: 3, hp: 10 }, 'pantalon'),
+  grebas: G('Grebas de acero', 'Pantalón pesado', 'legs', ['war'], 'r', { def: 8, hp: 20 }, 'pantalon'),
+  botas_viajero: G('Botas de viajero', 'Botas', 'boots', null, 'c', { spd: 2, def: 1 }, 'botas'),
+  botas_viento: G('Botas del viento', 'Botas', 'boots', null, 'r', { spd: 5, eva: 4 }, 'botas'),
+  guantes_cuero: G('Guantes de cuero', 'Guantes', 'gloves', null, 'c', { atk: 1, def: 2 }, 'guantes'),
+  guantes_certeros: G('Guantes certeros', 'Guantes', 'gloves', null, 'm', { atk: 3, crit: 7 }, 'guantes'),
+  anillo_cobre: G('Anillo de cobre', 'Anillo', 'ring', null, 'c', { hp: 15 }, 'anillo'),
+  anillo_arana: G('Anillo de la Araña', 'Anillo', 'ring', null, 'm', { crit: 5, eva: 3 }, 'anillo2'),
+  anillo_sabio: G('Anillo del sabio', 'Anillo', 'ring', null, 'm', { mag: 5, mp: 15 }, 'anillo2'),
+  anillo_fuerza: G('Anillo de fuerza', 'Anillo', 'ring', null, 'r', { atk: 7 }, 'anillo'),
+  amuleto_hueso: G('Amuleto de hueso', 'Amuleto', 'amulet', null, 'm', { hp: 25, def: 3 }, 'amuleto'),
+  amuleto_aurora: G('Amuleto de la Aurora', 'Amuleto', 'amulet', null, 'l', { hp: 40, mp: 25, atk: 5, mag: 5 }, 'amuleto')
+};
+GEAR.filo_marjal = G('Filo del Marjal', 'Espada · una mano', 'main', ['war'], 'l', { atk: 26, hp: 40, crit: 6 }, 'espada');
+GEAR.arco_bruma = G('Arco de la Bruma', 'Arco · dos manos', 'main', ['arc'], 'l', { atk: 24, crit: 10, spd: 3 }, 'arco', { hands: 2, bow: true });
+GEAR.cetro_ahogado = G('Cetro de las ruinas', 'Báculo · dos manos', 'main', ['mage'], 'l', { mag: 30, mp: 50, hp: 30 }, 'baculo', { hands: 2 });
+GEAR.coraza_escamas = G('Coraza de escamas', 'Armadura', 'chest', ['war', 'arc'], 'r', { def: 16, hp: 55 }, 'armadura');
+GEAR.anillo_marea = G('Anillo de la marea', 'Anillo', 'ring', null, 'r', { hp: 30, mp: 20, def: 4 }, 'anillo2');
+GEAR.filo_escarcha = G('Filo de Escarcha', 'Espada · una mano', 'main', ['war'], 'l', { atk: 40, hp: 70, crit: 8 }, 'espada');
+GEAR.arco_boreal = G('Arco Boreal', 'Arco · dos manos', 'main', ['arc'], 'l', { atk: 37, crit: 12, spd: 4 }, 'arco', { hands: 2, bow: true });
+GEAR.baculo_liche = G('Báculo de Maeroth', 'Báculo · dos manos', 'main', ['mage'], 'l', { mag: 46, mp: 70, hp: 50 }, 'baculo', { hands: 2 });
+GEAR.anillo_sangre = G('Anillo del Conde', 'Anillo', 'ring', null, 'l', { atk: 9, mag: 9, hp: 40 }, 'anillo2');
+GEAR.amuleto_invierno = G('Corazón del invierno', 'Amuleto', 'amulet', null, 'l', { hp: 80, mp: 40, def: 10 }, 'amuleto');
+GEAR.matadragones = G('Matadragones', 'Espada · una mano', 'main', ['war'], 'l', { atk: 58, hp: 110, crit: 10 }, 'espada');
+GEAR.arco_ascuas = G('Arco de Ascuas', 'Arco · dos manos', 'main', ['arc'], 'l', { atk: 54, crit: 14, spd: 5 }, 'arco', { hands: 2, bow: true });
+GEAR.baculo_inmortal = G('Báculo Inmortal', 'Báculo · dos manos', 'main', ['mage'], 'l', { mag: 66, mp: 100, hp: 80 }, 'baculo', { hands: 2 });
+GEAR.coraza_dragon = G('Coraza de dragón', 'Armadura', 'chest', ['war', 'arc'], 'l', { def: 34, hp: 140 }, 'armadura');
+GEAR.daga_acero = G('Daga de acero', 'Daga · una mano', 'main', ['rog'], 'r', { atk: 13, crit: 9, spd: 2 }, 'daga');
+GEAR.colmillo_noche = G('Colmillo de la noche', 'Daga · una mano', 'main', ['rog'], 'l', { atk: 44, crit: 18, spd: 5 }, 'daga');
+var START_GEAR = {
+  mira: { main: 'baculo_aprendiz', chest: 'tunica' },
+  sable: { main: 'daga_acero', chest: 'cuero' },
+  aldric: { main: 'espada_hierro', off: 'escudo_hierro', chest: 'malla' },
+  morwen: { main: 'varita_roble', off: 'orbe_cristal', chest: 'tunica_luna' },
+  bram: { main: 'espada_vieja', off: 'escudo_madera', chest: 'cuero' },
+  kael: { main: 'espada_vieja', off: 'escudo_madera', chest: 'cuero' },
+  lyra: { main: 'baculo_aprendiz', chest: 'tunica' },
+  nyx: { main: 'arco_corto', off: 'carcaj_cuero', chest: 'cuero' }
+};
+var USABLES = {
+  potion: { name: 'Poción de vida', desc: 'Restaura 90 PV. Se usa aquí o en combate.', icon: 'pocion', heal: 90 },
+  ether: { name: 'Éter', desc: 'Restaura 50 PM. Se usa aquí o en combate.', icon: 'eter', mana: 50 },
+  tonic: { name: 'Tónico', desc: 'Restaura energía. Solo en combate.', icon: 'tonico' },
+  panacea: { name: 'Panacea', desc: 'Cura todos los estados. Solo en combate.', icon: 'panacea' },
+  feather: { name: 'Pluma de fénix', desc: 'Revive a un caído. Solo en combate.', icon: 'pluma' },
+  bomb: { name: 'Bomba de fuego', desc: 'Daño de fuego a todos. Solo en combate.', icon: 'bomba' }
+};
+var BOOKS = {
+  tomo_veterano: { name: 'Tratado del veterano', desc: '+120 de experiencia para quien lo lea.', icon: 'libro', xp: 120, cls: null },
+  grimorio_escarcha: { name: 'Grimorio de escarcha', desc: 'Enseña «Nova de escarcha»: hielo a todos, ralentiza.', icon: 'grimorio', spell: 'nova', cls: ['mage'] },
+  grimorio_meteoro: { name: 'Grimorio del meteoro', desc: 'Enseña «Meteoro»: fuego devastador a todos.', icon: 'grimorio', spell: 'meteor', cls: ['mage'] }
+};
+var SKILL_NAMES = { bulwark: 'Muralla', champcut: 'Tajo del campeón', bloodrage: 'Sed de sangre', bearspirit: 'Espíritu del oso', cataclysm: 'Cataclismo', stasis: 'Estasis', arcarrow: 'Flecha arcana', wolf: 'Llamar al lobo', miracle: 'Milagro', sunfire: 'Sol sagrado', deathmark: 'Marca mortal', riposte: 'Estocada doble', aura: 'Aura de devoción', verdict: 'Veredicto', raisedead: 'Alzar muerto', bloodlance: 'Lanza de sangre', frenzy: 'Frenesí', sweep: 'Barrido', rage: 'Furia', cure1: 'Curar heridas', prayer: 'Plegaria', smite: 'Castigo sagrado', raise: 'Resurrección', backstab: 'Puñalada trapera', venomblade: 'Hoja envenenada', smoke: 'Bomba de humo', execute: 'Golpe de gracia', holy: 'Martillo sagrado', lay: 'Imposición de manos', bonespear: 'Lanza de hueso', drainlife: 'Drenar vida', curse: 'Maldición', plague: 'Plaga', heavy: 'Golpe poderoso', stunblow: 'Golpe aturdidor', taunt: 'Provocar', protect: 'Proteger', quake: 'Golpe sísmico', sunder: 'Quebrar armadura', fire: 'Bola de fuego', ice: 'Lanza de hielo', bolt: 'Rayo', arcane: 'Explosión arcana', mend: 'Luz sanadora', barrier: 'Barrera arcana', nova: 'Nova de escarcha', meteor: 'Meteoro', precise: 'Disparo preciso', double: 'Doble disparo', venom: 'Flecha venenosa', pierce: 'Perforante', disrupt: 'Interrupción', rain: 'Lluvia de flechas', scan: 'Analizar' };
+var KNOWN = { bar: ['heavy', 'frenzy', 'sweep', 'rage', 'quake'], cle: ['cure1', 'prayer', 'smite', 'raise', 'barrier'], rog: ['backstab', 'venomblade', 'smoke', 'execute', 'scan'], pal: ['holy', 'taunt', 'protect', 'sunder', 'lay'], nec: ['bonespear', 'drainlife', 'curse', 'plague'], war: ['heavy', 'stunblow', 'taunt', 'protect', 'quake', 'sunder'], mage: ['fire', 'ice', 'bolt', 'arcane', 'mend', 'barrier'], arc: ['precise', 'double', 'venom', 'pierce', 'disrupt', 'rain', 'scan'] };
+var EQUIPPED_SKILLS = { bar: ['heavy', 'frenzy', 'sweep', 'rage'], cle: ['cure1', 'prayer', 'smite', 'raise'], rog: ['backstab', 'venomblade', 'smoke', 'execute'], pal: ['holy', 'taunt', 'protect', 'lay'], nec: ['bonespear', 'drainlife', 'curse', 'plague'], war: ['heavy', 'stunblow', 'taunt', 'protect'], mage: ['fire', 'ice', 'bolt', 'mend'], arc: ['precise', 'venom', 'disrupt', 'scan'] };
+/* ---------- Ampliación: más equipo, libros y consumibles ----------
+   Este bloque está repetido en Mapa y en Heroe: cámbialo en los dos. */
+Object.assign(GEAR, {
+  daga_vibora: G("Daga de víbora", "Daga · una mano", "main", ["arc"], "m", {"atk":8,"crit":10}, "daga"),
+  baculo_roble: G("Báculo de roble vivo", "Báculo · dos manos · tierra", "main", ["mage"], "m", {"mag":6,"hp":25}, "baculo", {"hands":2,"elem":"tierra"}),
+  botas_hierro: G("Botas de hierro", "Botas", "boots", ["war"], "m", {"def":6,"hp":15}, "botas"),
+  anillo_viento: G("Anillo del viento", "Anillo", "ring", null, "m", {"spd":4,"eva":3}, "anillo2"),
+  espada_brasas: G("Espada de brasas", "Espada · una mano · fuego", "main", ["war"], "r", {"atk":12}, "espada", {"elem":"fuego"}),
+  daga_escarcha: G("Daga de escarcha", "Daga · una mano · hielo", "main", ["arc"], "r", {"atk":11,"crit":8}, "daga", {"elem":"hielo"}),
+  arco_tormenta: G("Arco de la tormenta", "Arco · dos manos · rayo", "main", ["arc"], "r", {"atk":17,"crit":8,"spd":2}, "arco", {"hands":2,"bow":true,"elem":"rayo"}),
+  baculo_llamas: G("Báculo de las llamas", "Báculo · dos manos · fuego", "main", ["mage"], "r", {"mag":14,"mp":20}, "baculo", {"hands":2,"elem":"fuego"}),
+  escudo_torre: G("Escudo torre", "Escudo", "off", ["war"], "r", {"def":15,"hp":40,"spd":-2}, "escudo", {"like":"escudo_hierro"}),
+  yelmo_guardian: G("Yelmo del guardián", "Casco pesado", "head", ["war"], "r", {"def":12,"hp":40}, "casco"),
+  capucha_acechador: G("Capucha del acechador", "Capucha", "head", ["arc"], "r", {"def":6,"eva":8,"crit":5}, "capucha"),
+  diadema_runica: G("Diadema rúnica", "Sombrero", "head", ["mage"], "r", {"mag":9,"mp":30}, "sombrero"),
+  hacha_trueno: G("Hacha del trueno", "Mandoble · dos manos · rayo", "main", ["war"], "r", {"atk":21,"crit":8}, "mandoble", {"hands":2,"elem":"rayo"}),
+  baculo_glacial: G("Báculo glacial", "Báculo · dos manos · hielo", "main", ["mage"], "r", {"mag":19,"mp":25}, "baculo", {"hands":2,"elem":"hielo"}),
+  varita_tormenta: G("Varita de tormenta", "Varita · una mano · rayo", "main", ["mage"], "r", {"mag":13,"mp":10,"spd":2}, "varita", {"elem":"rayo"}),
+  carcaj_cazador: G("Carcaj del cazador", "Carcaj", "off", ["arc"], "r", {"atk":7,"crit":6}, "carcaj"),
+  guanteletes: G("Guanteletes de asedio", "Guantes", "gloves", ["war"], "r", {"atk":7,"def":6}, "guantes"),
+  guantes_runicos: G("Guantes rúnicos", "Guantes", "gloves", ["mage"], "r", {"mag":7,"mp":15}, "guantes"),
+  amuleto_furia: G("Amuleto de furia", "Amuleto", "amulet", null, "r", {"atk":9,"crit":6}, "amuleto"),
+  amuleto_sabiduria: G("Amuleto de sabiduría", "Amuleto", "amulet", null, "r", {"mag":9,"mp":35}, "amuleto"),
+  anillo_vida: G("Anillo de vida", "Anillo", "ring", null, "r", {"hp":70,"def":5}, "anillo"),
+  martillo_montana: G("Martillo de la montaña", "Mandoble · dos manos · tierra", "main", ["war"], "r", {"atk":27,"def":8,"spd":-2}, "mandoble", {"hands":2,"elem":"tierra"}),
+  hoja_alba: G("Hoja del alba", "Espada · una mano · arcano", "main", ["war"], "l", {"atk":26,"def":8,"hp":50}, "espada", {"elem":"arcano"}),
+  arco_fenix: G("Arco del fénix", "Arco · dos manos · fuego", "main", ["arc"], "l", {"atk":33,"crit":12}, "arco", {"hands":2,"bow":true,"elem":"fuego"}),
+  coraza_guardian: G("Coraza del juramento", "Armadura pesada", "chest", ["war"], "l", {"def":26,"hp":90,"spd":-2}, "armadura", {"like":"malla"}),
+  manto_archimago: G("Manto del archimago", "Túnica", "chest", ["mage"], "l", {"def":14,"mag":20,"mp":60}, "tunica", {"like":"tunica_luna"}),
+  cuero_sombras: G("Cuero de las sombras", "Armadura ligera", "chest", ["arc"], "l", {"def":16,"eva":10,"atk":8}, "armadura", {"like":"peto_cazador"})
+});
+Object.assign(BOOKS, {
+  libro_gust: {"name":"Grimorio: Torbellino","desc":"Enseña «Torbellino». Viento a todos los enemigos. Suele cegar.","icon":"grimorio","spell":"gust","cls":["mage","cle","nec"]},
+  libro_greatmend: {"name":"Grimorio: Aliento de vida","desc":"Enseña «Aliento de vida». Gran curación a un aliado; limpia estados.","icon":"grimorio","spell":"greatmend","cls":["mage","cle","nec"]},
+  libro_chain: {"name":"Grimorio: Cadena de relámpagos","desc":"Enseña «Cadena de relámpagos». Rayo a todos los enemigos. Puede interrumpir.","icon":"grimorio","spell":"chain","cls":["mage","cle","nec"]},
+  libro_prison: {"name":"Grimorio: Prisión de hielo","desc":"Enseña «Prisión de hielo». Hielo a un enemigo. Casi siempre lo congela.","icon":"grimorio","spell":"prison","cls":["mage","cle","nec"]},
+  libro_earthfury: {"name":"Grimorio: Furia de la tierra","desc":"Enseña «Furia de la tierra». Tierra a todos los enemigos. Puede ralentizar.","icon":"grimorio","spell":"earthfury","cls":["mage","cle","nec"]},
+  libro_sunlance: {"name":"Grimorio: Lanza solar","desc":"Enseña «Lanza solar». El mayor golpe de fuego contra un solo enemigo.","icon":"grimorio","spell":"sunlance","cls":["mage","cle","nec"]},
+  libro_aegis: {"name":"Grimorio: Égida","desc":"Enseña «Égida». Barrera fuerte para todo el grupo y limpia estados.","icon":"grimorio","spell":"aegis","cls":["mage","cle","nec"]},
+  libro_siphon: {"name":"Grimorio: Sifón de almas","desc":"Enseña «Sifón de almas». Daño arcano; recupera buena parte como vida.","icon":"grimorio","spell":"siphon","cls":["mage","cle","nec"]},
+  libro_shieldbash: {"name":"Manual: Golpe de escudo","desc":"Enseña «Golpe de escudo». Golpea y casi siempre aturde.","icon":"libro","spell":"shieldbash","cls":["war","bar","pal"]},
+  libro_whirlwind: {"name":"Manual: Torbellino de acero","desc":"Enseña «Torbellino de acero». Un giro que alcanza a todos los enemigos.","icon":"libro","spell":"whirlwind","cls":["war","bar","pal"]},
+  libro_skullsplit: {"name":"Manual: Tajo hendidor","desc":"Enseña «Tajo hendidor». Golpe enorme que ignora casi toda la armadura.","icon":"libro","spell":"skullsplit","cls":["war","bar","pal"]},
+  libro_firearrow: {"name":"Manual: Flecha de fuego","desc":"Enseña «Flecha de fuego». Flecha de fuego. Suele quemar.","icon":"libro","spell":"firearrow","cls":["arc"]},
+  libro_icearrow: {"name":"Manual: Flecha de escarcha","desc":"Enseña «Flecha de escarcha». Flecha de hielo. Suele ralentizar.","icon":"libro","spell":"icearrow","cls":["arc"]},
+  libro_stormarrow: {"name":"Manual: Flecha del trueno","desc":"Enseña «Flecha del trueno». No falla. Rayo que puede interrumpir.","icon":"libro","spell":"stormarrow","cls":["arc"]},
+  libro_volley: {"name":"Manual: Salva triple","desc":"Enseña «Salva triple». Tres flechas seguidas contra un enemigo.","icon":"libro","spell":"volley","cls":["arc"]},
+  libro_shadowstrike: {"name":"Manual: Golpe de sombra","desc":"Enseña «Golpe de sombra». No falla y es muy probable que sea crítico.","icon":"libro","spell":"shadowstrike","cls":["rog"]},
+  libro_toxincloud: {"name":"Manual: Nube tóxica","desc":"Enseña «Nube tóxica». Envenena a todos los enemigos.","icon":"libro","spell":"toxincloud","cls":["rog"]}
+});
+BOOKS.grimorio_escarcha.cls = BOOKS.grimorio_meteoro.cls = ['mage', 'cle', 'nec'];
+Object.assign(USABLES, {
+  elixir: {"name":"Elixir","desc":"Restaura 220 PV y 90 PM. Se usa aquí o en combate.","icon":"pocion","heal":220,"mana":90},
+  frostbomb: {"name":"Bomba de escarcha","desc":"45 de daño de hielo a todos. Solo en combate.","icon":"bomba"},
+  stormstone: {"name":"Piedra de tormenta","desc":"90 de daño de rayo a todos. Solo en combate.","icon":"bomba"}
+});
+Object.assign(SKILL_NAMES, { gust: "Torbellino", greatmend: "Aliento de vida", chain: "Cadena de relámpagos", prison: "Prisión de hielo", earthfury: "Furia de la tierra", sunlance: "Lanza solar", aegis: "Égida", siphon: "Sifón de almas", shieldbash: "Golpe de escudo", whirlwind: "Torbellino de acero", skullsplit: "Tajo hendidor", firearrow: "Flecha de fuego", icearrow: "Flecha de escarcha", stormarrow: "Flecha del trueno", volley: "Salva triple", shadowstrike: "Golpe de sombra", toxincloud: "Nube tóxica" });
+// Botín fijo de cada lugar.
+var LOOT = {
+  gob1: ['botas_viajero', 'daga_goblin'], jaula: ['guantes_cuero'], aserr: ['casco_cuero', 'pantalon_cuero'], mina1: ['malla', 'tomo_veterano'],
+  cofre1: ['anillo_cobre'], cofre2: ['grimorio_escarcha', 'guantes_certeros'], arana: ['anillo_arana', 'capucha_sombra'], mina2: ['amuleto_hueso', 'orbe_cristal'],
+  patrulla: ['yelmo_ogro'], paso: ['mandoble_paso', 'botas_viento'], cripta: ['grimorio_meteoro', 'baculo_susurros', 'peto_cazador'], castillo: ['hoja_cuervo', 'amuleto_aurora'],
+  r2_vado: ['coraza_escamas'], r2_mina: ['grebas', 'botas_viento'], r2_aserr: ['yelmo_ogro', 'guantes_certeros'], r2_cristal: ['orbe_cristal', 'anillo_marea'],
+  r2_cofre1: ['tomo_veterano', 'malla'], r2_cofre2: ['tunica_luna', 'arco_largo'], r2_patrulla: ['anillo_fuerza'], r2_paso: ['filo_marjal'],
+  r2_cripta: ['cetro_ahogado', 'arco_bruma', 'daga_acero'], r2_fort: ['amuleto_aurora', 'filo_marjal'],
+  r3_paso: ['coraza_escamas', 'anillo_marea'], r3_mina: ['grebas', 'guantes_certeros'], r3_aserr: ['yelmo_ogro', 'botas_viento'], r3_cristal: ['orbe_cristal'],
+  r3_cofre1: ['tomo_veterano'], r3_cofre2: ['tomo_veterano'], r3_guard: ['filo_escarcha'], r3_patrulla: ['anillo_sangre'],
+  r3_cripta: ['arco_boreal', 'anillo_sangre'], r3_torre: ['baculo_liche', 'amuleto_invierno'], r3_fort: ['filo_escarcha', 'amuleto_invierno'],
+  r4_paso: ['grebas', 'guantes_certeros'], r4_mina: ['yelmo_ogro', 'botas_viento'], r4_aserr: ['orbe_cristal'], r4_cristal: ['anillo_sangre'],
+  r4_cofre1: ['tomo_veterano'], r4_cofre2: ['tomo_veterano'], r4_nido: ['matadragones', 'coraza_dragon'], r4_abismo: ['baculo_inmortal', 'amuleto_invierno'],
+  r4_guard: ['arco_ascuas', 'colmillo_noche'], r4_patrulla: ['anillo_sangre']
+};
+
+var LOOT_EXTRA = {"cofre1":["libro_shieldbash"],"cripta":["libro_gust"],"r2_cripta":["libro_chain"],"r2_cofre1":["libro_icearrow"],"r3_cripta":["libro_siphon"],"r3_torre":["libro_sunlance"],"r4_nido":["hoja_alba"]};
+Object.keys(LOOT_EXTRA).forEach(function (k) { LOOT[k] = (LOOT[k] || []).concat(LOOT_EXTRA[k]); });
+/* ---------- Atributos aleatorios ----------
+   Una pieza tirada se guarda como texto, "base~rareza~atributo:valor,...~nombre",
+   así el mapa, la pantalla de héroe y la partida leen lo mismo. */
+var AFFIX = {
+  atk: { suffix: 'de Furia', min: 2, max: 5, cls: ['war', 'arc'] },
+  mag: { suffix: 'del Erudito', min: 2, max: 5, cls: ['mage'] },
+  def: { suffix: 'del Bastión', min: 2, max: 5 },
+  hp: { suffix: 'del Oso', min: 10, max: 25 },
+  mp: { suffix: 'del Manantial', min: 8, max: 18, cls: ['mage'] },
+  spd: { suffix: 'del Zorro', min: 1, max: 3 },
+  crit: { suffix: 'del Halcón', min: 2, max: 6, cls: ['war', 'arc'] },
+  eva: { suffix: 'de la Niebla', min: 2, max: 5 }
+};
+var SPEC_LEVEL = 8, SPEC_COST = 500;
+function S(key, name, desc, up, bonus, skill) { return { key: key, name: name, desc: desc, up: up, bonus: bonus, skill: skill }; }
+// up: subidas en proporción a las estadísticas; bonus: puntos fijos.
+var SPECS = {
+  war: [S('shield', 'Caballero del Escudo', 'El muro del grupo.', { hp: 0.15, def: 0.18 }, {}, 'bulwark'), S('champ', 'Campeón', 'Fuerza bruta y golpes críticos.', { atk: 0.12 }, { crit: 10 }, 'champcut')],
+  bar: [S('berserk', 'Berserker', 'Pega más fuerte y se cura matando.', { atk: 0.15 }, { crit: 8 }, 'bloodrage'), S('totem', 'Guerrero Totémico', 'El espíritu del oso lo hace resistente.', { hp: 0.18, def: 0.15 }, {}, 'bearspirit')],
+  mage: [S('evoker', 'Evocadora', 'Artillería de fuego.', { mag: 0.14 }, {}, 'cataclysm'), S('chrono', 'Cronomante', 'Manda sobre el tiempo de los enemigos.', { mp: 0.2 }, { spd: 4 }, 'stasis')],
+  arc: [S('arcane', 'Tiradora Arcana', 'Flechas que atraviesan cualquier cosa.', { atk: 0.1 }, { crit: 6 }, 'arcarrow'), S('beast', 'Señora de las Bestias', 'No vuelve a cazar sola.', { hp: 0.12 }, { eva: 6 }, 'wolf')],
+  cle: [S('life', 'Dominio de la Vida', 'Sanadora suprema.', { hp: 0.1, mp: 0.2 }, {}, 'miracle'), S('light', 'Dominio de la Luz', 'Fuego sagrado contra la oscuridad.', { mag: 0.18 }, {}, 'sunfire')],
+  rog: [S('assassin', 'Asesino', 'Venenos y golpes letales.', { atk: 0.1 }, { crit: 12 }, 'deathmark'), S('duelist', 'Duelista', 'Esgrima rápida y difícil de tocar.', { def: 0.15 }, { eva: 8, spd: 2 }, 'riposte')],
+  pal: [S('devotion', 'Juramento de Devoción', 'Protege a los suyos.', { hp: 0.12, def: 0.12 }, {}, 'aura'), S('vengeance', 'Juramento de Venganza', 'Caza a un solo enemigo hasta el final.', { atk: 0.18 }, {}, 'verdict')],
+  nec: [S('undead', 'Señora de los Muertos', 'Sus siervos pelean por ella.', { hp: 0.1, mp: 0.2 }, {}, 'raisedead'), S('blood', 'Maga de Sangre', 'Paga con vida un poder enorme.', { mag: 0.15, hp: 0.12 }, {}, 'bloodlance')]
+};
+var SPEC_DESC = { bulwark: 'Barrera para todo el grupo.', champcut: 'Un golpe demoledor con mucho crítico.', bloodrage: 'Hachazo que cura la mitad del daño.', bearspirit: 'Recupera vida y provoca.', cataclysm: 'Fuego sobre todos; quema.', stasis: 'Un enemigo pierde el turno.', arcarrow: 'No falla, ignora armadura, interrumpe.', wolf: 'Un lobo ataca cada ronda.', miracle: 'Cura y limpia a todo el grupo.', sunfire: 'Fuego sagrado sobre todos.', deathmark: 'Vulnerable y veneno a la vez.', riposte: 'Dos golpes y esquiva.', aura: 'Barrera y limpieza para el grupo.', verdict: 'Remata a los malheridos.', raisedead: 'Un esqueleto pelea a tu lado.', bloodlance: 'Daño enorme a cambio de vida.' };
+function specOf(h) { return (SPECS[kindOf(h.id)] || []).find(function (s) { return s.key === h.spec; }); }
+function setSpec(h, key) {
+  var old = specOf(h), next = SPECS[kindOf(h.id)].find(function (s) { return s.key === key; });
+  var at = old ? h.skills.indexOf(old.skill) : -1;
+  if (old) { h.known = (h.known || []).filter(function (s) { return s !== old.skill; }); if (at >= 0) h.skills.splice(at, 1); }
+  h.spec = key;
+  h.known = (h.known || []).concat(next.skill);
+  if (at >= 0) h.skills.splice(at, 0, next.skill); else if (h.skills.length < 4) h.skills.push(next.skill); else h.skills[3] = next.skill;
+}
+var TIER_POWER = [1, 1, 1.35, 1.75, 2.3, 3, 3.8];
+var RARITY_ORDER = 'cmrl';
+var RARE_FIRST = ['Colmillo', 'Juramento', 'Susurro', 'Ocaso', 'Aullido', 'Eco', 'Pacto', 'Latido'];
+var RARE_LAST = ['del Cuervo', 'de Brisaluz', 'del Alba', 'de la Cripta', 'del Ogro', 'de la Tormenta', 'del Paso', 'de Ceniza', 'de la Bruma', 'de Escarcha', 'de la Ceniza Eterna'];
+function item(id) {
+  if (!id) return undefined;
+  if (GEAR[id]) return GEAR[id];
+  var p = id.split('~'), base = GEAR[p[0]];
+  if (!base) return undefined;
+  var stats = Object.assign({}, base.stats), extra = {};
+  p[2].split(',').filter(Boolean).forEach(function (a) { var kv = a.split(':'), v = Number(kv[1]); stats[kv[0]] = (stats[kv[0]] || 0) + v; extra[kv[0]] = v; });
+  return Object.assign({}, base, { r: p[1], stats: stats, extra: extra, name: p[3], baseName: base.name });
+}
+// Tira una pieza a partir de su base. tier 1-3 según la zona.
+function rollItem(baseId, tier, rnd) {
+  var base = GEAR[baseId], rand = rnd || Math.random;
+  if (base.r === 'l') return baseId;
+  var pick = function (list) { return list[Math.floor(rand() * list.length)]; };
+  var x = rand(), r = tier >= 3 ? (x < 0.4 ? 'm' : 'r') : tier === 2 ? (x < 0.2 ? 'c' : x < 0.7 ? 'm' : 'r') : (x < 0.45 ? 'c' : x < 0.9 ? 'm' : 'r');
+  var count = r === 'c' ? 0 : r === 'm' ? (rand() < 0.6 ? 1 : 2) : (rand() < 0.6 ? 2 : 3);
+  if (!count) return baseId;
+  var pool = Object.keys(AFFIX).filter(function (k) {
+    var cls = AFFIX[k].cls;
+    return !cls || !base.cls || base.cls.some(function (c) { return cls.indexOf(c) >= 0; });
+  });
+  var chosen = [];
+  while (chosen.length < count && pool.length) chosen.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  var affixes = chosen.map(function (k) { var a = AFFIX[k]; return k + ':' + Math.round((a.min + rand() * (a.max - a.min)) * TIER_POWER[tier]); });
+  if (RARITY_ORDER.indexOf(base.r) > RARITY_ORDER.indexOf(r)) r = base.r;
+  var name = r === 'r' ? pick(RARE_FIRST) + ' ' + pick(RARE_LAST) : base.name + ' ' + AFFIX[chosen[0]].suffix;
+  return baseId + '~' + r + '~' + affixes.join(',') + '~' + name;
+}
+// Pieza extra al azar, de entre las no legendarias.
+function randomGear(tier, rnd) {
+  var rand = rnd || Math.random;
+  var pool = Object.keys(GEAR).filter(function (k) { var g = GEAR[k]; return g.r !== 'l' && (tier > 1 || g.r !== 'r'); });
+  return rollItem(pool[Math.floor(rand() * pool.length)], tier, rand);
+}
+/* ---------- El equipo se ve ---------- */
+var GLOW = { m: 'var(--md-extended-color-frost)', r: '#ffd35a', l: 'var(--md-extended-color-ember)' };
+function glow(it) { return it && GLOW[it.r] ? 'drop-shadow(0 0 4px ' + GLOW[it.r] + ')' : 'none'; }
+// Qué capas lleva puestas un héroe (nombres de assets/equipo).
+function gearLook(h) {
+  var eq = h.eq || {}, war = kindOf(h.id) === 'war';
+  if (h.id !== 'bram' && h.id !== 'lyra' && h.id !== 'nyx') return { arm: null, head: null, off: null, under: [], top: [], fx: glow(item(eq.main)) };
+  var base = function (slot) { return eq[slot] ? eq[slot].split('~')[0] : ''; };
+  var icon = function (slot) { var g = item(eq[slot]); return g ? g.icon : ''; };
+  var arm = null, head = null, off = null;
+  if (war && icon('main') === 'mandoble') arm = 'bram_mandoble';
+  if (h.id === 'lyra' && icon('main') === 'varita') arm = 'lyra_varita';
+  if ((h.id === 'lyra' || h.id === 'nyx') && icon('main') === 'daga') arm = h.id + '_daga';
+  if (base('head') === 'yelmo_ogro') head = 'war_yelmo';
+  else if (icon('head') === 'casco') head = war ? 'war_casco' : 'nyx_casco';
+  else if (icon('head') === 'capucha') head = 'nyx_capucha';
+  else if (icon('head') === 'sombrero') head = 'lyra_sombrero';
+  if (base('off') === 'escudo_hierro') off = 'war_escudo';
+  else if (icon('off') === 'orbe') off = 'lyra_orbe';
+  // Ropa: "under" va debajo del brazo y "top" encima.
+  var who = war ? 'war' : h.id, under = [], top = [];
+  var legs = base('legs'), boots = base('boots'), chest = base('chest'), gloves = base('gloves');
+  if (who !== 'lyra') { // la túnica de Lyra tapa piernas y pies
+    if (legs === 'grebas') under.push('war_grebas'); else if (legs) under.push(who + '_pantalon');
+    if (boots) under.push(who + (boots === 'botas_viento' ? '_botas_viento' : '_botas'));
+  }
+  if (chest === 'malla' || ((chest === 'coraza_escamas' || chest === 'coraza_dragon') && war)) { under.push('war_malla'); top.push('war_malla_top'); }
+  if (chest === 'tunica_luna') { under.push('lyra_luna'); top.push('lyra_luna_top'); }
+  if (chest === 'peto_cazador' || ((chest === 'coraza_escamas' || chest === 'coraza_dragon') && h.id === 'nyx')) under.push('nyx_peto');
+  if (gloves) top.push(who + (gloves === 'guantes_certeros' ? '_guantes_certeros' : '_guantes'));
+  return { arm: arm, head: head, off: off, under: under, top: top, fx: glow(item(eq.main)) };
+}
+// Capas del dibujo: las del personaje, con lo equipado encima.
+function layersFor(h) {
+  var look = gearLook(h), list = LAYERS[h.id].map(function (l) { return { src: l.src, fx: 'none' }; }), arm = list.pop();
+  var add = function (k) { list.push({ src: GEARART[k], fx: 'none' }); };
+  look.under.forEach(add);
+  if (look.off) list.push({ src: GEARART[look.off], fx: 'none' });
+  if (look.head) list.push({ src: GEARART[look.head], fx: 'none' });
+  list.push({ src: look.arm ? GEARART[look.arm] : arm.src, fx: look.fx });
+  look.top.forEach(add);
+  return list;
+}
+// Lo mismo para el combate, que dibuja el cuerpo y el brazo por separado.
+function battleLook(h) {
+  if (typeof GEARART === 'undefined') return null;
+  var look = gearLook(h), out = { fx: look.fx };
+  if (look.arm) out.a = GEARART[look.arm];
+  if (look.off) out.o = GEARART[look.off];
+  if (look.head) out.hd = GEARART[look.head];
+  look.under.forEach(function (k, i) { out['u' + i] = GEARART[k]; });
+  look.top.forEach(function (k, i) { out['t' + i] = GEARART[k]; });
+  return out;
+}
+/* ---------- Partida guardada (en este navegador) ---------- */
+var SAVE_KEY = 'brisaluz.partida.v1';
+function saveGame(c) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
+function loadGame() {
+  try {
+    var c = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!(c && c.party && c.party.length && c.pos && c.bag && c.seen)) return null;
+    // Partidas anteriores: reserva vacía y habilidades que ya no son de la clase.
+    c.reserve = c.reserve || [];
+    c.party.concat(c.reserve).forEach(function (h) {
+      var mine = KNOWN[kindOf(h.id)].concat(h.known || []);
+      h.skills = (h.skills || []).filter(function (s) { return mine.indexOf(s) >= 0; });
+      if (h.skills.length < 2) h.skills = EQUIPPED_SKILLS[kindOf(h.id)].slice();
+    });
+    return c;
+  } catch (e) { return null; }
+}
+function kindOf(c) { return { bram: 'war', kael: 'bar', lyra: 'mage', nyx: 'arc', mira: 'cle', sable: 'rog', aldric: 'pal', morwen: 'nec' }[c]; }
+function gearBonus(h) {
+  var out = {};
+  Object.keys(h.eq || {}).forEach(function (slot) {
+    var g = item(h.eq[slot]);
+    if (g) Object.keys(g.stats).forEach(function (k) { out[k] = (out[k] || 0) + g.stats[k]; });
+  });
+  return out;
+}
+function allBonus(h) {
+  var out = Object.assign({}, h.bonus), g = gearBonus(h);
+  Object.keys(g).forEach(function (k) { out[k] = (out[k] || 0) + g[k]; });
+  var spec = specOf(h);
+  if (spec) {
+    var base = heroStats({ id: h.id, level: h.level }), of = { hp: base.maxHp, mp: base.maxMp, atk: base.atk, mag: base.mag, def: base.def };
+    Object.keys(spec.up).forEach(function (k) { out[k] = (out[k] || 0) + Math.round(of[k] * spec.up[k]); });
+    Object.keys(spec.bonus).forEach(function (k) { out[k] = (out[k] || 0) + spec.bonus[k]; });
+  }
+  return out;
+}
+function full(h) { return heroStats({ id: h.id, level: h.level, bonus: allBonus(h) }); }
+function slotsFor(g) { return g.slot === 'ring' ? ['ring1', 'ring2'] : [g.slot]; }
+function canUse(h, cls, g) {
+  if (!cls) return true;
+  var k = kindOf(h.id);
+  if (cls.indexOf(k) >= 0) return true;
+  if (!g) return false;
+  if (k === 'bar' || k === 'pal') return cls.indexOf('war') >= 0;
+  if (k === 'cle') return cls.indexOf('mage') >= 0 || g.icon === 'escudo';
+  if (k === 'nec') return cls.indexOf('mage') >= 0;
+  if (k === 'rog') return cls.indexOf('arc') >= 0 && !g.bow && g.icon !== 'carcaj';
+  return false;
+}
+function takeOff(c, h, slot) {
+  if (!h.eq[slot]) return;
+  c.bag.push(h.eq[slot]); delete h.eq[slot];
+}
+// Equipa un objeto de la mochila, devolviendo a ella lo que estorbe.
+function equip(c, h, id, slot) {
+  var g = item(id), i = c.bag.indexOf(id);
+  if (i < 0 || !canUse(h, g.cls, g)) return false;
+  if (!slot) slot = slotsFor(g).find(function (s) { return !h.eq[s]; }) || slotsFor(g)[0];
+  c.bag.splice(i, 1);
+  takeOff(c, h, slot);
+  var other = item(h.eq.main), off = item(h.eq.off);
+  // Un arma a dos manos solo admite carcaj junto a un arco.
+  if (slot === 'main' && g.hands === 2 && off && !(g.bow && off.type === 'Carcaj')) takeOff(c, h, 'off');
+  if (slot === 'off' && other && other.hands === 2 && !(other.bow && g.type === 'Carcaj')) takeOff(c, h, 'main');
+  h.eq[slot] = id;
+  return true;
+}
+function gainLoot(c, key, tier) {
+  var ids = LOOT[key] || [];
+  if (!ids.length || c.done['loot_' + key]) return '';
+  c.done['loot_' + key] = true;
+  return 'Botín: ' + ids.map(function (id) {
+    if (BOOKS[id]) { c.books.push(id); return BOOKS[id].name; }
+    var rolled = rollItem(id, tier || 1);
+    c.bag.push(rolled); return item(rolled).name + ' (' + RARITY[item(rolled).r].name.toLowerCase() + ')';
+  }).join(', ') + '.';
+}
+/* Ataques especiales por nivel: [nivel, id, nombre, descripción]. No ocupan ranura.
+   Repetido en Mapa y en Heroe; el efecto de cada uno está en Main. */
+var SPECIALS = {
+  bram: [[3,"sp_bram3","Revés de escudo","Golpe que puede aturdir."],[6,"sp_bram6","Muro de acero","Barrera para todo el grupo, mayor con su defensa."],[12,"sp_bram12","Juicio de la guardia","Golpea a todos y puede dejarlos vulnerables."]],
+  kael: [[3,"sp_kael3","Hachazo salvaje","Un golpe brutal a un enemigo."],[6,"sp_kael6","Rugido de guerra","Entra en furia y recupera vida."],[12,"sp_kael12","Ira ancestral","Golpe devastador con mucho crítico."]],
+  aldric: [[3,"sp_aldric3","Tajo consagrado","Golpe de luz arcana."],[6,"sp_aldric6","Plegaria de batalla","Cura a todo el grupo."],[12,"sp_aldric12","Amanecer","Fuego sagrado sobre todos los enemigos."]],
+  nyx: [[3,"sp_nyx3","Tiro al corazón","No falla. Muy probable crítico."],[6,"sp_nyx6","Abanico de flechas","Flechas contra todos los enemigos."],[12,"sp_nyx12","Flecha del cometa","No falla e ignora casi toda la armadura."]],
+  sable: [[3,"sp_sable3","Doble sombra","Dos cuchilladas seguidas."],[6,"sp_sable6","Golpe desde las sombras","No falla y después queda en guardia evasiva."],[12,"sp_sable12","Danza de dagas","Cinco cortes contra un enemigo."]],
+  lyra: [[3,"sp_lyra3","Dardo arcano","Proyectil arcano rápido y barato."],[6,"sp_lyra6","Tormenta de chispas","Rayo sobre todos los enemigos."],[12,"sp_lyra12","Supernova","Una explosión de fuego sobre todos."]],
+  mira: [[3,"sp_mira3","Luz punzante","Rayo de luz contra un enemigo."],[6,"sp_mira6","Círculo de sanación","Cura al grupo y limpia estados."],[12,"sp_mira12","Juicio celestial","Luz sagrada sobre todos los enemigos."]],
+  morwen: [[3,"sp_morwen3","Toque de la tumba","Daño arcano; recupera la mitad como vida."],[6,"sp_morwen6","Estallido de huesos","Huesos afilados contra todos."],[12,"sp_morwen12","Cosecha de almas","Daña a todos y recupera vida."]]
+};
+function specialsOf(h) { return (SPECIALS[h.id] || []).filter(function (x) { return (h.level || 1) >= x[0]; }); }
+function heroXp(h, xp) {
+  var ups = 0;
+  h.xp += xp;
+  while (h.xp >= 90 * h.level) { h.xp -= 90 * h.level; h.level++; ups++; var s = full(h); h.hp = s.maxHp; h.mp = s.maxMp; }
+  return ups;
+}
+function questItems(c) {
+  var out = [];
+  if (c.seal) out.push({ name: 'Sello de la Cripta', desc: 'Abre el portón que protege el Castillo Cuervo.', icon: 'sello' });
+  if (c.seal2) out.push({ name: 'Sello de las ruinas', desc: 'Abre el Portón de la Bruma.', icon: 'sello' });
+  if (c.owned.r2_fort) out.push({ name: 'Corona de la Bruma', desc: 'La frontera responde ante ti.', icon: 'estandarte' });
+  if (c.done && c.done.g_r3_cripta) out.push({ name: 'Sello de las bodegas', desc: 'Una de las llaves del Portón de Hielo.', icon: 'sello' });
+  if (c.done && c.done.g_r3_torre) out.push({ name: 'Llave del archivo', desc: 'Una de las llaves del Portón de Hielo.', icon: 'sello' });
+  if (c.owned.r3_fort) out.push({ name: 'Trono de Escarcha', desc: 'Las cumbres son tuyas.', icon: 'estandarte' });
+  if (c.done && c.done.g_r4_nido) out.push({ name: 'Escama primigenia', desc: 'Prueba de que el dragón ya no vuela.', icon: 'sello' });
+  if (c.owned.r4_fort) out.push({ name: 'Corona rota', desc: 'El rey Aldren vuelve a ser mortal.', icon: 'estandarte' });
+  if (c.owned.castillo) out.push({ name: 'Estandarte del Cuervo', desc: 'Prueba de que el castillo es tuyo.', icon: 'estandarte' });
+  return out;
+}
+/* ===================== PANTALLA DE HÉROE ===================== */
+var HERO_NAME = { bram: 'Bram', lyra: 'Lyra', nyx: 'Nyx', kael: 'Kael', mira: 'Miren', sable: 'Silas', aldric: 'Aveline', morwen: 'Orven' };
+var CROP = { bram: [55, 14, 100], kael: [55, 14, 100], lyra: [50, 6, 108], nyx: [55, 30, 100], mira: [52, 22, 100], sable: [55, 22, 100], aldric: [55, 22, 100], morwen: [52, 20, 100] };
+var TABS = [['all', 'Todo'], ['weapon', 'Armas'], ['armor', 'Armaduras'], ['jewel', 'Joyas'], ['use', 'Consumibles'], ['book', 'Libros'], ['quest', 'Misión']];
+function groupOf(g) { return g.slot === 'main' || g.slot === 'off' ? 'weapon' : g.slot === 'ring' || g.slot === 'amulet' ? 'jewel' : 'armor'; }
+// Partida de muestra para ver la pantalla suelta.
+function demoCampaign() {
+  var mk = function (id) { return { id: id, level: 5, xp: 140, bonus: {}, hp: 9999, mp: 9999, eq: Object.assign({}, START_GEAR[id]), skills: EQUIPPED_SKILLS[kindOf(id)].slice(), known: [] }; };
+  return {
+    gold: 1250, party: ['bram', 'lyra', 'nyx', 'kael'].map(mk), seal: true, owned: {}, items: { potion: 3, ether: 2, feather: 1, bomb: 2, panacea: 1, tonic: 2 },
+    books: ['tomo_veterano', 'grimorio_escarcha', 'grimorio_meteoro'],
+    bag: ['espada_hierro~r~atk:6,hp:22,crit:4~Colmillo del Alba', 'sombrero_sabio~m~mag:5~Sombrero del sabio del Erudito', 'botas_viajero~m~eva:4,hp:18~Botas de viajero de la Niebla', 'anillo_cobre~r~def:5,spd:3,hp:25~Pacto de Ceniza', 'espada_hierro', 'hoja_cuervo', 'mandoble_paso', 'escudo_hierro', 'daga_goblin', 'arco_largo', 'baculo_susurros', 'varita_roble', 'orbe_cristal', 'casco_cuero', 'yelmo_ogro', 'capucha_sombra', 'sombrero_sabio', 'malla', 'tunica_luna', 'peto_cazador', 'pantalon_cuero', 'grebas', 'botas_viajero', 'botas_viento', 'guantes_cuero', 'guantes_certeros', 'anillo_cobre', 'anillo_arana', 'anillo_sabio', 'anillo_fuerza', 'amuleto_hueso', 'amuleto_aurora']
+  };
+}
+
+class Component extends DCLogic {
+  camp() { if (this.props.save) return this.props.save; if (!this.demo) this.demo = demoCampaign(); return this.demo; }
+  refresh() { this.forceUpdate(); }
+  hero() {
+    var c = this.camp(), id = this.who || this.props.start;
+    return c.party.find(function (h) { return h.id === id; }) || c.party[0];
+  }
+  renderVals() {
+    var self = this, c = this.camp(), h = this.hero(), st = full(h), kind = kindOf(h.id);
+    h.hp = Math.min(h.hp, st.maxHp); h.mp = Math.min(h.mp, st.maxMp);
+    if (this.props.save) saveGame(this.props.save);
+    var tab = this.tab || 'all', sel = this.sel, note = this.note || '';
+    var set = function (patch) { Object.assign(self, { note: '' }, patch); self.refresh(); };
+    var faceOf = function (id) { var k = CROP[id]; return { img: PICS[id], iw: (20000 / k[2]) + '%', il: (-100 * k[0] / k[2]) + '%', it: (-100 * k[1] / k[2]) + '%' }; };
+    var heroes = c.party.map(function (x) {
+      return { name: HERO_NAME[x.id], cls: (specOf(x) ? specOf(x).name : CLASS_NAMES[kindOf(x.id)]) + ' · Nv ' + x.level, face: faceOf(x.id), border: x.id === h.id ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-outline-variant)', bg: x.id === h.id ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface-container)', pick: function () { set({ who: x.id, sel: null }); } };
+    });
+    var slot = function (key) {
+      var id = h.eq[key], g = item(id);
+      var blocked = key === 'off' && !g && item(h.eq.main) && item(h.eq.main).hands === 2 && !item(h.eq.main).bow;
+      var on = sel && sel.slot === key;
+      return {
+        label: SLOT_NAMES[key], name: g ? g.name : blocked ? 'Ambas manos ocupadas' : 'Vacío', img: g ? ITEMPICS[g.icon] : blocked ? ITEMPICS[item(h.eq.main).icon] : null,
+        dim: g ? '1' : '.3', color: g ? RARITY[g.r].color : 'var(--md-sys-color-outline-muted)', border: on ? 'var(--md-sys-color-primary-bright)' : g ? RARITY[g.r].color : '#39425a',
+        pick: function () {
+          var group = key === 'main' || key === 'off' ? 'weapon' : key === 'amulet' || key.indexOf('ring') === 0 ? 'jewel' : 'armor';
+          set({ sel: g ? { kind: 'gear', id: id, slot: key } : { kind: 'none', slot: key }, tab: group, only: key, view: g ? 'gear' : 'bag' });
+        }
+      };
+    };
+    // Inventario
+    var cells = [], count = {};
+    var push = function (cell, group) {
+      count[group] = (count[group] || 0) + 1;
+      if (tab === group || (tab === 'all' && group !== 'use' && group !== 'book' && group !== 'quest')) cells.push(cell);
+    };
+    var cell = function (o) {
+      var on = sel && sel.kind === o.kind && sel.id === o.id && !sel.slot;
+      return { img: ITEMPICS[o.icon], name: o.name, qty: o.qty > 1 ? 'x' + o.qty : '', color: o.color, border: on ? '#ffffff' : o.color, dim: o.ok ? '1' : '.38', pick: function () { set({ sel: { kind: o.kind, id: o.id } }); } };
+    };
+    var only = this.only;
+    var tally = {};
+    c.bag.forEach(function (id) { tally[id] = (tally[id] || 0) + 1; });
+    Object.keys(tally).forEach(function (id) {
+      var g = item(id);
+      if (only && slotsFor(g).indexOf(only) < 0 && tab === groupOf(g)) { count[groupOf(g)] = (count[groupOf(g)] || 0) + 1; return; }
+      push(cell({ kind: 'gear', id: id, icon: g.icon, name: g.name, qty: tally[id], color: RARITY[g.r].color, ok: canUse(h, g.cls, g) }), groupOf(g));
+    });
+    Object.keys(USABLES).forEach(function (id) { if (c.items[id] > 0) push(cell({ kind: 'use', id: id, icon: USABLES[id].icon, name: USABLES[id].name, qty: c.items[id], color: '#c9c4b8', ok: true }), 'use'); });
+    var books = {};
+    c.books.forEach(function (id) { books[id] = (books[id] || 0) + 1; });
+    Object.keys(books).forEach(function (id) { var b = BOOKS[id]; push(cell({ kind: 'book', id: id, icon: b.icon, name: b.name, qty: books[id], color: '#c9a6ff', ok: canUse(h, b.cls) }), 'book'); });
+    questItems(c).forEach(function (q) { push(cell({ kind: 'quest', id: q.name, icon: q.icon, name: q.name, qty: 1, color: 'var(--md-extended-color-ember)', ok: true }), 'quest'); });
+    count.all = (count.weapon || 0) + (count.armor || 0) + (count.jewel || 0);
+    var tabs = TABS.map(function (t) {
+      var on = tab === t[0];
+      return { label: t[1] + ' (' + (count[t[0]] || 0) + ')', bg: on ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-container-high)', fg: on ? 'var(--md-sys-color-on-primary)' : 'var(--md-sys-color-on-surface)', pick: function () { set({ tab: t[0], only: null, sel: null }); } };
+    });
+    // Ficha del objeto elegido
+    var d = null, buttons = [], diff = [];
+    var button = function (label, run, primary, off, cls) { buttons.push({ label: label, run: run, off: !!off, cls: cls || '', bg: primary ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface-container-high)', border: primary ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-outline-variant)' }); };
+    if (sel && sel.kind === 'gear') {
+      var g = item(sel.id), worn = !!sel.slot, ok = canUse(h, g.cls, g);
+      d = { name: g.name, color: RARITY[g.r].color, type: RARITY[g.r].name + ' · ' + g.type + (g.baseName && g.r === 'r' ? ' · ' + g.baseName : ''), img: ITEMPICS[g.icon], desc: (g.cls ? 'Solo ' + g.cls.map(function (k) { return CLASS_NAMES[k]; }).join(' y ') : 'Cualquier clase') + (g.hands === 2 ? ' · ocupa ambas manos' : ''), warn: ok ? '' : HERO_NAME[h.id] + ' no puede usarlo.' };
+      Object.keys(g.stats).forEach(function (k) { var x = g.extra && g.extra[k]; diff.push({ text: (g.stats[k] > 0 ? '+' : '') + g.stats[k] + ' ' + STAT_NAMES[k] + (x ? ' ✦' : ''), color: x ? '#8cc0ff' : 'var(--md-sys-color-on-surface)' }); });
+      if (worn) {
+        button('Cambiar por otro', function () { set({ sel: null, view: 'bag' }); }, true, false, 'hv-mobile');
+        button('Quitar', function () { takeOff(c, h, sel.slot); set({ sel: null }); }, false);
+      }
+      else {
+        slotsFor(g).forEach(function (s) {
+          var trial = { id: h.id, level: h.level, bonus: h.bonus, eq: Object.assign({}, h.eq) };
+          if (ok) equip({ bag: [sel.id] }, trial, sel.id, s);
+          button(g.slot === 'ring' ? 'Equipar: ' + (s === 'ring1' ? 'mano derecha' : 'mano izquierda') : 'Equipar', function () { equip(c, h, sel.id, s); set({ sel: { kind: 'gear', id: sel.id, slot: s }, note: g.name + ' equipado.' }); }, true, !ok);
+          if (ok && s === slotsFor(g)[0]) {
+            var after = full(trial);
+            [['atk', 'atk'], ['mag', 'mag'], ['def', 'def'], ['maxHp', 'hp'], ['maxMp', 'mp'], ['spd', 'spd'], ['crit', 'crit'], ['eva', 'eva']].forEach(function (k) {
+              var v = after[k[0]] - st[k[0]];
+              if (v) diff.push({ text: 'Al equipar: ' + STAT_NAMES[k[1]] + ' ' + (v > 0 ? '▲ +' : '▼ ') + v, color: v > 0 ? 'var(--md-sys-color-tertiary)' : 'var(--md-sys-color-error)' });
+            });
+          }
+        });
+        var price = { c: 30, m: 90, r: 200, l: 500 }[g.r];
+        button('Vender por ' + price + ' de oro', function () { c.bag.splice(c.bag.indexOf(sel.id), 1); c.gold += price; set({ sel: null }); }, false);
+      }
+    } else if (sel && sel.kind === 'use') {
+      var u = USABLES[sel.id];
+      d = { name: u.name, color: 'var(--md-sys-color-on-surface)', type: 'Consumible · tienes ' + (c.items[sel.id] || 0), img: ITEMPICS[u.icon], desc: u.desc, warn: '' };
+      if (u.heal || u.mana) button('Usar en ' + HERO_NAME[h.id], function () {
+        c.items[sel.id]--;
+        if (u.heal) h.hp = Math.min(st.maxHp, h.hp + u.heal); if (u.mana) h.mp = Math.min(st.maxMp, h.mp + u.mana);
+        set({ sel: c.items[sel.id] > 0 ? sel : null, note: HERO_NAME[h.id] + ' usa ' + u.name + '.' });
+      }, true, !(c.items[sel.id] > 0) || ((!u.heal || h.hp >= st.maxHp) && (!u.mana || h.mp >= st.maxMp)));
+    } else if (sel && sel.kind === 'book') {
+      var b = BOOKS[sel.id], can = canUse(h, b.cls), known = b.spell && h.known.indexOf(b.spell) >= 0;
+      d = { name: b.name, color: '#c9a6ff', type: 'Libro · ' + (b.spell ? 'hechizo nuevo' : 'experiencia'), img: ITEMPICS[b.icon], desc: b.desc, warn: !can ? HERO_NAME[h.id] + ' no entiende estas runas.' : known ? HERO_NAME[h.id] + ' ya conoce este hechizo.' : '' };
+      button('Que lo lea ' + HERO_NAME[h.id], function () {
+        c.books.splice(c.books.indexOf(sel.id), 1);
+        var msg;
+        if (b.spell) { h.known.push(b.spell); msg = HERO_NAME[h.id] + ' aprende ' + SKILL_NAMES[b.spell] + '. Equípalo en sus habilidades.'; }
+        else { var was = full(h), ups = heroXp(h, b.xp), is = full(h); msg = HERO_NAME[h.id] + ' gana ' + b.xp + ' XP' + (ups ? ' y sube a nivel ' + h.level + ': ataque +' + (is.atk - was.atk) + ', magia +' + (is.mag - was.mag) + ', defensa +' + (is.def - was.def) + ', vida +' + (is.maxHp - was.maxHp) : '') + '.'; }
+        set({ sel: null, note: msg });
+      }, true, !can || known);
+    } else if (sel && sel.kind === 'quest') {
+      var q = questItems(c).find(function (x) { return x.name === sel.id; });
+      if (q) d = { name: q.name, color: 'var(--md-extended-color-ember)', type: 'Objeto de misión', img: ITEMPICS[q.icon], desc: q.desc, warn: '' };
+    } else if (sel && sel.kind === 'none') {
+      d = { name: SLOT_NAMES[sel.slot], color: 'var(--md-sys-color-on-surface)', type: 'Hueco vacío', img: ITEMPICS.mochila, desc: 'Elige en la mochila un objeto para este hueco.', warn: '' };
+    }
+    var skills = KNOWN[kind].concat(h.known).map(function (id) {
+      var on = h.skills.indexOf(id) >= 0;
+      return {
+        label: (on ? '✓ ' : '') + SKILL_NAMES[id], bg: on ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface-container-high)', border: on ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-outline-variant)', off: !on && h.skills.length >= 4,
+        pick: function () { if (on) h.skills.splice(h.skills.indexOf(id), 1); else if (h.skills.length < 4) h.skills.push(id); set({}); }
+      };
+    });
+    var view = this.view || 'gear';
+    var views = [['gear', 'Equipo'], ['bag', 'Mochila'], ['skills', 'Habilidades']].map(function (v) { return { name: v[1], on: view === v[0] ? 'true' : 'false', pick: function () { set(v[0] === 'bag' ? { view: v[0], sel: null, only: null, tab: 'all' } : { view: v[0], sel: null }); } }; });
+    var empty = [];
+    for (var i = c.party.length; i < 4; i++) empty.push({ n: i });
+    var after = full(Object.assign({}, h, { level: h.level + 1 })), nextUp = { 'Vida': after.maxHp - st.maxHp, 'Maná': after.maxMp - st.maxMp, 'Ataque': after.atk - st.atk, 'Magia': after.mag - st.mag, 'Defensa': after.def - st.def };
+    var specials = (SPECIALS[h.id] || []).map(function (x) { var has = h.level >= x[0]; return { name: (has ? '★ ' : '🔒 ') + x[2], note: has ? x[3] : 'Se aprende en el nivel ' + x[0] + '. ' + x[3], opacity: has ? 1 : 0.6 }; });
+    return {
+      embedded: !!this.props.onClose, close: function () { self.props.onClose(); },
+      gold: c.gold, heroes: heroes, specials: specials, name: HERO_NAME[h.id], cls: CLASS_NAMES[kind] + ' · Nivel ' + h.level,
+      xpPct: Math.min(100, h.xp / (90 * h.level) * 100) + '%', xpText: h.xp + ' / ' + (90 * h.level) + ' XP',
+      layers: layersFor(h),
+      left: ['head', 'chest', 'gloves', 'legs', 'boots'].map(slot), right: ['amulet', 'ring1', 'ring2'].map(slot), hands: ['main', 'off'].map(slot),
+      stats: [['Vida', h.hp + ' / ' + st.maxHp], ['Maná', h.mp + ' / ' + st.maxMp], ['Ataque', st.atk], ['Magia', st.mag], ['Defensa', st.def], ['Velocidad', st.spd], ['Crítico', st.crit + '%'], ['Evasión', st.eva + '%']].map(function (s) { return { k: s[0], v: s[1], up: nextUp[s[0]] ? '▲' + nextUp[s[0]] : '' }; }),
+      skills: skills, skillCount: h.skills.length + ' de 4',
+      tabs: tabs, cells: cells, emptyText: cells.length ? '' : 'No hay nada de este tipo.', detail: d, diff: diff, buttons: buttons.map(function (b2) { return { label: b2.label, cls: b2.cls, off: b2.off, bg: b2.bg, border: b2.border, pick: b2.run }; }),
+      note: note, view: view, views: views, empty: empty, sideOn: note || (d && !(sel && sel.kind === 'none')) ? 'on' : '',
+      dismiss: function () { set({ sel: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

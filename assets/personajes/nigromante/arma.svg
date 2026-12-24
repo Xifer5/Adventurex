@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 200 240"><defs><linearGradient id="g1" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#3d4166"/><stop offset="1" stop-color="#101120"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#6a3a8e"/><stop offset="1" stop-color="#27103c"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#eee8d4"/><stop offset="1" stop-color="#a49c84"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#bfa0ff"/><stop offset="1" stop-color="#5a3fa0"/></linearGradient><radialGradient id="g5"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#4dffa0"/><stop offset="1" stop-color="#4dffa0" stop-opacity="0"/></radialGradient><linearGradient id="g6" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#d6ffe8"/><stop offset="1" stop-color="#1ea862"/></linearGradient></defs>
+<path d="M46 42L58 232" fill="none" stroke="#1b1424" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M46 42L58 232" fill="none" stroke="#3a3550" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<circle cx="46" cy="30" r="32" fill="url(#g5)" opacity="1"/>
+<path d="M46 6L62 30L46 52L30 30Z" fill="url(#g6)" stroke="#1b1424" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M28 46Q14 26 30 8Q28 28 40 40ZM64 46Q78 26 62 8Q64 28 52 40Z" fill="url(#g3)" stroke="#1b1424" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M82 116Q62 122 44 128L50 154Q72 150 92 140Z" fill="url(#g1)" stroke="#1b1424" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M52 134l-12 4M54 144l-12 6" fill="none" stroke="#d5cfbd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<circle cx="54" cy="140" r="9" fill="url(#g3)" stroke="#1b1424" stroke-width="2.5"/>
+</svg>

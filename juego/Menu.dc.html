@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú principal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#0d111b}
+.mp-game,.mp-pick,.screen,.hv-screen{height:930px !important}
+</style>
+</helmet>
+<div style="width: 1440px; height: 930px; overflow: hidden; background: #0d111b">
+<dc-import name="Mapa" hint-size="1440px,930px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":930}}'>
+class Component extends DCLogic {
+}
+</script>
+</body>
+</html>

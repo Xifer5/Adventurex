@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 200 240"><defs><linearGradient id="g1" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5a1450"/><stop offset="1" stop-color="#1a0418"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#6a6478"/><stop offset="1" stop-color="#1e1a2a"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#46405a"/><stop offset="1" stop-color="#100c1a"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#e8e2cc"/><stop offset="1" stop-color="#8a8268"/></linearGradient><linearGradient id="g5" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#8a5a1a"/></linearGradient><linearGradient id="g6" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#f0d8ff"/><stop offset="1" stop-color="#6a2a9a"/></linearGradient><radialGradient id="g7"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d060ff"/><stop offset="1" stop-color="#d060ff" stop-opacity="0"/></radialGradient><radialGradient id="g8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff4a3a"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>
+<circle cx="40" cy="70" r="36" fill="url(#g7)" opacity="0.8"/>
+<path d="M32 20L48 6L58 24L56 128L38 132Z" fill="url(#g6)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M46 22V122" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M20 126L74 118L76 134L22 142Z" fill="url(#g5)" stroke="#1b1424" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M47 138L52 176" fill="none" stroke="#1b1424" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M47 138L52 176" fill="none" stroke="#3a1a3a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<circle cx="53" cy="180" r="7" fill="url(#g5)" stroke="#1b1424" stroke-width="2"/>
+<path d="M68 100Q42 108 38 144L58 154Q62 130 76 124Z" fill="url(#g2)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="49" cy="154" r="11" fill="url(#g3)" stroke="#1b1424" stroke-width="3"/>
+<path d="M41 150h16M40 157h17" fill="none" stroke="#1b1424" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+</svg>

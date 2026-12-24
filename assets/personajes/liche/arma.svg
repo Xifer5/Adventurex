@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 200 240"><defs><linearGradient id="g1" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#2f4a72"/><stop offset="1" stop-color="#0e1830"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#20355a"/><stop offset="1" stop-color="#070d1c"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#f4f0dc"/><stop offset="1" stop-color="#a8a084"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#8a6a2a"/></linearGradient><linearGradient id="g5" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#dff8ff"/><stop offset="1" stop-color="#4a9ac8"/></linearGradient><radialGradient id="g6"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7fe0ff"/><stop offset="1" stop-color="#7fe0ff" stop-opacity="0"/></radialGradient><linearGradient id="g7" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5a5468"/><stop offset="1" stop-color="#1e1a28"/></linearGradient></defs>
+<circle cx="48" cy="38" r="32" fill="url(#g6)" opacity="0.85"/>
+<path d="M46 50L60 232" fill="none" stroke="#1b1424" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M46 50L60 232" fill="none" stroke="url(#g7)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M48 12L62 34L48 62L34 34Z" fill="url(#g5)" stroke="#1b1424" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M48 18V54M38 34H58" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M30 52Q18 34 30 22Q28 40 40 46ZM66 52Q78 34 66 22Q68 40 56 46Z" fill="url(#g3)" stroke="#1b1424" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M84 100Q64 108 52 132L62 146Q76 128 94 126Z" fill="url(#g1)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="54" cy="140" r="9" fill="url(#g3)" stroke="#1b1424" stroke-width="2.5"/>
+<path d="M46 136h15M45 143h16" fill="none" stroke="#1b1424" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+</svg>

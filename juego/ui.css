@@ -1,0 +1,48 @@
+/* Componentes compartidos. Los colores salen de tokens.css. */
+
+/* Tamaño de letra por defecto de los botones (antes salía el del navegador). */
+:where(.mp button, .rpg button, .hv button) { font-size: var(--md-sys-typescale-body-medium-size); }
+
+/* Niveles de botón: principal, tonal, secundario y de texto. */
+:is(.mp, .rpg, .hv) .btn { min-height: 48px; min-width: 48px; border-radius: var(--md-sys-shape-corner-full); border: 1px solid transparent; font-weight: 800; }
+:is(.mp, .rpg, .hv) .btn-filled { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+:is(.mp, .rpg, .hv) .btn-tonal { background: var(--md-sys-color-primary-container); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary-container); }
+:is(.mp, .rpg, .hv) .btn-outlined { background: transparent; border-color: var(--md-sys-color-outline); color: var(--md-sys-color-on-surface); }
+:is(.mp, .rpg, .hv) .btn-text { background: transparent; color: var(--md-sys-color-primary); }
+
+/* Zonas táctiles de al menos 48px sin mover el dibujo. */
+.rpg .unit > button { position: relative; }
+.rpg .unit > button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 48px); height: max(100%, 48px); transform: translate(-50%, -50%); }
+
+/* Móvil en horizontal: menos cabecera y pie para que quepan las respuestas. */
+@media (max-height: 500px) {
+  .rd-head { padding: 4px 12px !important; }
+  .rd-head h2 { font-size: var(--md-sys-typescale-body-large-size) !important; }
+  .rd-body { padding: 8px 12px !important; }
+  .rd-col { gap: 6px !important; }
+  .rd-art { display: none; }
+  .rd-foot { padding: 4px 12px !important; }
+}
+
+/* Recompensas flotantes y transiciones (fx.js). */
+#fx-pops { position: fixed; z-index: 1001; left: 0; right: 0; top: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; font-family: var(--md-ref-typeface-plain); }
+.fx-pop { padding: 6px 16px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-highest); border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-primary-bright); font-weight: 800; font-size: var(--md-sys-typescale-body-large-size); box-shadow: 0 4px 12px rgba(0,0,0,.5); animation: fx-rise 2s ease-out forwards; }
+.fx-wood { color: var(--md-extended-color-earth); }
+.fx-crystal { color: var(--md-sys-color-secondary); }
+.fx-level { font-family: var(--md-ref-typeface-brand); font-size: var(--md-sys-typescale-title-large-size); border: 2px solid var(--md-sys-color-primary-bright); animation: fx-grow 3.2s ease-out forwards; }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(16px); } 15%, 75% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-20px); } }
+@keyframes fx-grow { from { opacity: 0; transform: scale(.6); } 10% { opacity: 1; transform: scale(1.08); } 16%, 85% { opacity: 1; transform: none; } to { opacity: 0; } }
+.fx-curtain { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; pointer-events: none; background: var(--md-sys-color-surface); color: var(--md-sys-color-primary); font-family: var(--md-ref-typeface-brand); font-weight: 800; font-size: var(--md-sys-typescale-display-medium-size); animation: fx-fade 1.1s ease-in-out forwards; }
+.fx-curtain-battle { background: var(--md-sys-color-error-container); color: var(--md-sys-color-primary-bright); animation-name: fx-wipe; }
+@keyframes fx-fade { from { opacity: 0; } 25%, 60% { opacity: 1; } to { opacity: 0; } }
+@keyframes fx-wipe { from { clip-path: inset(50% 0); } 25%, 65% { clip-path: inset(0); opacity: 1; } to { clip-path: inset(0); opacity: 0; } }
+.fx-still { animation: none; background: transparent; align-items: flex-start; padding-top: 24px; box-sizing: border-box; text-shadow: 0 0 8px #000, 0 2px 0 #000; }
+.brisaluz-calm .fx-pop, .brisaluz-calm .fx-curtain { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .fx-pop, .fx-curtain { animation: none; } }
+
+/* Letra del atajo, solo con ratón y teclado. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.mp, .rpg) button[data-key]:not([data-key=""]) { position: relative; }
+  :is(.mp, .rpg) button[data-key]:not([data-key=""])::after { content: attr(data-key); content: attr(data-key) / ""; position: absolute; right: 4px; bottom: 2px; font-size: 11px; line-height: 1; font-weight: 700; text-transform: uppercase; opacity: .65; pointer-events: none; }
+  :is(.mp, .rpg) button[data-key="enter"]:not([data-key=""])::after { content: '↵'; }
+}

@@ -1,0 +1,1616 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantalla de combate</title>
+<link rel="stylesheet" href="./vendor/fonts.css">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./ui.css">
+<script src="./ui.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+
+body{margin:0;background:var(--md-sys-color-surface)}
+.tip{top:10px;right:10px}
+.rpg{container-type:inline-size;font-family:'Alegreya Sans',sans-serif;color:var(--md-sys-color-on-surface)}
+.rpg button{font-family:inherit;color:inherit;cursor:pointer}
+.rpg button:disabled{cursor:default;opacity:.38}
+.rpg button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}
+
+.tools{position:relative}
+.pm{position:absolute;z-index:500;top:calc(100% + 6px);right:0;width:240px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius: var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container-high);border:1px solid var(--md-sys-color-outline);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.pm button{flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.field{position:relative;height:470px;overflow:hidden;container-type:inline-size}
+.u{width:calc(var(--w) * 1cqw)}
+.pre{position:absolute;z-index:250;top:10px;left:292px;right:10px;display:flex;flex-direction:column;gap:6px}
+.hud{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,.75fr);gap:10px;padding:10px}
+.party{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start}
+.idle{animation:idle 3.2s ease-in-out infinite}
+.tired{animation:idle 6s ease-in-out infinite;transform-origin:50% 97%;rotate:6deg}
+.rig img{transition:transform .14s cubic-bezier(.3,0,.2,1)}
+.rig .cuerpo{transform-origin:50% 97%;animation:breathe 3.2s ease-in-out infinite}
+.rig .arma{animation:sway 3.2s ease-in-out infinite}
+.rig .detras{animation:cape 2.6s ease-in-out infinite}
+.k-fly .detras{animation:flapB 1.3s ease-in-out infinite}
+.k-fly .arma{animation:flapF 1.3s ease-in-out infinite}
+.k-bite .detras{animation:legs 1.8s ease-in-out infinite}
+.k-swing.p-wind .arma{animation:none;transform:rotate(calc(var(--d) * -38deg))}
+.k-swing.p-strike .arma{animation:swing .5s ease-out forwards}
+.k-swing.p-wind .cuerpo{animation:none;transform:rotate(calc(var(--d) * -5deg))}
+.k-swing.p-strike .cuerpo{animation:none;transform:rotate(calc(var(--d) * 7deg))}
+.k-swing.p-wind .detras,.k-swing.p-strike .detras{animation:cape .35s ease-in-out infinite}
+.k-shoot.p-wind .arma{animation:none;transform:translateX(-4%) rotate(-6deg)}
+.k-shoot.p-strike .arma{animation:recoil .4s ease-out forwards}
+.k-shoot.p-wind .cuerpo{animation:none;transform:rotate(-3deg)}
+.k-cast.p-wind .arma,.k-cast.p-strike .arma{animation:none;transform:translateY(-9%) rotate(calc(var(--d) * -10deg));filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--md-sys-color-secondary))}
+.k-cast.p-strike .arma{transform:translateY(-5%) rotate(calc(var(--d) * 14deg))}
+.k-cast.p-wind .cuerpo{animation:none;transform:scale(.98,1.03)}
+.k-bite.p-wind .arma,.k-bite.p-wind .cuerpo{animation:none;transform:translate(3%,-3%)}
+.k-bite.p-strike .arma{animation:bite .45s ease-out}
+.k-bite.p-wind .detras,.k-bite.p-strike .detras{animation:legs .2s linear infinite}
+.k-fly.p-wind .detras,.k-fly.p-strike .detras{animation:flapB .28s ease-in-out infinite}
+.k-fly.p-wind .arma,.k-fly.p-strike .arma{animation:flapF .28s ease-in-out infinite}
+.rig.still img{animation:none}
+@keyframes breathe{50%{transform:scale(1.008,1.018)}}
+@keyframes sway{50%{transform:rotate(calc(var(--d) * 3deg))}}
+@keyframes cape{50%{transform:rotate(calc(var(--d) * 3deg)) scaleX(1.03)}}
+@keyframes flapB{50%{transform:rotate(16deg) scaleY(.86)}}
+@keyframes flapF{50%{transform:rotate(-18deg) scaleY(.84)}}
+@keyframes legs{50%{transform:rotate(3deg) scaleY(.96)}}
+@keyframes swing{0%{transform:rotate(calc(var(--d) * -38deg))}35%{transform:rotate(calc(var(--d) * 72deg))}70%{transform:rotate(calc(var(--d) * 58deg))}100%{transform:rotate(0deg)}}
+@keyframes recoil{0%{transform:translateX(-4%)}25%{transform:translateX(5%) rotate(8deg)}100%{transform:none}}
+@keyframes bite{35%{transform:translate(-14%,4%) scale(1.25)}}
+.down{transform:rotate(-90deg) translate(-12%,0);transform-origin:50% 75%}
+.cheer{animation:cheer .6s ease-in-out infinite}
+.unit{transition:left .24s cubic-bezier(.5,0,.3,1),bottom .24s cubic-bezier(.5,0,.3,1)}
+.windR{animation:windR .25s ease forwards}.windL{animation:windL .25s ease forwards}
+.shot{position:absolute;z-index:160;border-radius: 50%;animation:fly .3s linear forwards}
+.shake{animation:shake .35s ease}
+.freeze .fx,.freeze .hit,.freeze .float{animation-delay:.14s;animation-fill-mode:both}
+@keyframes cheer{50%{transform:translateY(-22px)}}
+@keyframes windR{to{transform:translateX(-18px) scale(1.06)}}
+@keyframes windL{to{transform:translateX(18px) scale(1.06)}}
+@keyframes fly{from{left:var(--x0);bottom:var(--y0)}to{left:var(--x1);bottom:var(--y1)}}
+@keyframes shake{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(4px,-1px)}}
+.lr{animation:lr .7s ease}.ll{animation:ll .7s ease}
+.hit{animation:hit .6s ease}
+.fx{animation:fx .85s ease forwards}
+.float{animation:float 1s ease forwards}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-4px)}}
+@keyframes lr{40%{transform:translateX(70px)}}
+@keyframes ll{40%{transform:translateX(-70px)}}
+@keyframes hit{20%{transform:translateX(-9px);filter:brightness(2.4)}45%{transform:translateX(8px)}70%{transform:translateX(-4px)}}
+@keyframes fx{from{opacity:0;transform:scale(.4)}30%{opacity:1}to{opacity:0;transform:scale(1.25)}}
+@keyframes float{from{opacity:0;transform:translateY(14px)}20%{opacity:1}85%{opacity:1}to{opacity:0;transform:translateY(-30px)}}
+@keyframes pulse{50%{opacity:.6}}
+.screen{height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+.screen>.top{flex:none}
+.screen>main{flex:1;min-height:0;display:flex;flex-direction:column}
+.screen .field{flex:1;min-height:0;height:auto;container-type:size}
+.screen .u{width:calc(var(--w) * min(1cqw, 3.06cqh))}
+.screen .hud{flex:none;display:flex;flex-direction:column;gap:0;padding:0}
+.screen .cmd{order:1;height:clamp(150px,23vh,230px);box-sizing:border-box;display:grid!important;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"who acts" "tabs acts";gap:8px 12px!important;border-radius: 0!important;border-width:2px 0 0!important}
+.screen .who{grid-area:who;min-width:0}
+.screen .tabs{grid-area:tabs;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-content:start}
+.screen .acts{grid-area:acts;min-height:0;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.screen .party{order:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:6px 10px;background:var(--md-sys-color-surface-container-low);border-top:2px solid var(--md-sys-color-outline)}
+.screen .party>button{min-height:72px!important;min-width:0}
+.screen .log{position:absolute;z-index:350;top:8px;right:8px;width:min(340px,calc(100% - 16px));height:min(360px,55%)!important;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.hpn{display:none}
+.screen>main:has(.pre button) .tip{display:none!important}
+.last{font-size: var(--md-sys-typescale-body-small-size);color:var(--md-sys-color-on-surface-variant);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@container (max-width:839px){
+.screen>.top{min-height:0!important;padding:6px 8px!important;gap:4px 8px}
+.screen>.top h1{font-size: var(--md-sys-typescale-body-large-size)!important}
+.turns{gap:4px!important}.turns>div{width:28px!important;height:28px!important}.turns>span{display:none}
+.tools{max-width:100%}.tools>button{flex:none}.pm{right:auto;left:0}
+.screen .u{width:calc(var(--w) * min(1.5cqw, 1.9cqh))}
+.wide{display:none}
+.pre{left:6px;right:6px;top:6px}
+.pre [role=status]>div{flex-basis:100%!important}
+.pre [role=status]>button{flex:1}
+.tip{top:4px;left:4px;right:4px;width:auto!important}
+.plate{font-size: var(--md-sys-typescale-label-small-size)!important;margin-left:-8px!important;margin-right:-8px!important;padding-left:2px!important;padding-right:2px!important}
+.screen .cmd{height:clamp(216px,31vh,280px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"who" "tabs" "acts";gap:6px!important;padding:6px!important}
+.screen .tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important}
+.screen .tabs button{flex-direction:column;gap:2px!important;font-size: var(--md-sys-typescale-label-small-size)!important;min-height:48px!important}
+.screen .acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.screen .acts button{min-height:50px!important}
+.screen .party{gap:4px;padding:4px 6px}
+.screen .party>button{padding:3px 4px!important;min-height:66px!important}
+.face,.klass,.screen .party .num{display:none}
+.screen .party .hpn{display:block;font-weight:800;font-size: var(--md-sys-typescale-label-small-size)}
+.last{display:none}
+}
+@media (prefers-reduced-motion:reduce){.idle,.lr,.ll,.hit,.pulse,.tired,.cheer,.shake,.windR,.windL,.shot{animation:none}.unit{transition:none}.shot{display:none}.rig img{animation:none!important;transition:none}.fx,.float{animation-duration:.01s;animation-fill-mode:none}}
+.rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div class="rpg screen" style="background: var(--md-sys-color-surface)">
+
+<header class="top" style="min-height: 72px; box-sizing: border-box; padding: 8px 16px; background: var(--md-sys-color-surface-container-low); border-bottom: 2px solid var(--md-sys-color-outline)">
+<div>
+<h1 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-title-large-size); font-weight: 800; color: var(--md-sys-color-primary)">{{place}}</h1>
+<div style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant)">Ronda {{round}} · {{turnLabel}}</div>
+</div>
+<div class="turns" style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant)">Orden</span>
+<sc-for list="{{order}}" as="o" hint-placeholder-count="6">
+<div title="{{o.name}}" style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; position: relative; background: {{o.bg}}; border: 2px solid {{o.ring}}">
+<img src="{{o.face.img}}" alt="{{o.name}}" style="position: absolute; max-width: none; width: {{o.face.iw}}; left: {{o.face.il}}; top: {{o.face.it}}">
+</div>
+</sc-for>
+</div>
+<div class="tools" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<sc-if value="{{canFlee}}" hint-placeholder-val="{{false}}"><button onClick="{{flee}}" style="min-height: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-error); background: var(--md-sys-color-error-container); font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">Huir</button></sc-if>
+<sc-if value="{{standalone}}" hint-placeholder-val="{{true}}">
+<button class="btn btn-outlined" onClick="{{toggleMenu}}" aria-expanded="{{menuOn}}" style="padding: 0 16px">Práctica ▾</button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<div class="pm" role="group" aria-label="Opciones de práctica">
+<sc-for list="{{encounters}}" as="e" hint-placeholder-count="4">
+<button onClick="{{e.pick}}" style="min-height: 48px; padding: 0 12px; border-radius: var(--md-sys-shape-corner-large); border: 1px solid var(--md-sys-color-outline); background: {{e.bg}}; color: {{e.fg}}; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">{{e.label}}</button>
+</sc-for>
+<button onClick="{{cycleDiff}}" title="Cambiar dificultad (reinicia)" class="btn btn-outlined" style="min-height: 48px; padding: 0 12px; font-size: var(--md-sys-typescale-body-medium-size)">{{diffLabel}}</button>
+<button class="btn btn-tonal" onClick="{{prepare}}">Preparar</button>
+<button class="btn btn-text" data-esc onClick="{{toggleMenu}}">Cerrar</button>
+</div>
+</sc-if>
+</sc-if>
+<button onClick="{{toggleLog}}" aria-pressed="{{logOn}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 10px; font-size: var(--md-sys-typescale-body-medium-size)">Registro</button>
+<button onClick="{{toggleSound}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 10px; font-size: var(--md-sys-typescale-body-medium-size)">{{soundLabel}}</button>
+<button onClick="{{cycleSpeed}}" aria-label="Velocidad de animación" class="btn btn-outlined" style="min-height: 48px; font-size: var(--md-sys-typescale-body-medium-size)">{{speedLabel}}</button>
+</div>
+</header>
+
+<main style="position: relative">
+<div class="pre">
+<sc-if value="{{needsTarget}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 5px; align-items: center">
+<span style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant)">Objetivo</span>
+<sc-for list="{{choices}}" as="t" hint-placeholder-count="3">
+<button data-key="{{t.key}}" onClick="{{t.pick}}" style="min-height: 48px; padding: 0 10px; border-radius: var(--md-sys-shape-corner-large); border: 1px solid var(--md-sys-color-outline); background: {{t.bg}}; color: {{t.fg}}; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">{{t.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{preview}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-primary-container); border: 2px solid var(--md-sys-color-primary)">
+<div style="flex: 1 1 220px; font-size: var(--md-sys-typescale-body-medium-size); line-height: 1.3"><div style="font-weight: 800; font-size: var(--md-sys-typescale-body-medium-size)">{{preview.title}}</div><div>{{preview.lines}}</div><div style="color: var(--md-sys-color-primary-bright); font-weight: 700">{{preview.cost}}</div></div>
+<button data-esc onClick="{{cancel}}" class="btn btn-outlined" style="min-height: 48px; padding: 0 14px">Cancelar</button>
+<button data-key="enter" onClick="{{confirm}}" class="btn btn-filled" style="min-height: 48px; padding: 0 18px; font-size: var(--md-sys-typescale-body-large-size)">Confirmar</button>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{preparing}}" hint-placeholder-val="{{false}}">
+<section role="dialog" aria-label="Preparar equipo" style="position: absolute; inset: 0; z-index: 400; box-sizing: border-box; overflow: auto; padding: 20px; background: rgba(10,13,22,.97)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px">
+<h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-headline-small-size); color: var(--md-sys-color-primary)">Elige 4 habilidades por clase</h2>
+<button data-esc onClick="{{ready}}" class="btn btn-filled" style="min-height: 48px; padding: 0 24px; font-size: var(--md-sys-typescale-body-large-size)">Listo, combatir</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<sc-for list="{{classes}}" as="k" hint-placeholder-count="3">
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: var(--md-sys-typescale-body-large-size)">{{k.title}}</h3>
+<sc-for list="{{k.skills}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.pick}}" disabled="{{s.off}}" style="min-height: 48px; padding: 5px 10px; text-align: left; border-radius: var(--md-sys-shape-corner-small); border: 1px solid {{s.border}}; background: {{s.bg}}">
+<span style="display: block; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">{{s.name}}</span><span style="display: block; font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant)">{{s.desc}}</span>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<section class="field {{hitFx}}" aria-label="Campo de batalla">
+<img src="{{bg}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+<div class="u unit" style="--w: {{u.w}}; position: absolute; left: {{u.left}}; bottom: {{u.bottom}}; z-index: {{u.z}}">
+<button onClick="{{u.pick}}" aria-label="{{u.aria}}" style="display: block; width: 100%; padding: 0; border: 0; background: transparent">
+<div class="{{u.wind}}"><div class="{{u.moveClass}}" style="position: relative; opacity: {{u.opacity}}">
+<svg width="100%" viewBox="0 0 200 240" aria-hidden="true" style="display: block; overflow: visible">
+<ellipse cx="100" cy="232" rx="78" ry="12" fill="#000" opacity=".35"></ellipse>
+<ellipse cx="100" cy="232" rx="90" ry="18" fill="none" stroke="{{u.ringColor}}" stroke-width="6"></ellipse>
+</svg>
+<div class="{{u.mood}}" style="position: absolute; inset: 0"><div class="{{u.pose}}" style="position: absolute; inset: 0"><div class="{{u.rig}}" style="position: absolute; inset: 0; --d: {{u.dir}}">
+<sc-if value="{{u.art.d}}" hint-placeholder-val="{{false}}"><img class="detras" src="{{u.art.d}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: {{u.art.pd}}"></sc-if>
+<img class="cuerpo" src="{{u.art.c}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<sc-if value="{{u.art.u0}}" hint-placeholder-val="{{false}}"><img class="cuerpo" src="{{u.art.u0}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></sc-if>
+<sc-if value="{{u.art.u1}}" hint-placeholder-val="{{false}}"><img class="cuerpo" src="{{u.art.u1}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></sc-if>
+<sc-if value="{{u.art.u2}}" hint-placeholder-val="{{false}}"><img class="cuerpo" src="{{u.art.u2}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></sc-if>
+<sc-if value="{{u.art.o}}" hint-placeholder-val="{{false}}"><img class="cuerpo" src="{{u.art.o}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></sc-if>
+<sc-if value="{{u.art.hd}}" hint-placeholder-val="{{false}}"><img class="cuerpo" src="{{u.art.hd}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></sc-if>
+<sc-if value="{{u.art.a}}" hint-placeholder-val="{{false}}"><img class="arma" src="{{u.art.a}}" alt="" style="filter: {{u.art.fx}}; position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: {{u.art.pa}}"></sc-if>
+<sc-if value="{{u.art.t0}}" hint-placeholder-val="{{false}}"><img class="arma" src="{{u.art.t0}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: {{u.art.pa}}"></sc-if>
+<sc-if value="{{u.art.t1}}" hint-placeholder-val="{{false}}"><img class="arma" src="{{u.art.t1}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: {{u.art.pa}}"></sc-if>
+</div></div></div>
+<svg width="100%" viewBox="0 0 200 240" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible">
+<sc-if value="{{u.fxSlash}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 120px"><path d="M20 50 Q150 80 180 200 Q120 110 20 50Z" fill="#fff"></path></g></sc-if>
+<sc-if value="{{u.fxFire}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 140px"><path d="M100 30 Q170 100 160 170 Q150 230 100 232 Q44 230 40 170 Q38 130 70 100 Q70 140 90 146 Q70 90 100 30Z" fill="#ff7a2a"></path><path d="M100 110 Q140 160 128 200 Q100 232 74 200 Q64 170 100 110Z" fill="#ffd34a"></path></g></sc-if>
+<sc-if value="{{u.fxIce}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 160px"><path d="M30 232L52 110L74 232Z M70 232L104 40L138 232Z M130 232L158 100L180 232Z" fill="#bfeeff" stroke="#4fb8ee" stroke-width="4"></path></g></sc-if>
+<sc-if value="{{u.fxBolt}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 120px"><path d="M120 -60 L66 108 H106 L76 232 L156 84 H112 L156 -60Z" fill="#fff38a" stroke="#fff" stroke-width="4"></path></g></sc-if>
+<sc-if value="{{u.fxArcane}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 130px"><circle cx="100" cy="130" r="80" fill="#b57bff" opacity=".75"></circle><circle cx="100" cy="130" r="42" fill="#f1e3ff"></circle><path d="M100 20V240M-10 130H210M24 52L176 208M176 52L24 208" stroke="#e3c8ff" stroke-width="6"></path></g></sc-if>
+<sc-if value="{{u.fxArrow}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 130px"><path d="M-30 90L112 128M-10 150L122 140" stroke="#ffe29a" stroke-width="8"></path><path d="M110 112l40 20-42 14z" fill="#fff"></path></g></sc-if>
+<sc-if value="{{u.fxHeal}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 140px"><path d="M52 90h18v22h22v18H70v22H52v-22H30v-18h22zM132 40h14v18h18v14h-18v18h-14V72h-18V58h18zM130 150h16v20h20v16h-20v20h-16v-20h-20v-16h20z" fill="#8dffa8"></path></g></sc-if>
+<sc-if value="{{u.fxPoison}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 140px"><circle cx="70" cy="170" r="30" fill="#9bd13a"></circle><circle cx="132" cy="120" r="24" fill="#b7ee4a"></circle><circle cx="96" cy="70" r="16" fill="#9bd13a"></circle></g></sc-if>
+<sc-if value="{{u.fxShield}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 130px"><path d="M100 34L176 66V132Q166 200 100 232Q34 200 24 132V66Z" fill="#8fc4ff" opacity=".55" stroke="#dff0ff" stroke-width="7"></path></g></sc-if>
+<sc-if value="{{u.fxSmash}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 180px"><path d="M100 90l20 60 62-30-36 58 62 24-70 8 12 40-50-28-50 28 12-40-70-8 62-24-36-58 62 30z" fill="#ffb347"></path></g></sc-if>
+<sc-if value="{{u.fxQuake}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 232px"><path d="M20 232l18-60 22 60zM70 232l30-96 24 96zM132 232l26-70 24 70z" fill="#b08a5a" stroke="#5a4028" stroke-width="5"></path></g></sc-if>
+<sc-if value="{{u.fxDouble}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 130px"><path d="M-20 80L120 112M-20 180L120 148" stroke="#ffe29a" stroke-width="9"></path><path d="M118 96l40 20-44 14zM118 134l42 12-38 24z" fill="#fff"></path></g></sc-if>
+<sc-if value="{{u.fxPierce}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 130px"><path d="M-80 130H260" stroke="#fff" stroke-width="12"></path><path d="M230 100l60 30-60 30z" fill="#ffe29a"></path></g></sc-if>
+<sc-if value="{{u.fxBurst}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 130px"><path d="M40 70L160 190M160 70L40 190" stroke="#8ff5ff" stroke-width="18"></path><circle cx="100" cy="130" r="70" fill="none" stroke="#fff" stroke-width="6"></circle></g></sc-if>
+<sc-if value="{{u.fxRain}}" hint-placeholder-val="{{false}}"><g class="fx" style="transform-origin: 100px 160px"><path d="M50 -20l24 120M100 0l24 140M150 -30l24 120M30 80l20 100M130 90l22 110" stroke="#ffe29a" stroke-width="7"></path></g></sc-if>
+</svg>
+<sc-if value="{{u.fxBreak}}" hint-placeholder-val="{{false}}"><span class="fx" style="position: absolute; inset: 10% -10%; border: 8px solid var(--md-sys-color-primary-bright); border-radius: 50%"></span></sc-if>
+<sc-if value="{{u.float}}" hint-placeholder-val="{{false}}">
+<span class="float" style="position: absolute; left: -30%; right: -30%; top: 4%; text-align: center; font-size: var(--md-sys-typescale-headline-small-size); font-weight: 800; color: {{u.floatColor}}; text-shadow: 0 2px 0 #000, 0 0 6px #000">{{u.float}}</span>
+</sc-if>
+</div></div>
+</button>
+<sc-if value="{{u.isFoe}}" hint-placeholder-val="{{true}}">
+<div class="plate" style="position: relative; margin: 3px auto 0; max-width: 190px; padding: 2px 7px 4px; border-radius: var(--md-sys-shape-corner-small); background: rgba(13,17,27,.9); border: 1px solid {{u.plateBorder}}; font-size: var(--md-sys-typescale-body-small-size); text-align: center; line-height: 1.25">
+<div style="font-weight: 800">{{u.short}}</div>
+<div style="height: 5px; background: var(--md-sys-color-error-container); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><div style="height: 100%; width: {{u.hpPct}}; background: var(--md-sys-color-error); transition: width .4s"></div></div>
+<div title="Postura" style="height: 3px; margin-top: 2px; background: var(--md-sys-color-primary-container); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><div style="height: 100%; width: {{u.postPct}}; background: var(--md-sys-color-primary-bright); transition: width .4s"></div></div>
+<div style="margin-top: 2px; font-weight: 700; color: {{u.intentColor}}">{{u.intent}}</div>
+<div style="color: var(--md-sys-color-secondary)">{{u.states}}</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+
+<sc-if value="{{target}}" hint-placeholder-val="{{false}}">
+<aside class="wide" style="position: absolute; z-index: 200; top: 10px; left: 10px; width: 270px; box-sizing: border-box; padding: 9px 12px; background: rgba(17,22,34,.92); border: 2px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-medium); font-size: var(--md-sys-typescale-body-medium-size)">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-family: Cinzel, serif; font-weight: 800; font-size: var(--md-sys-typescale-body-large-size); color: var(--md-sys-color-error)">{{target.name}}</span><span style="color: var(--md-sys-color-on-surface-variant)">{{target.rank}}</span></div>
+<div style="display: flex; justify-content: space-between; margin: 3px 0"><span>PV {{target.hpText}}</span><span style="color: var(--md-sys-color-on-surface-variant)">{{target.stats}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px">
+<sc-for list="{{target.elems}}" as="el" hint-placeholder-count="6">
+<span style="display: flex; justify-content: space-between; color: {{el.color}}"><span>{{el.name}}</span><b>{{el.value}}</b></span>
+</sc-for>
+</div>
+<div style="margin-top: 4px">Postura {{target.post}}</div>
+<div style="color: var(--md-sys-color-secondary)">{{target.affix}}</div>
+<div style="color: var(--md-sys-color-primary-bright)">{{target.intent}}</div>
+</aside>
+</sc-if>
+<sc-for list="{{shots}}" as="p" hint-placeholder-count="0">
+<span class="shot" style="{{p.style}}; width: {{p.size}}; height: {{p.size}}; background: {{p.color}}; box-shadow: 0 0 18px 6px {{p.color}}"></span>
+</sc-for>
+<sc-if value="{{banner}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; z-index: 220; left: 0; right: 0; top: 12px; text-align: center; pointer-events: none"><span style="display: inline-block; padding: 6px 18px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-primary); background: rgba(13,17,27,.9); font-family: Cinzel, serif; font-weight: 800; font-size: var(--md-sys-typescale-body-large-size)">{{banner}}</span></div>
+</sc-if>
+<sc-if value="{{speech}}" hint-placeholder-val="{{false}}">
+<button class="speech" onClick="{{speech.ok}}" aria-label="Cerrar frase" style="position: absolute; z-index: 225; left: 8px; bottom: 8px; width: min(420px, calc(100% - 16px)); box-sizing: border-box; min-height: 48px; padding: 8px 12px; text-align: left; border-radius: var(--md-sys-shape-corner-medium); background: rgba(13,17,27,.94); border: 2px solid var(--md-sys-color-primary-bright); color: var(--md-sys-color-on-surface); font-size: var(--md-sys-typescale-body-large-size); line-height: 1.3"><b style="display: block; color: var(--md-sys-color-primary-bright); font-size: var(--md-sys-typescale-body-medium-size)">{{speech.who}}</b>{{speech.text}}</button>
+</sc-if>
+<sc-if value="{{tip}}" hint-placeholder-val="{{false}}">
+<div class="tip" role="status" style="position: absolute; z-index: 230; width: min(380px, 96%); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-on-surface); color: var(--md-sys-color-on-primary); border: 2px solid var(--md-sys-color-outline)">
+<div style="flex: 1 1 260px; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 700; line-height: 1.3">{{tip.text}}</div>
+<button onClick="{{tip.ok}}" style="min-height: 48px; padding: 0 14px; border-radius: var(--md-sys-shape-corner-small); border: 0; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-surface); font-weight: 800">Entendido</button>
+<button onClick="{{tip.off}}" style="min-height: 48px; padding: 0 8px; border: 0; background: transparent; color: var(--md-sys-color-primary-container); font-size: var(--md-sys-typescale-body-small-size); text-decoration: underline">Ocultar guía</button>
+</div>
+</sc-if>
+<sc-if value="{{over}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(8,10,18,.84); text-align: center; padding: 16px">
+<h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-display-medium-size); color: var(--md-sys-color-primary)">{{overTitle}}</h2>
+<div style="font-size: var(--md-sys-typescale-body-large-size)">{{overText}}</div>
+<button onClick="{{restart}}" class="btn btn-filled" style="min-height: 48px; padding: 0 28px; font-size: var(--md-sys-typescale-body-large-size)">{{doneLabel}}</button>
+</div>
+</sc-if>
+</section>
+
+<div class="hud" style="background: var(--md-sys-color-surface); border-top: 2px solid var(--md-sys-color-outline)">
+<section class="party" aria-label="Estado del grupo">
+<sc-for list="{{party}}" as="h" hint-placeholder-count="4">
+<button onClick="{{h.pick}}" style="display: flex; align-items: center; gap: 9px; min-height: 80px; padding: 5px 9px; text-align: left; border-radius: var(--md-sys-shape-corner-medium); background: {{h.bg}}; border: 2px solid {{h.border}}">
+<span class="face" style="flex: none; width: 46px; height: 46px; border-radius: var(--md-sys-shape-corner-small); overflow: hidden; position: relative; background: var(--md-sys-color-surface-container-highest)"><img src="{{h.face.img}}" alt="" style="position: absolute; max-width: none; width: {{h.face.iw}}; left: {{h.face.il}}; top: {{h.face.it}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--md-sys-typescale-body-small-size)">
+<span style="display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap"><span style="font-size: var(--md-sys-typescale-body-large-size); font-weight: 800">{{h.turnMark}}{{h.name}} <span class="klass" style="font-weight: 400; font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant)">{{h.cls}}</span></span><span style="font-weight: 800; color: var(--md-sys-color-secondary)">{{h.ready}}</span></span>
+<span class="hpn">{{h.hpText}}</span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 16px">PV</span><span style="flex: 1; height: 8px; background: var(--md-sys-color-surface-container-highest); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><span style="display: block; height: 100%; width: {{h.hpPct}}; background: {{h.hpColor}}; transition: width .4s"></span></span><span class="num" style="min-width: 50px; text-align: right">{{h.hpText}}</span></span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 16px">PM</span><span style="flex: 1; height: 5px; background: var(--md-sys-color-surface-container-highest); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><span style="display: block; height: 100%; width: {{h.mpPct}}; background: var(--md-extended-color-mp)"></span></span><span class="num" style="min-width: 50px; text-align: right">{{h.mpText}}</span></span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 16px">EN</span><span style="flex: 1; height: 5px; background: var(--md-sys-color-surface-container-highest); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><span style="display: block; height: 100%; width: {{h.enPct}}; background: var(--md-extended-color-en)"></span></span><span class="num" style="min-width: 50px; text-align: right">{{h.enText}}</span></span>
+<span style="color: var(--md-sys-color-primary-bright); font-weight: 700">{{h.states}}</span>
+</span>
+</button>
+</sc-for>
+</section>
+
+<section class="cmd" aria-label="Comandos" onKeyDown="{{onKey}}" style="padding: 10px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); border: 2px solid var(--md-sys-color-outline); display: flex; flex-direction: column; gap: 8px">
+<div class="who" style="display: flex; justify-content: space-between; align-items: center; gap: 4px 10px; flex-wrap: wrap">
+<span style="font-family: Cinzel, serif; font-weight: 800; font-size: var(--md-sys-typescale-body-large-size); color: var(--md-sys-color-primary)">{{activeTitle}}</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: var(--md-sys-typescale-body-medium-size)"><span>Sinergia</span><span style="display: block; width: 110px; height: 8px; background: var(--md-sys-color-surface-container-highest); border-radius: var(--md-sys-shape-corner-extra-small); overflow: hidden"><span style="display: block; height: 100%; width: {{synPct}}; background: var(--md-sys-color-primary-bright); transition: width .4s"></span></span><b style="color: var(--md-sys-color-primary-bright)">{{synText}}</b></span>
+<div class="last" style="flex: 1 1 100%">{{lastLine}}</div>
+</div>
+<div class="tabs" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{commands}}" as="c" hint-placeholder-count="6">
+<button data-key="{{c.key}}" onClick="{{c.pick}}" disabled="{{c.off}}" style="display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 48px; padding: 0 2px; border-radius: var(--md-sys-shape-corner-small); background: {{c.bg}}; border: 2px solid {{c.border}}; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path sc-camel-d="{{c.icon}}"></path></svg>
+{{c.label}}
+</button>
+</sc-for>
+</div>
+<div class="acts">
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="6">
+<button data-key="{{a.key}}" onClick="{{a.pick}}" disabled="{{a.off}}" style="display: flex; flex-direction: column; gap: 1px; min-height: 56px; padding: 5px 8px; text-align: left; border-radius: var(--md-sys-shape-corner-small); background: {{a.bg}}; border: 1px solid {{a.border}}">
+<span style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; font-size: var(--md-sys-typescale-body-medium-size); font-weight: 800"><span>{{a.name}}</span><span style="color: {{a.costColor}}; font-size: var(--md-sys-typescale-body-small-size); white-space: nowrap">{{a.cost}}</span></span>
+<span style="font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); line-height: 1.2">{{a.desc}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{logOn}}" hint-placeholder-val="{{false}}"><section class="log" aria-label="Registro de combate" aria-live="polite" style="padding: 10px; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); height: 350px; box-sizing: border-box; overflow: auto">
+<div style="font-family: Cinzel, serif; font-weight: 600; font-size: var(--md-sys-typescale-body-large-size); color: var(--md-sys-color-primary); margin-bottom: 4px">Registro</div>
+<sc-for list="{{log}}" as="l" hint-placeholder-count="6">
+<div style="font-size: var(--md-sys-typescale-body-medium-size); line-height: 1.3; padding: 3px 0; border-bottom: 1px solid var(--md-sys-color-surface-container-high); color: {{l.color}}">{{l.text}}</div>
+</sc-for>
+</section></sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960},"battle":{"editor":null},"onFinish":{"editor":null}}'>
+/* ===================== 1. DATOS ===================== */
+var CLASSES = {
+  war: { cls: 'Guerrero', sprite: '#s-war', crop: '55 14 100 100', skills: ['heavy', 'stunblow', 'taunt', 'protect', 'quake', 'sunder'], magic: [] },
+  mage: { cls: 'Maga', sprite: '#s-mage', crop: '50 6 108 108', skills: [], magic: ['fire', 'ice', 'bolt', 'arcane', 'mend', 'barrier', 'nova', 'meteor'] },
+  arc: { cls: 'Arquera', sprite: '#s-arc', crop: '55 30 100 100', skills: ['precise', 'double', 'venom', 'pierce', 'disrupt', 'rain', 'scan'], magic: [] }
+    };
+// Cada héroe tiene una clase (c) y un estilo de combate (k): war = cuerpo a cuerpo, mage = magia, arc = distancia.
+Object.assign(CLASSES, {
+  bar: { cls: 'Bárbaro', sprite: '#s-war', crop: '55 20 100 100', skills: ['heavy', 'frenzy', 'sweep', 'rage', 'quake'], magic: [] },
+  cle: { cls: 'Clériga', sprite: '#s-mage', crop: '52 22 100 100', skills: [], magic: ['cure1', 'prayer', 'smite', 'raise', 'barrier'] },
+  rog: { cls: 'Pícaro', sprite: '#s-arc', crop: '55 22 100 100', skills: ['backstab', 'venomblade', 'smoke', 'execute', 'scan'], magic: [] },
+  pal: { cls: 'Paladín', sprite: '#s-war', crop: '55 22 100 100', skills: ['holy', 'taunt', 'protect', 'sunder'], magic: ['lay'] },
+  nec: { cls: 'Nigromante', sprite: '#s-mage', crop: '52 20 100 100', skills: [], magic: ['bonespear', 'drainlife', 'curse', 'plague'] }
+      });
+// Habilidades de especialización: solo aparecen si el héroe las tiene equipadas.
+[['bar', 'skills', ['bloodrage', 'bearspirit']], ['war', 'skills', ['bulwark', 'champcut']], ['mage', 'magic', ['cataclysm', 'stasis']], ['arc', 'skills', ['arcarrow', 'wolf']],
+  ['cle', 'magic', ['miracle', 'sunfire']], ['rog', 'skills', ['deathmark', 'riposte']], ['pal', 'skills', ['aura', 'verdict']], ['nec', 'magic', ['raisedead', 'bloodlance']]
+].forEach(function (x) { CLASSES[x[0]][x[1]] = CLASSES[x[0]][x[1]].concat(x[2]); });
+var SLOTS = 4;
+var LOADOUT = { bar: ['heavy', 'frenzy', 'sweep', 'rage'], cle: ['cure1', 'prayer', 'smite', 'raise'], rog: ['backstab', 'venomblade', 'smoke', 'execute'], pal: ['holy', 'taunt', 'protect', 'lay'], nec: ['bonespear', 'drainlife', 'curse', 'plague'], war: ['heavy', 'stunblow', 'taunt', 'protect'], mage: ['fire', 'ice', 'bolt', 'mend'], arc: ['precise', 'venom', 'disrupt', 'scan'] };
+// target: foe | foes | self | party | ally | fallen.  intr = probabilidad base de interrumpir.
+var ACTIONS = {
+  basic: { name: 'Ataque básico', desc: 'Sin coste. Recupera 10 de energía.', target: 'foe', type: 'phys', mult: 1, gainEn: 10, fx: 'slash' },
+  heavy: { name: 'Golpe poderoso', desc: 'Mucho daño físico.', en: 28, target: 'foe', type: 'phys', mult: 2, brk: 20, fx: 'smash' },
+  stunblow: { name: 'Golpe aturdidor', desc: 'Interrumpe y aturde.', en: 30, target: 'foe', type: 'phys', mult: 1, intr: 0.75, status: ['aturdido', 0.45, 1], fx: 'smash' },
+  taunt: { name: 'Provocar', desc: 'Atrae ataques, recibe 40% menos y contraataca.', en: 20, target: 'self', guard: 'muro', fx: 'shield' },
+  protect: { name: 'Proteger aliado', desc: 'Recibes por él los golpes, reducidos.', en: 15, target: 'ally', notSelf: true, protect: true, fx: 'shield' },
+  quake: { name: 'Golpe sísmico', desc: 'Daño de tierra a todos.', en: 45, target: 'foes', type: 'phys', elem: 'tierra', mult: 0.95, fx: 'quake' },
+  sunder: { name: 'Quebrar armadura', desc: 'Deja al objetivo vulnerable.', en: 22, target: 'foe', type: 'phys', mult: 1.1, status: ['vulnerable', 1, 3], fx: 'slash' },
+  fire: { name: 'Bola de fuego', desc: 'Fuego. Puede quemar.', mp: 12, target: 'foe', type: 'mag', elem: 'fuego', mult: 1.45, status: ['quemado', 0.6, 3], fx: 'fire' },
+  ice: { name: 'Lanza de hielo', desc: 'Hielo. Ralentiza o congela.', mp: 14, target: 'foe', type: 'mag', elem: 'hielo', mult: 1.3, intr: 0.4, status: ['congelado', 0.35, 1], also: ['lento', 1, 2], fx: 'ice' },
+  bolt: { name: 'Rayo', desc: 'Rayo. Puede interrumpir.', mp: 15, target: 'foe', type: 'mag', elem: 'rayo', mult: 1.7, intr: 0.3, fx: 'bolt' },
+  arcane: { name: 'Explosión arcana', desc: 'Daño a todos. Puede silenciar.', mp: 28, target: 'foes', type: 'mag', elem: 'arcano', mult: 1.1, status: ['silencio', 0.35, 2], fx: 'arcane' },
+  mend: { name: 'Luz sanadora', desc: 'Cura 70 PV y limpia estados.', mp: 18, target: 'ally', heal: 70, cure: true, fx: 'heal' },
+  barrier: { name: 'Barrera arcana', desc: 'Cada héroe absorbe 35 de daño.', mp: 22, target: 'party', shield: 35, fx: 'shield' },
+  nova: { book: true, name: 'Nova de escarcha', desc: 'Hielo a todos. Ralentiza.', mp: 26, target: 'foes', type: 'mag', elem: 'hielo', mult: 1.0, status: ['lento', 0.8, 2], fx: 'ice' },
+  meteor: { book: true, name: 'Meteoro', desc: 'Fuego devastador a todos.', mp: 36, target: 'foes', type: 'mag', elem: 'fuego', mult: 1.6, status: ['quemado', 0.5, 3], fx: 'fire' },
+  precise: { name: 'Disparo preciso', desc: 'No falla. Crítico +30%.', en: 18, target: 'foe', type: 'phys', mult: 1.4, sure: true, crit: 30, fx: 'arrow' },
+  double: { name: 'Doble disparo', desc: 'Dos impactos.', en: 24, target: 'foe', type: 'phys', mult: 0.85, hits: 2, fx: 'double' },
+  venom: { name: 'Flecha venenosa', desc: 'Veneno durante 4 rondas.', en: 20, target: 'foe', type: 'phys', mult: 0.7, status: ['veneno', 1, 4], fx: 'poison' },
+  pierce: { name: 'Flecha perforante', desc: 'Ignora casi toda la armadura.', en: 25, target: 'foe', type: 'phys', mult: 1.45, pierce: true, fx: 'pierce' },
+  disrupt: { name: 'Flecha de interrupción', desc: 'La mejor para cortar ataques.', en: 26, target: 'foe', type: 'phys', mult: 0.7, intr: 0.85, sure: true, fx: 'burst' },
+  rain: { name: 'Lluvia de flechas', desc: 'Viento a todos. Puede cegar.', en: 40, target: 'foes', type: 'phys', elem: 'viento', mult: 0.8, status: ['ceguera', 0.35, 2], fx: 'rain' },
+  scan: { name: 'Analizar', desc: 'Revela debilidades e intención. +10 energía.', target: 'foe', scan: true, gainEn: 10, fx: 'arcane' },
+  swap: { name: 'Cambiar de fila', desc: 'Delante pegas más; detrás recibes menos golpes. +10 energía.', target: 'self', swap: true, gainEn: 10, fx: 'shield' },
+  guard: { name: 'En guardia', desc: 'Mitad de daño hasta tu turno. +20 energía.', target: 'self', guard: 'defensa', gainEn: 20, fx: 'shield' },
+  evade: { name: 'Evasión', desc: '+35% de esquiva hasta tu turno. +15 energía.', target: 'self', guard: 'evasion', gainEn: 15, fx: 'shield' },
+  frenzy: { name: 'Frenesí', desc: 'Tres golpes salvajes.', en: 30, target: 'foe', type: 'phys', mult: 0.75, hits: 3, fx: 'slash' },
+  sweep: { name: 'Barrido', desc: 'El hacha alcanza a todos.', en: 35, target: 'foes', type: 'phys', mult: 0.85, fx: 'quake' },
+  rage: { name: 'Furia', desc: '+35% de daño durante 3 rondas. +15 energía.', en: 20, gainEn: 15, target: 'self', buff: ['furia', 3], fx: 'fire' },
+  cure1: { name: 'Curar heridas', desc: 'Curación que crece con la magia. Limpia estados.', mp: 14, target: 'ally', heal: 35, healK: 1.1, cure: true, fx: 'heal' },
+  prayer: { name: 'Plegaria', desc: 'Cura a todo el grupo.', mp: 42, target: 'party', heal: 20, healK: 0.45, fx: 'heal' },
+  smite: { name: 'Castigo sagrado', desc: 'Fuego sagrado: quema casi siempre.', mp: 12, target: 'foe', type: 'mag', elem: 'arcano', mult: 1.45, status: ['quemado', 0.75, 3], fx: 'fire' },
+  raise: { name: 'Resurrección', desc: 'Levanta a un caído con un tercio de su vida.', mp: 45, target: 'fallen', revive: 0.35, fx: 'heal' },
+  backstab: { name: 'Puñalada trapera', desc: 'No falla. Crítico +45%.', en: 25, target: 'foe', type: 'phys', mult: 1.6, sure: true, crit: 45, fx: 'pierce' },
+  venomblade: { name: 'Hoja envenenada', desc: 'Veneno durante 4 rondas. Puede interrumpir.', en: 20, target: 'foe', type: 'phys', mult: 0.9, intr: 0.5, status: ['veneno', 1, 4], fx: 'poison' },
+  smoke: { name: 'Bomba de humo', desc: 'Daño leve a todos y ceguera.', en: 35, target: 'foes', type: 'phys', elem: 'viento', mult: 0.35, status: ['ceguera', 0.75, 2], fx: 'burst' },
+  execute: { name: 'Golpe de gracia', desc: 'Doble daño si le queda menos del 35% de vida.', en: 30, target: 'foe', type: 'phys', mult: 1.35, exec: 2, fx: 'slash' },
+  holy: { name: 'Martillo sagrado', desc: 'Golpe arcano que quema. Puede interrumpir.', en: 28, target: 'foe', type: 'phys', elem: 'arcano', mult: 1.7, intr: 0.45, brk: 15, status: ['quemado', 0.6, 3], fx: 'smash' },
+  lay: { name: 'Imposición de manos', desc: 'Cura a un aliado y limpia estados.', mp: 14, target: 'ally', heal: 40, healK: 1.4, cure: true, fx: 'heal' },
+  bonespear: { name: 'Lanza de hueso', desc: 'Daño de tierra que ignora parte de la armadura.', mp: 14, target: 'foe', type: 'mag', elem: 'tierra', mult: 1.55, pierce: true, fx: 'pierce' },
+  drainlife: { name: 'Drenar vida', desc: 'Daño arcano; recupera la mitad como vida.', mp: 16, target: 'foe', type: 'mag', elem: 'arcano', mult: 1.35, leech: 0.5, fx: 'arcane' },
+  curse: { name: 'Maldición', desc: 'Deja vulnerable y ralentiza.', mp: 16, target: 'foe', type: 'mag', elem: 'arcano', mult: 0.8, status: ['vulnerable', 1, 3], also: ['lento', 1, 2], fx: 'poison' },
+  plague: { name: 'Plaga', desc: 'Veneno sobre todos los enemigos.', mp: 28, target: 'foes', type: 'mag', elem: 'tierra', mult: 0.6, status: ['veneno', 0.85, 4], fx: 'poison' },
+  bulwark: { book: true, name: 'Muralla', desc: 'Barrera para todo el grupo, mayor con tu defensa.', en: 35, target: 'party', shield: 30, shieldK: 0.8, fx: 'shield' },
+  champcut: { book: true, name: 'Tajo del campeón', desc: 'Un golpe demoledor. Crítico +35%.', en: 35, target: 'foe', type: 'phys', mult: 2.4, crit: 35, fx: 'smash' },
+  bloodrage: { book: true, name: 'Sed de sangre', desc: 'Gran hachazo; recupera la mitad como vida.', en: 30, target: 'foe', type: 'phys', mult: 1.9, leech: 0.5, fx: 'slash' },
+  bearspirit: { book: true, name: 'Espíritu del oso', desc: 'Recupera vida y provoca a los enemigos.', en: 30, target: 'self', healPct: 0.3, guard: 'muro', fx: 'heal' },
+  cataclysm: { book: true, name: 'Cataclismo', desc: 'Fuego sobre todos. Casi siempre quema.', mp: 40, target: 'foes', type: 'mag', elem: 'fuego', mult: 1.45, status: ['quemado', 0.7, 3], fx: 'fire' },
+  stasis: { book: true, name: 'Estasis', desc: 'Detiene el tiempo de un enemigo: pierde el turno.', mp: 26, target: 'foe', type: 'mag', elem: 'arcano', mult: 0.9, status: ['aturdido', 1, 1], also: ['lento', 1, 3], fx: 'ice' },
+  arcarrow: { book: true, name: 'Flecha arcana', desc: 'No falla, atraviesa la armadura y puede interrumpir.', en: 30, target: 'foe', type: 'phys', elem: 'arcano', mult: 1.8, pierce: true, sure: true, intr: 0.5, fx: 'arcane' },
+  wolf: { book: true, name: 'Llamar al lobo', desc: 'Un lobo ataca cada ronda durante 5 rondas.', en: 35, target: 'self', summon: 'wolf', fx: 'burst' },
+  miracle: { book: true, name: 'Milagro', desc: 'Cura a todos y limpia sus estados.', mp: 40, target: 'party', heal: 30, healK: 0.6, cure: true, fx: 'heal' },
+  sunfire: { book: true, name: 'Sol sagrado', desc: 'Fuego sagrado sobre todos los enemigos.', mp: 32, target: 'foes', type: 'mag', elem: 'arcano', mult: 1.05, status: ['quemado', 0.7, 3], fx: 'fire' },
+  deathmark: { book: true, name: 'Marca mortal', desc: 'Deja vulnerable y envenenado.', en: 30, target: 'foe', type: 'phys', mult: 1.4, status: ['vulnerable', 1, 3], also: ['veneno', 1, 4], fx: 'poison' },
+  riposte: { book: true, name: 'Estocada doble', desc: 'Dos golpes y quedas en guardia evasiva.', en: 25, target: 'foe', type: 'phys', mult: 1.1, hits: 2, selfGuard: 'evasion', fx: 'double' },
+  aura: { book: true, name: 'Aura de devoción', desc: 'Protege al grupo y limpia sus estados.', en: 35, target: 'party', shield: 20, shieldK: 0.6, cure: true, fx: 'shield' },
+  verdict: { book: true, name: 'Veredicto', desc: 'Daño arcano; mucho mayor contra enemigos malheridos.', en: 35, target: 'foe', type: 'phys', elem: 'arcano', mult: 2, exec: 1.8, fx: 'smash' },
+  raisedead: { book: true, name: 'Alzar muerto', desc: 'Un esqueleto pelea a tu lado durante 5 rondas.', mp: 24, target: 'self', summon: 'bones', fx: 'poison' },
+  bloodlance: { book: true, name: 'Lanza de sangre', desc: 'Daño enorme a cambio del 12% de tu vida.', mp: 14, target: 'foe', type: 'mag', elem: 'arcano', mult: 2.5, pierce: true, hpCost: 0.12, fx: 'pierce' },
+  c_break: { name: 'Rompearmaduras', desc: 'Cuerpo a cuerpo + Distancia. Gran golpe y vulnerable.', combo: ['war', 'arc'], target: 'foe', type: 'phys', mult: 3, pierce: true, sure: true, status: ['vulnerable', 1, 3], fx: 'smash' },
+  c_storm: { name: 'Tormenta glacial', desc: 'Magia + Distancia. Hielo a todos; puede congelar.', combo: ['mage', 'arc'], target: 'foes', type: 'mag', elem: 'hielo', mult: 1.6, intr: 0.6, status: ['congelado', 0.5, 1], also: ['lento', 1, 2], fx: 'ice' },
+  c_all: { name: 'Asalto coordinado', desc: 'Los tres estilos. Daño enorme; interrumpe siempre.', combo: ['war', 'mage', 'arc'], target: 'foe', type: 'mag', elem: 'arcano', mult: 4.2, intr: 9, status: ['vulnerable', 1, 3], fx: 'bolt' }
+    };
+var ITEMS = {
+  potion: { name: 'Poción de vida', desc: 'Restaura 90 PV.', target: 'ally', heal: 90, fx: 'heal', qty: 4 },
+  ether: { name: 'Éter', desc: 'Restaura 50 PM.', target: 'ally', mana: 50, fx: 'heal', qty: 2 },
+  tonic: { name: 'Tónico', desc: 'Restaura 60 de energía.', target: 'ally', energy: 60, fx: 'heal', qty: 2 },
+  panacea: { name: 'Panacea', desc: 'Cura todos los estados.', target: 'ally', cure: true, fx: 'heal', qty: 2 },
+  feather: { name: 'Pluma de fénix', desc: 'Revive con 40% de PV.', target: 'fallen', revive: 0.4, fx: 'heal', qty: 1 },
+  bomb: { name: 'Bomba de fuego', desc: '35 de daño ígneo a todos.', target: 'foes', flat: 35, elem: 'fuego', fx: 'fire', qty: 2 }
+    };
+var HEROES = [
+  { id: 'bram', name: 'Bram', k: 'war', color: '#c8404a', hp: 180, mp: 30, en: 100, atk: 24, mag: 8, def: 28, spd: 10, eva: 4, crit: 8, row: 'front', lane: 0 },
+  { id: 'lyra', name: 'Lyra', k: 'mage', color: '#6f4bc4', hp: 100, mp: 120, en: 40, atk: 10, mag: 30, def: 10, spd: 12, eva: 6, crit: 5, row: 'back', lane: 1 },
+  { id: 'nyx', name: 'Nyx', k: 'arc', color: '#2f8a6a', hp: 125, mp: 45, en: 100, atk: 21, mag: 12, def: 15, spd: 18, eva: 14, crit: 18, row: 'back', lane: 2 },
+  { id: 'kael', name: 'Kael', k: 'war', c: 'bar', color: '#2f6fc0', hp: 195, mp: 10, en: 100, atk: 28, mag: 5, def: 18, spd: 11, eva: 5, crit: 12, row: 'front', lane: 3 },
+  { id: 'mira', name: 'Miren', k: 'mage', c: 'cle', color: '#d9a838', hp: 130, mp: 120, en: 40, atk: 12, mag: 25, def: 18, spd: 11, eva: 5, crit: 5, row: 'back', lane: 1 },
+  { id: 'sable', name: 'Silas', k: 'war', c: 'rog', color: '#a83a68', hp: 135, mp: 20, en: 100, atk: 25, mag: 8, def: 17, spd: 20, eva: 18, crit: 26, row: 'front', lane: 2 },
+  { id: 'aldric', name: 'Aveline', k: 'war', c: 'pal', color: '#3a6ac8', hp: 185, mp: 60, en: 100, atk: 21, mag: 17, def: 30, spd: 8, eva: 3, crit: 6, row: 'front', lane: 0 },
+  { id: 'morwen', name: 'Orven', k: 'mage', c: 'nec', color: '#6a3a8a', hp: 110, mp: 115, en: 40, atk: 9, mag: 29, def: 12, spd: 11, eva: 6, crit: 5, row: 'back', lane: 3 }
+    ];
+// ARTE: cada personaje tiene cuerpo (c), brazo o arma (a) y capa o alas (d). pa/pd: punto de giro.
+// Para usar una sola imagen, deja solo c.
+var ARTE = {
+  bram: { c: '/_blob/e58e3fd2751cbab35bca0419753e9d5c', a: '/_blob/13b88ff1f8106195ebcbfec0348b33c9', pa: '65% 45%', d: '/_blob/107dfbb843814697cc8d67f47b9ba64d', pd: '46% 43.3%' }, // personajes/bram-guerrero/
+  kael: { c: '/_blob/d0888252b1ca3a4085b4bab04d4d27d7', a: '/_blob/845099546c931c2531d30ab68e315846', pa: '63% 45.8%' }, // personajes/kael-barbaro/
+  mira: { c: '/_blob/33b9b2f49234824b1f4d273ec10929b1', a: '/_blob/50a3db97ac8cc506a3bf518c7f8d8736', pa: '59% 48.3%' }, // personajes/mira-cleriga/
+  sable: { c: '/_blob/5019a88c9d9ab9e3721b8704d084d54a', a: '/_blob/15dc715c49a32df223d64b7c7240773c', pa: '58% 47.5%' }, // personajes/sable-picaro/
+  aldric: { c: '/_blob/e80fae9bbf81458de72a42501242197a', a: '/_blob/40ea9da7f3984bacb5203011d8c915cd', pa: '64% 45%' }, // personajes/aldric-paladin/
+  morwen: { c: '/_blob/8bd51a1b049ce912df4634f64cb9c69f', a: '/_blob/b5f64f944e7548dc13cdd109caa441f2', pa: '59% 48.3%' }, // personajes/morwen-nigromante/
+  lyra: { c: '/_blob/02bba62ef2f9089035fcb15bbb4d41df', a: '/_blob/2e800f1deabe91d001deadc0328a6491', pa: '57.5% 49.2%' }, // personajes/lyra-maga/
+  nyx: { c: '/_blob/4bbec787eb9b751c0844db650fc3e712', a: '/_blob/4fba00e570c3798586643c986bdb10d9', pa: '50% 46.7%' }, // personajes/nyx-arquera/
+  goblin: { c: '/_blob/9a51703a6c71216ea1e6cf700a5851cb', a: '/_blob/c0e50c3276ff77df851ea70239b74875', pa: '38% 55%' }, // personajes/goblin/
+  spider: { c: '/_blob/53b1a5127c6fc324f6085455e0a5f0d5', a: '/_blob/f139448c43b63fbe5db87b7464d81f4f', pa: '33% 80.8%', d: '/_blob/8c82e900eabbdc0d908695b0a98808e8', pd: '50% 73.3%' }, // personajes/arana-gigante/
+  skeleton: { c: '/_blob/dd8823a8d119e02b087635735cbaf5e8', a: '/_blob/a9c3dd89f646558125a97625c4df54a3', pa: '42% 46.7%' }, // personajes/esqueleto/
+  shaman: { c: '/_blob/6bcd3dc79765447197bebc3e7c41e34c', a: '/_blob/0055e8799b299587c7fea1f32cc7155e', pa: '41% 55.8%' }, // personajes/chaman/
+  ogre: { c: '/_blob/183c083eec54a767d6162b42667d03a3', a: '/_blob/1e76c2a61f5e2432165d01916fab31ab', pa: '72% 46.7%' }, // personajes/ogro/
+  wyvern: { c: '/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7', a: '/_blob/96c83754125b42ecdaac1a880df1c524', pa: '50% 53.3%', d: '/_blob/4f047c19a580ce3756e526cc1b222f71', pd: '65% 55.8%' }, // personajes/guiverno/
+  knight: { c: '/_blob/565977ef17028fa5e23e760ea68e56a4', a: '/_blob/c5e6463f922ff523c31998d18cc13a53', pa: '36% 47.5%', d: '/_blob/2a5f815db355c3d1dccd3e280fcfb0b4', pd: '56% 41.7%' }, // personajes/caballero-oscuro/
+  necro: { c: '/_blob/df6205969ae3cbf2613e642117347cfc', a: '/_blob/e81b1dd8ace750c4bd067fb92040d04b', pa: '42% 50.8%' }, // personajes/nigromante/
+  abyss: { c: '/_blob/3d0222963944e208c357eb092547c2dd', a: '/_blob/18139a8bbc2ffe34e89968689c069761', pa: '34% 45.8%', d: '/_blob/d854004e2e4afcc092eca5987dc15c3e', pd: '50% 37.5%' }, // personajes/jefe-caballero-del-abismo/
+  troll: { c: '/_blob/2fb797cce4d967b6ded0703c0848f105', a: '/_blob/d4b50c5151d62ba7d06b35a66f019a53', pa: '71% 47.5%' }, // personajes/troll/
+  witch: { c: '/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9', a: '/_blob/e32fbe09df3a9568e37b240e80339405', pa: '28% 58.3%' }, // personajes/bruja-del-pantano/
+  hydra: { c: '/_blob/71b04054671d6e45686334f36e9c6729', a: '/_blob/986cc08f75d7f35f3cea15668b65dee2', pa: '46% 73.3%', d: '/_blob/7fdc330aa9e11d4dad386619943046a3', pd: '65% 73.3%', face: '/_blob/986cc08f75d7f35f3cea15668b65dee2' }, // personajes/hidra/
+  vampire: { c: '/_blob/56a8e906362c73082e6ddd29287c1ebb', a: '/_blob/aafee55ad7dd01355ab5de7e33a74b8c', pa: '38% 46.7%' }, // personajes/vampiro/
+  lich: { c: '/_blob/22a6c1e16e7948139aec65de21146d0b', a: '/_blob/17988a8e48985c7db7ef128735be8e75', pa: '28% 58.3%' }, // personajes/liche/
+  golem: { c: '/_blob/8d80a1a53739bcfde351f40dec1f5c4d', a: '/_blob/90be61e57ae5abaa7e6183ffe50e9de0', pa: '30% 41.7%' }, // personajes/golem-de-hielo/
+  frost: '/_blob/b4b37b67d8dd45d856f1df3d99ef98a4', // escenarios/cumbres-heladas.svg
+  dragon: { c: '/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e', a: '/_blob/e684cbd030ca2236d317aef8a495ee9c', pa: '48% 56.7%' }, // personajes/dragon/
+  king: { c: '/_blob/515fc3d200be815ecfc51d3846ac1cc1', a: '/_blob/f09325ee5681169289b0c72837a6da69', pa: '36% 45%' }, // personajes/rey-inmortal/
+  ash: '/_blob/18b59994ef01a8744ce87b3241105f7a', // escenarios/fortaleza-de-ceniza.svg
+  wolf: { c: '/_blob/1951b1a6a4779944a4119f03fb34660a', a: '/_blob/a65396252dff529fbb46dcf976f44ee5', pa: '69% 62.5%' }, // personajes/lobo/
+  bones: { c: '/_blob/5127fabd3a90f5e582bd58b4332c40c2', a: '/_blob/45bb8699e2687ee24df11854b9c77b19', pa: '58% 46.7%' }, // personajes/esqueleto-aliado/
+  barrel: { c: '/_blob/2be02814b638fc2f73fec2c63086fb69' }, // personajes/barril/
+  tutorial: '/_blob/b015a689f64a186f454e75a55fe3f92e', // escenarios/aprendiz.svg
+  normal: '/_blob/31a0c14312198d224b7905287f75b14a', // escenarios/ruinas.svg
+  tactic: '/_blob/aa97fe7ce8426c31ab4167ed61759833', // escenarios/cripta.svg
+  elite: '/_blob/e2dd775918430e03708e937e95e5749d', // escenarios/paso-del-cuervo.svg
+  boss: '/_blob/8cb3a02b4aaa97d92485ca985668fa55' // escenarios/trono-del-abismo.svg
+    };
+// Qué animación hace cada uno: golpe (swing), disparo (shoot), hechizo (cast), mordisco (bite) o alas (fly).
+function rig(u, stage) {
+  var key = u.hero ? u.id : u.type;
+  var kind = key === 'nyx' ? 'shoot' : key === 'lyra' || key === 'mira' || key === 'morwen' || key === 'shaman' || key === 'witch' || key === 'necro' || key === 'lich' ? 'cast' : key === 'spider' || key === 'hydra' || key === 'dragon' || key === 'wolf' ? 'bite' : key === 'wyvern' ? 'fly' : 'swing';
+  var on = stage && stage.actor === u.id;
+  if (on && kind === 'swing' && stage.magic) kind = 'cast';
+  return 'rig k-' + kind + (u.hp <= 0 ? ' still' : on ? ' p-' + stage.phase : '');
+}
+function retrato(u) {
+  var c = u.crop.split(' ').map(Number), key = u.hero ? u.id : u.type;
+  return { img: ARTE[key].face || ARTE[key].c, iw: (20000 / c[2]) + '%', il: (-100 * c[0] / c[2]) + '%', it: (-100 * c[1] / c[2]) + '%' };
+}
+// Vida y fuerza crecen con el nivel; 'bonus' son mejoras compradas o halladas en el mapa.
+var GROWTH = {
+  bram: { hp: 0.13, mp: 0.03, atk: 0.12, mag: 0.03, def: 0.1 },
+  kael: { hp: 0.14, mp: 0.02, atk: 0.13, mag: 0.02, def: 0.07 },
+  aldric: { hp: 0.12, mp: 0.06, atk: 0.1, mag: 0.07, def: 0.1 },
+  nyx: { hp: 0.08, mp: 0.05, atk: 0.13, mag: 0.05, def: 0.07 },
+  sable: { hp: 0.08, mp: 0.03, atk: 0.13, mag: 0.03, def: 0.07 },
+  lyra: { hp: 0.07, mp: 0.11, atk: 0.03, mag: 0.14, def: 0.06 },
+  morwen: { hp: 0.08, mp: 0.1, atk: 0.03, mag: 0.13, def: 0.06 },
+  mira: { hp: 0.09, mp: 0.11, atk: 0.05, mag: 0.11, def: 0.07 }
+};
+function heroStats(p) {
+  var h = HEROES.find(function (x) { return x.id === p.id; }), n = (p.level || 1) - 1, b = p.bonus || {};
+  var g = GROWTH[p.id], up = function (k, key) { return Math.round(h[k] * (1 + g[key || k] * n)); };
+            return {
+    maxHp: up('hp') + (b.hp || 0), maxMp: up('mp') + (b.mp || 0), maxEn: h.en,
+    atk: up('atk') + (b.atk || 0), mag: up('mag') + (b.mag || 0), def: up('def') + (b.def || 0),
+    spd: h.spd + (b.spd || 0), crit: h.crit + (b.crit || 0), eva: h.eva + (b.eva || 0)
+    };
+}
+var LANES = { bottom: [4, 17, 32, 45], front: [32, 29, 27, 24], back: [15, 15, 4, 8] };
+var AFFIXES = {
+  igneo: { name: 'Ígneo', desc: 'Sus golpes queman. Inmune al fuego, débil al hielo.' },
+  electrico: { name: 'Eléctrico', desc: 'Devuelve chispas a quien lo golpea.' },
+  vampirico: { name: 'Vampírico', desc: 'Recupera la vida que quita.' },
+  congelante: { name: 'Congelante', desc: 'Al morir estalla y ralentiza a la vanguardia.' },
+  acorazado: { name: 'Acorazado', desc: 'Las flechas le hacen la mitad de daño.' }
+    };
+// elem: multiplicador por elemento. 1.75 muy débil, 1.35 débil, 0.5 resiste, 0 inmune.
+var FOES = {
+  goblin: { name: 'Goblin', sprite: '#s-gob', crop: '40 40 120 120', color: '#fff', hp: 120, atk: 32, mag: 0, def: 8, spd: 16, eva: 10, w: 8, rank: 'Normal', elem: { hielo: 1.35, fuego: 1.35 }, moves: ['stab', 'stab', 'flurry'] },
+  spider: { name: 'Araña gigante', sprite: '#s-spider', crop: '30 90 140 140', color: '#fff', hp: 175, atk: 32, mag: 0, def: 14, spd: 14, eva: 8, w: 11, rank: 'Normal', elem: { fuego: 1.75, tierra: 0.5 }, moves: ['bite', 'web', 'bite'] },
+  skeleton: { name: 'Esqueleto', sprite: '#s-skel', crop: '45 20 110 110', color: '#fff', hp: 100, atk: 27, mag: 0, def: 16, spd: 9, eva: 0, w: 8.5, rank: 'Normal', elem: { tierra: 1.75, arcano: 1.35, hielo: 0.5 }, moves: ['slash'] },
+  shaman: { back: true, name: 'Chamán', sprite: '#s-sha', crop: '45 30 110 110', color: '#fff', hp: 190, atk: 14, mag: 34, def: 9, spd: 11, eva: 4, w: 9, rank: 'Normal', elem: { rayo: 1.35, arcano: 0.5 }, moves: ['orb', 'hex'] },
+  ogre: { name: 'Ogro', sprite: '#s-ogre', crop: '40 20 100 100', color: '#fff', hp: 405, atk: 43, mag: 0, def: 20, spd: 7, eva: 0, w: 15, rank: 'Normal', elem: { hielo: 1.35, fuego: 0.5 }, moves: ['smash', 'crush'] },
+  wyvern: { back: true, name: 'Guiverno', sprite: '#s-wyv', crop: '20 40 120 120', color: '#fff', hp: 300, atk: 32, mag: 31, def: 14, spd: 15, eva: 16, w: 14, rank: 'Normal', fly: true, elem: { viento: 1.75, hielo: 1.35, fuego: 0, tierra: 0 }, moves: ['claw', 'breath', 'claw'] },
+  knight: { name: 'Caballero oscuro', sprite: '#s-dark', crop: '45 14 100 100', color: '#5b3a6e', hp: 465, atk: 40, mag: 18, def: 34, spd: 10, eva: 4, w: 11, rank: 'Élite', resistIntr: 0.75, counter: true, elem: { arcano: 1.35, rayo: 1.35 }, moves: ['cleave', 'mark', 'crush'] },
+  necro: { back: true, name: 'Nigromante', sprite: '#s-necro', crop: '45 20 110 110', color: '#fff', hp: 310, atk: 14, mag: 36, def: 12, spd: 12, eva: 6, w: 9.5, rank: 'Élite', resistIntr: 0.75, elem: { fuego: 1.35, rayo: 1.35, arcano: 0 }, moves: ['summon', 'curse', 'drain', 'silence'] },
+  troll: { name: 'Troll del pantano', sprite: '#s-ogre', crop: '34 30 100 100', color: '#fff', hp: 470, atk: 40, mag: 0, def: 18, spd: 8, eva: 0, w: 15, rank: 'Normal', regen: 0.07, elem: { fuego: 1.75, hielo: 0.5 }, moves: ['smash', 'rock', 'crush'] },
+  witch: { back: true, name: 'Bruja del pantano', sprite: '#s-sha', crop: '54 20 110 110', color: '#fff', hp: 230, atk: 14, mag: 34, def: 10, spd: 13, eva: 8, w: 10, rank: 'Normal', elem: { fuego: 1.35, rayo: 1.35, arcano: 0.5 }, moves: ['bog', 'toadhex', 'orb'] },
+  hydra: { name: 'Hidra del pantano', sprite: '#s-boss', crop: '14 88 84 84', color: '#fff', hp: 1150, atk: 40, mag: 36, def: 22, spd: 10, eva: 0, w: 21, rank: 'Jefe', resistIntr: 0.5, boss: true, regen: 0.03, elem: { fuego: 1.75, rayo: 1.35, tierra: 0.5 }, moves: ['hbite', 'bog', 'hbite'] },
+  golem: { name: 'Gólem de hielo', sprite: '#s-ogre', crop: '55 12 90 90', color: '#fff', hp: 480, atk: 40, mag: 0, def: 26, spd: 6, eva: 0, w: 16, rank: 'Normal', elem: { fuego: 1.75, rayo: 1.35, hielo: 0 }, moves: ['smash', 'avalanche', 'crush'] },
+  vampire: { name: 'Vampiro', sprite: '#s-dark', crop: '55 12 90 90', color: '#fff', hp: 400, atk: 40, mag: 28, def: 15, spd: 16, eva: 14, w: 10, rank: 'Élite', resistIntr: 0.75, elem: { fuego: 1.35, arcano: 1.35, hielo: 0.5 }, moves: ['bloodbite', 'gaze', 'bloodbite'] },
+  lich: { back: true, name: 'Liche', sprite: '#s-necro', crop: '54 0 100 100', color: '#fff', hp: 360, atk: 14, mag: 37, def: 14, spd: 11, eva: 4, w: 10.5, rank: 'Élite', resistIntr: 0.75, elem: { fuego: 1.35, rayo: 1.35, hielo: 0, arcano: 0.5 }, moves: ['summon', 'frostnova', 'curse', 'drain'] },
+  dragon: { name: 'Dragón de ceniza', sprite: '#s-wyv', crop: '6 36 100 100', color: '#fff', hp: 800, atk: 40, mag: 36, def: 22, spd: 13, eva: 4, w: 19, rank: 'Élite', fly: true, resistIntr: 0.6, elem: { hielo: 1.75, viento: 1.35, fuego: 0, tierra: 0 }, moves: ['claw', 'tail', 'breath', 'claw'] },
+  king: { name: 'Rey Aldren', sprite: '#s-boss', crop: '50 0 100 100', color: '#fff', hp: 1500, atk: 43, mag: 40, def: 28, spd: 11, eva: 4, w: 17, rank: 'Jefe', resistIntr: 0.5, boss: true, elem: { arcano: 1.35, rayo: 1.35, hielo: 0.5 }, moves: ['cleave', 'mark', 'cleave'] },
+  abyss: { name: 'Caballero del Abismo', sprite: '#s-boss', crop: '45 0 110 110', color: '#fff', hp: 1500, atk: 45, mag: 42, def: 30, spd: 10, eva: 2, w: 19, rank: 'Jefe', resistIntr: 0.5, boss: true, elem: { rayo: 1.35, viento: 1.35, arcano: 0.5, tierra: 0.5 }, moves: ['cleave', 'mark', 'cleave'] }
+    };
+// kind: phys | mag | support.  info: 2 = conocida, 1 = parcial, 0 = desconocida.
+Object.assign(ACTIONS, {
+  gust: {"book":true,"name":"Torbellino","desc":"Viento a todos los enemigos. Suele cegar.","mp":22,"target":"foes","type":"mag","elem":"viento","mult":0.95,"status":["ceguera",0.6,2],"fx":"burst"},
+  greatmend: {"book":true,"name":"Aliento de vida","desc":"Gran curación a un aliado; limpia estados.","mp":24,"target":"ally","heal":80,"healK":1.2,"cure":true,"fx":"heal"},
+  chain: {"book":true,"name":"Cadena de relámpagos","desc":"Rayo a todos los enemigos. Puede interrumpir.","mp":30,"target":"foes","type":"mag","elem":"rayo","mult":1.2,"intr":0.35,"fx":"bolt"},
+  prison: {"book":true,"name":"Prisión de hielo","desc":"Hielo a un enemigo. Casi siempre lo congela.","mp":24,"target":"foe","type":"mag","elem":"hielo","mult":1.2,"intr":0.5,"status":["congelado",0.8,1],"fx":"ice"},
+  earthfury: {"book":true,"name":"Furia de la tierra","desc":"Tierra a todos los enemigos. Puede ralentizar.","mp":32,"target":"foes","type":"mag","elem":"tierra","mult":1.3,"status":["lento",0.6,2],"fx":"quake"},
+  sunlance: {"book":true,"name":"Lanza solar","desc":"El mayor golpe de fuego contra un solo enemigo.","mp":30,"target":"foe","type":"mag","elem":"fuego","mult":2.4,"status":["quemado",0.6,3],"fx":"fire"},
+  aegis: {"book":true,"name":"Égida","desc":"Barrera fuerte para todo el grupo y limpia estados.","mp":30,"target":"party","shield":45,"shieldK":1,"cure":true,"fx":"shield"},
+  siphon: {"book":true,"name":"Sifón de almas","desc":"Daño arcano; recupera buena parte como vida.","mp":26,"target":"foe","type":"mag","elem":"arcano","mult":1.8,"leech":0.6,"fx":"arcane"},
+  shieldbash: {"book":true,"name":"Golpe de escudo","desc":"Golpea y casi siempre aturde.","en":28,"target":"foe","type":"phys","mult":1.2,"intr":0.5,"status":["aturdido",0.7,1],"fx":"smash"},
+  whirlwind: {"book":true,"name":"Torbellino de acero","desc":"Un giro que alcanza a todos los enemigos.","en":40,"target":"foes","type":"phys","mult":1.15,"fx":"quake"},
+  skullsplit: {"book":true,"name":"Tajo hendidor","desc":"Golpe enorme que ignora casi toda la armadura.","en":40,"target":"foe","type":"phys","mult":2.3,"pierce":true,"fx":"pierce"},
+  firearrow: {"book":true,"name":"Flecha de fuego","desc":"Flecha de fuego. Suele quemar.","en":22,"target":"foe","type":"phys","elem":"fuego","mult":1.35,"status":["quemado",0.7,3],"fx":"fire"},
+  icearrow: {"book":true,"name":"Flecha de escarcha","desc":"Flecha de hielo. Suele ralentizar.","en":22,"target":"foe","type":"phys","elem":"hielo","mult":1.3,"status":["lento",0.8,2],"fx":"ice"},
+  stormarrow: {"book":true,"name":"Flecha del trueno","desc":"No falla. Rayo que puede interrumpir.","en":28,"target":"foe","type":"phys","elem":"rayo","mult":1.6,"intr":0.5,"sure":true,"fx":"bolt"},
+  volley: {"book":true,"name":"Salva triple","desc":"Tres flechas seguidas contra un enemigo.","en":32,"target":"foe","type":"phys","mult":0.7,"hits":3,"fx":"double"},
+  shadowstrike: {"book":true,"name":"Golpe de sombra","desc":"No falla y es muy probable que sea crítico.","en":35,"target":"foe","type":"phys","mult":2,"sure":true,"crit":30,"fx":"pierce"},
+  toxincloud: {"book":true,"name":"Nube tóxica","desc":"Envenena a todos los enemigos.","en":35,"target":"foes","type":"phys","elem":"tierra","mult":0.6,"status":["veneno",0.85,4],"fx":"poison"}
+});
+Object.assign(ITEMS, {
+  elixir: {"name":"Elixir","desc":"Restaura 220 PV y 90 PM.","qty":0,"target":"ally","heal":220,"mana":90,"fx":"heal"},
+  frostbomb: {"name":"Bomba de escarcha","desc":"45 de daño de hielo a todos.","qty":0,"target":"foes","flat":45,"elem":"hielo","fx":"ice"},
+  stormstone: {"name":"Piedra de tormenta","desc":"90 de daño de rayo a todos.","qty":0,"target":"foes","flat":90,"elem":"rayo","fx":"bolt"}
+});
+var WEAPON_FX = { fuego: 'fire', hielo: 'ice', rayo: 'bolt', tierra: 'quake', viento: 'burst', arcano: 'arcane' };
+// Con un arma elemental, el ataque básico hace ese daño; en báculos y varitas sale de la magia.
+function actionFor(h, id) {
+  var act = ITEMS[id] || ACTIONS[id];
+  if (id !== 'basic' || !h || !h.wElem) return act;
+  return Object.assign({}, act, { elem: h.wElem, type: h.k === 'mage' ? 'mag' : 'phys', weapon: true, fx: WEAPON_FX[h.wElem] });
+}
+// Ataques especiales que cada héroe aprende al subir de nivel.
+Object.assign(ACTIONS, {
+  sp_bram3: {"book":true,"name":"★ Revés de escudo","desc":"Golpe que puede aturdir.","en":22,"type":"phys","target":"foe","mult":1.6,"intr":0.4,"status":["aturdido",0.35,1],"fx":"smash"},
+  sp_bram6: {"book":true,"name":"★ Muro de acero","desc":"Barrera para todo el grupo, mayor con su defensa.","en":30,"target":"party","shield":25,"shieldK":0.5,"fx":"shield"},
+  sp_bram12: {"book":true,"name":"★ Juicio de la guardia","desc":"Golpea a todos y puede dejarlos vulnerables.","en":45,"type":"phys","target":"foes","mult":1.4,"status":["vulnerable",0.6,3],"fx":"quake"},
+  sp_kael3: {"book":true,"name":"★ Hachazo salvaje","desc":"Un golpe brutal a un enemigo.","en":26,"type":"phys","target":"foe","mult":2,"fx":"slash"},
+  sp_kael6: {"book":true,"name":"★ Rugido de guerra","desc":"Entra en furia y recupera vida.","en":20,"target":"self","healPct":0.2,"buff":["furia",3],"fx":"fire"},
+  sp_kael12: {"book":true,"name":"★ Ira ancestral","desc":"Golpe devastador con mucho crítico.","en":45,"type":"phys","target":"foe","mult":3.2,"crit":25,"fx":"smash"},
+  sp_aldric3: {"book":true,"name":"★ Tajo consagrado","desc":"Golpe de luz arcana.","en":22,"type":"phys","target":"foe","elem":"arcano","mult":1.6,"fx":"smash"},
+  sp_aldric6: {"book":true,"name":"★ Plegaria de batalla","desc":"Cura a todo el grupo.","mp":22,"target":"party","heal":25,"healK":0.5,"fx":"heal"},
+  sp_aldric12: {"book":true,"name":"★ Amanecer","desc":"Fuego sagrado sobre todos los enemigos.","en":45,"type":"phys","target":"foes","elem":"fuego","mult":1.35,"status":["quemado",0.5,3],"fx":"fire"},
+  sp_nyx3: {"book":true,"name":"★ Tiro al corazón","desc":"No falla. Muy probable crítico.","en":26,"type":"phys","target":"foe","mult":1.8,"crit":30,"sure":true,"fx":"pierce"},
+  sp_nyx6: {"book":true,"name":"★ Abanico de flechas","desc":"Flechas contra todos los enemigos.","en":32,"type":"phys","target":"foes","mult":0.9,"fx":"rain"},
+  sp_nyx12: {"book":true,"name":"★ Flecha del cometa","desc":"No falla e ignora casi toda la armadura.","en":45,"type":"phys","target":"foe","mult":3.1,"pierce":true,"sure":true,"fx":"arrow"},
+  sp_sable3: {"book":true,"name":"★ Doble sombra","desc":"Dos cuchilladas seguidas.","en":24,"type":"phys","target":"foe","mult":0.95,"hits":2,"fx":"double"},
+  sp_sable6: {"book":true,"name":"★ Golpe desde las sombras","desc":"No falla y después queda en guardia evasiva.","en":30,"type":"phys","target":"foe","mult":2.1,"sure":true,"selfGuard":"evasion","fx":"pierce"},
+  sp_sable12: {"book":true,"name":"★ Danza de dagas","desc":"Cinco cortes contra un enemigo.","en":45,"type":"phys","target":"foe","mult":0.75,"hits":5,"fx":"slash"},
+  sp_lyra3: {"book":true,"name":"★ Dardo arcano","desc":"Proyectil arcano rápido y barato.","mp":12,"type":"mag","target":"foe","elem":"arcano","mult":1.7,"fx":"arcane"},
+  sp_lyra6: {"book":true,"name":"★ Tormenta de chispas","desc":"Rayo sobre todos los enemigos.","mp":22,"type":"mag","target":"foes","elem":"rayo","mult":1.15,"fx":"bolt"},
+  sp_lyra12: {"book":true,"name":"★ Supernova","desc":"Una explosión de fuego sobre todos.","mp":45,"type":"mag","target":"foes","elem":"fuego","mult":1.9,"status":["quemado",0.6,3],"fx":"fire"},
+  sp_mira3: {"book":true,"name":"★ Luz punzante","desc":"Rayo de luz contra un enemigo.","mp":12,"type":"mag","target":"foe","elem":"arcano","mult":1.6,"fx":"arcane"},
+  sp_mira6: {"book":true,"name":"★ Círculo de sanación","desc":"Cura al grupo y limpia estados.","mp":28,"target":"party","heal":30,"healK":0.7,"cure":true,"fx":"heal"},
+  sp_mira12: {"book":true,"name":"★ Juicio celestial","desc":"Luz sagrada sobre todos los enemigos.","mp":42,"type":"mag","target":"foes","elem":"arcano","mult":1.7,"fx":"bolt"},
+  sp_morwen3: {"book":true,"name":"★ Toque de la tumba","desc":"Daño arcano; recupera la mitad como vida.","mp":14,"type":"mag","target":"foe","elem":"arcano","mult":1.5,"leech":0.5,"fx":"poison"},
+  sp_morwen6: {"book":true,"name":"★ Estallido de huesos","desc":"Huesos afilados contra todos.","mp":24,"type":"mag","target":"foes","elem":"tierra","mult":1.15,"fx":"quake"},
+  sp_morwen12: {"book":true,"name":"★ Cosecha de almas","desc":"Daña a todos y recupera vida.","mp":44,"type":"mag","target":"foes","elem":"arcano","mult":1.6,"leech":0.4,"fx":"arcane"}
+});
+var MOVES = {
+  stab: { name: 'Puñalada', kind: 'phys', mult: 1, aim: 'weak', info: 2, fx: 'slash' },
+  flurry: { name: 'Doble puñalada', kind: 'phys', mult: 0.7, hits: 2, aim: 'weak', info: 1, fx: 'slash' },
+  slash: { name: 'Tajo', kind: 'phys', mult: 1, info: 2, fx: 'slash' },
+  bite: { name: 'Mordisco venenoso', kind: 'phys', mult: 0.85, status: ['veneno', 0.7, 3], info: 1, fx: 'poison' },
+  web: { ranged: true, name: 'Telaraña', kind: 'phys', mult: 0.5, status: ['aturdido', 0.35, 1], also: ['lento', 1, 2], aim: 'back', info: 2, fx: 'poison' },
+  orb: { name: 'Orbe oscuro', kind: 'mag', mult: 1.1, info: 1, fx: 'arcane' },
+  hex: { name: 'Maleficio', kind: 'mag', mult: 0.6, status: ['ceguera', 0.8, 2], info: 0, fx: 'poison' },
+  heal: { name: 'Curar aliado', kind: 'support', heal: 70, info: 2 },
+  smash: { name: 'Mazazo', kind: 'phys', mult: 1.1, info: 2, fx: 'smash' },
+  crush: { name: 'Golpe brutal', kind: 'phys', mult: 2.3, charged: true, sure: true, info: 2, fx: 'smash' },
+  claw: { name: 'Zarpazo', kind: 'phys', mult: 1, info: 1, fx: 'slash' },
+  breath: { name: 'Aliento ígneo', kind: 'mag', mult: 1.2, area: true, charged: true, status: ['quemado', 0.5, 2], info: 2, fx: 'fire' },
+  cleave: { name: 'Hoja umbría', kind: 'phys', mult: 1.15, info: 1, fx: 'slash' },
+  mark: { name: 'Sello de silencio', kind: 'mag', mult: 0.7, status: ['silencio', 0.8, 2], aim: 'back', info: 0, fx: 'arcane' },
+  summon: { name: 'Alzar esqueleto', kind: 'support', summon: true, info: 1 },
+  curse: { name: 'Debilitar', kind: 'mag', mult: 0.6, status: ['vulnerable', 1, 3], info: 1, fx: 'poison' },
+  drain: { name: 'Drenar vida', kind: 'mag', mult: 1, drain: true, info: 0, fx: 'arcane' },
+  silence: { name: 'Voto de silencio', kind: 'mag', mult: 0.5, status: ['silencio', 0.8, 2], aim: 'back', info: 2, fx: 'arcane' },
+  rock: { ranged: true, name: 'Lanzar roca', kind: 'phys', mult: 1.1, aim: 'back', info: 2, fx: 'smash' },
+  bog: { name: 'Niebla tóxica', kind: 'mag', mult: 0.5, area: true, status: ['veneno', 0.45, 3], info: 1, fx: 'poison' },
+  toadhex: { name: 'Mal de sapo', kind: 'mag', mult: 0.7, status: ['silencio', 0.7, 2], aim: 'back', info: 0, fx: 'poison' },
+  hbite: { name: 'Doble dentellada', kind: 'phys', mult: 0.6, hits: 2, info: 2, fx: 'slash' },
+  hfrenzy: { name: 'Triple dentellada', kind: 'phys', mult: 0.6, hits: 3, aim: 'weak', info: 2, fx: 'slash' },
+  spray: { name: 'Aliento corrosivo', kind: 'mag', mult: 1.1, area: true, charged: true, status: ['veneno', 0.6, 3], info: 2, fx: 'poison' },
+  avalanche: { name: 'Avalancha', kind: 'phys', mult: 0.8, area: true, charged: true, status: ['lento', 0.6, 2], info: 2, fx: 'smash' },
+  bloodbite: { name: 'Mordisco de sangre', kind: 'phys', mult: 1, drain: true, aim: 'weak', info: 2, fx: 'slash' },
+  gaze: { name: 'Mirada hipnótica', kind: 'mag', mult: 0.6, status: ['aturdido', 0.5, 1], aim: 'back', info: 1, fx: 'arcane' },
+  frostnova: { name: 'Nova de escarcha', kind: 'mag', mult: 1.05, area: true, charged: true, status: ['lento', 0.6, 2], info: 2, fx: 'ice' },
+  tail: { name: 'Coletazo', kind: 'phys', mult: 0.6, area: true, info: 2, fx: 'smash' },
+  ruin: { name: 'Ruina del abismo', kind: 'mag', mult: 1.35, area: true, charged: true, info: 2, fx: 'arcane' },
+  judgement: { name: 'Sentencia final', kind: 'phys', mult: 2.6, charged: true, sure: true, exhaust: true, aim: 'weak', info: 2, fx: 'smash' }
+    };
+var ENCOUNTERS = {
+  tutorial: { label: 'Aprender', place: 'Camino del Aprendiz', sky: '#2b4a6b', mid: '#5a7a8a', low: '#c9a06a', foes: [['goblin', 52, 30], ['ogre', 68, 7]] },
+  normal: { label: 'Emboscada', place: 'Ruinas de Valdemora', sky: '#27304f', mid: '#4b4468', low: '#8a5a6a', foes: [['goblin', 47, 36], ['goblin', 54, 5], ['spider', 66, 4], ['shaman', 83, 34]] },
+  tactic: { label: 'Estratégico', place: 'Cripta de los Susurros', sky: '#14202b', mid: '#1f3842', low: '#2f5a58', foes: [['goblin', 48, 34], ['ogre', 61, 7], ['necro', 85, 30]] },
+  elite: { label: 'Élite', place: 'Paso del Cuervo', sky: '#3a2a3e', mid: '#7a3f4a', low: '#b86a4a', foes: [['knight', 51, 6], ['shaman', 85, 32], ['wyvern', 68, 28]] },
+  boss: { label: 'Jefe', place: 'Trono del Abismo', sky: '#160f24', mid: '#2e1840', low: '#5a2050', foes: [['abyss', 62, 8]] }
+    };
+// hp y dmg multiplican la vida y el daño de los enemigos; hide oculta parte de sus intenciones.
+var DIFFS = {
+  facil: { label: 'Fácil', hp: 0.8, dmg: 0.65 },
+  normal: { label: 'Normal', hp: 1, dmg: 1 },
+  dificil: { label: 'Difícil', hp: 1.15, dmg: 1.2, hide: true },
+  legendaria: { label: 'Legendaria', hp: 1.25, dmg: 1.35, hide: true },
+  imposible: { label: 'Imposible', hp: 1.4, dmg: 1.55, hide: true }
+    };
+var STATE_NAMES = { veneno: 'Veneno', quemado: 'Quemadura', congelado: 'Congelado', aturdido: 'Aturdido', silencio: 'Silencio', vulnerable: 'Vulnerable', ceguera: 'Ceguera', lento: 'Lento', defensa: 'En guardia', furia: 'Furia', muro: 'Provocando', evasion: 'Evasión' };
+var ELEMS = ['fuego', 'hielo', 'rayo', 'viento', 'tierra', 'arcano'];
+var ICONS = {
+  attack: 'M4 20l4-4M14 4h6v6L10 20l-6-6z',
+  skills: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z',
+  magic: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 3 1 4 3 4 1-3 1-6 0-9z',
+  defend: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  items: 'M9 3h6M10 3v5l-5 9a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-9V3M7 15h10',
+  combo: 'M13 2L4 14h6l-1 8 10-13h-6z'
+    };
+
+/* ===================== 2. MOTOR ===================== */
+// Los enemigos crecen con la región, pero no todo al mismo ritmo: si la defensa
+// creciera como la vida, subir de nivel dejaría de notarse.
+var GROW = { hp: 0.85, atk: 0.8, def: 0.2 };
+function grow(s, key) { return s > 1 ? 1 + (s - 1) * GROW[key] : s; }
+class Engine {
+  constructor(encounter, difficulty, known, custom) {
+    this.enc = ENCOUNTERS[encounter]; this.diff = DIFFS[(custom && custom.diff) || difficulty] || DIFFS.normal;
+    this.known = known || {}; this.fx = {}; this.log = []; this.round = 0; this.syn = 20; this.order = [];
+    this.impact = null; this.breaks = 0; this.over = null; this.interrupts = 0; this.fallen = 0; this.seq = 0; this.phase = 'idle'; this.active = null;
+    this.items = {}; var self = this;
+    Object.keys(ITEMS).forEach(function (k) { self.items[k] = ITEMS[k].qty; });
+    if (custom) return this.fromMap(custom);
+    this.units = HEROES.slice(0, 4).map(function (h) {
+      return Object.assign({}, h, { left: LANES[h.row][h.lane], bottom: LANES.bottom[h.lane], hero: true, maxHp: h.hp, maxMp: h.mp, maxEn: h.en, st: {}, barrier: 0 });
+      });
+    this.enc.foes.forEach(function (f) { self.addFoe(f[0], f[1], f[2]); });
+    var goblins = this.units.filter(function (u) { return u.type === 'goblin'; });
+    if (goblins.length > 1) { goblins[0].name = 'Goblin saqueador'; goblins[1].name = 'Goblin ratero'; }
+    if (encounter === 'tactic') { var o = this.units.find(function (u) { return u.type === 'ogre'; }); o.name = 'Ogro de guerra'; o.hp = o.maxHp = Math.round(360 * this.diff.hp); }
+    if (encounter !== 'boss') this.units.push({ id: 'barrel', type: 'barrel', prop: true, hero: false, name: 'Barril explosivo', sprite: '#s-barrel', crop: '40 80 120 120', color: '#fff', hp: 1, maxHp: 1, def: 0, eva: 0, spd: 0, w: 5.5, left: 42, bottom: 22, st: {}, elem: {}, rank: 'Entorno' });
+    if (encounter === 'tutorial') {
+      var og = this.units.find(function (u) { return u.type === 'ogre'; });
+      og.hp = og.maxHp = Math.round(210 * this.diff.hp); og.maxPost = og.post = 90; og.plan = { move: 'crush', target: 'bram' }; og.turns = 2;
+}
+    var affixed = encounter === 'tactic' ? ['ogre'] : encounter === 'elite' ? ['knight', 'wyvern'] : [];
+    if (difficulty === 'facil') affixed = [];
+    if (this.diff.hide) affixed = affixed.concat(encounter === 'boss' ? ['abyss'] : encounter === 'normal' ? ['spider'] : []);
+    affixed.forEach(function (type) {
+      var u = self.units.find(function (x) { return x.type === type; });
+      if (u) self.addAffix(u, self.rnd(Object.keys(AFFIXES)));
+      });
+    this.say('Comienza el combate: ' + this.enc.label.toLowerCase() + '.', 'var(--md-sys-color-on-surface)');
+}
+  // Combate pedido por el mapa: héroes con su nivel y heridas, y enemigos escalados.
+  fromMap(c) {
+    var self = this;
+    this.scale = c.scale;
+    this.items = Object.assign({}, this.items, c.items);
+    this.units = c.party.map(function (p, slot) {
+      var h = HEROES.find(function (x) { return x.id === p.id; }), s = heroStats(p);
+      return Object.assign({}, h, s, { lane: slot, left: LANES[h.row][slot], bottom: LANES.bottom[slot], hero: true, hp: Math.max(1, Math.min(p.hp, s.maxHp)), mp: Math.min(p.mp, s.maxMp), en: s.maxEn, st: {}, barrier: 0, skills: p.skills, look: p.look, title: p.title });
+      });
+    c.foes.forEach(function (f) {
+      var u = self.addFoe(f[0], f[1], f[2]), k = c.scale || 1;
+      u.hp = u.maxHp = Math.round(u.hp * grow(k, 'hp')); u.atk = Math.round(u.atk * grow(k, 'atk')); u.mag = Math.round(u.mag * grow(k, 'atk'));
+      u.def = Math.round(u.def * grow(k, 'def')); u.post = u.maxPost = Math.round(u.maxPost * k);
+      });
+    Object.keys(c.hp || {}).forEach(function (type) {
+      var u = self.units.find(function (x) { return x.type === type; });
+      if (u) u.hp = u.maxHp = Math.round(u.maxHp * c.hp[type]);
+      });
+    (c.affix || []).forEach(function (type) {
+      var u = self.units.find(function (x) { return x.type === type; });
+      if (u) self.addAffix(u, self.rnd(Object.keys(AFFIXES)));
+      });
+    // Los personajes del guion llevan su nombre propio y hablan.
+    Object.keys(c.named || {}).forEach(function (type) {
+      var u = self.units.find(function (x) { return x.type === type; });
+      if (u) { u.name = c.named[type][0]; if (c.named[type].length > 1) { u.lines = c.named[type].slice(1); u.spoke = -1; } }
+      });
+    if (c.barrel) this.units.push({ id: 'barrel', type: 'barrel', prop: true, hero: false, name: 'Barril explosivo', sprite: '#s-barrel', crop: '40 80 120 120', color: '#fff', hp: 1, maxHp: 1, def: 0, eva: 0, spd: 0, w: 5.5, left: 42, bottom: 22, st: {}, elem: {}, rank: 'Entorno' });
+    this.say('Comienza el combate: ' + c.place + '.', 'var(--md-sys-color-on-surface)');
+}
+  // Una frase por tramo de vida; cada una se dice una sola vez.
+  speak() {
+    var self = this;
+      this.units.forEach(function (u) {
+      if (!u.lines || u.hp <= 0) return;
+      var stage = u.hp <= u.maxHp * 0.34 ? 2 : u.hp <= u.maxHp * 0.67 ? 1 : 0;
+      if (stage <= u.spoke) return;
+      u.spoke = stage; self.speech = { who: u.name, text: u.lines[stage], until: Date.now() + 5000 };
+      self.say(u.name + ': ' + u.lines[stage], 'var(--md-sys-color-primary-bright)');
+      });
+}
+  addFoe(type, left, bottom) {
+    var d = FOES[type];
+    var post = d.boss ? 320 : d.rank === 'Élite' ? 170 : d.hp > 200 ? 110 : 60;
+    var hp = Math.round(d.hp * this.diff.hp);
+    var u = Object.assign({}, d, { hp: hp, post: post, maxPost: post, broken: false, id: 'f' + (++this.seq), type: type, hero: false, left: left, bottom: bottom, maxHp: hp, st: {}, barrier: 0, turns: 0, phase: 1, plan: null });
+    this.units.push(u);
+    return u;
+}
+  addAffix(u, key) {
+    u.affix = key; u.name += ' ' + AFFIXES[key].name.toLowerCase();
+    if (key === 'igneo') u.elem = Object.assign({}, u.elem, { fuego: 0, hielo: 1.75 });
+}
+  covered(a, t, act) {
+    return a.hero && a.k === 'war' && act.type === 'phys' && (!act.elem || act.weapon) && t.back && this.living(false).some(function (f) { return !f.back; });
+}
+  unit(id) { return this.units.find(function (u) { return u.id === id; }); }
+  living(hero) { return this.units.filter(function (u) { return u.hero === hero && u.hp > 0 && !u.prop; }); }
+  say(text, color) { this.log.unshift({ text: text, color: color || '#d9d3c5' }); if (this.log.length > 40) this.log.pop(); }
+  rnd(list) { return list[Math.floor(Math.random() * list.length)]; }
+  float(u, text, color, kind) {
+    var f = this.fx[u.id] || (this.fx[u.id] = {});
+    f.float = f.float ? f.float + ' ' + text : text; f.color = color; if (kind) f.kind = kind;
+}
+  addSyn(n) { this.syn = Math.min(100, this.syn + n); }
+  speed(u) { return u.spd * (u.st.lento ? 0.55 : 1); }
+
+  checkEnd() {
+    if (!this.living(false).length) { if (!this.over) { this.over = 'win'; this.say('¡Victoria!', 'var(--md-sys-color-primary-bright)'); } }
+    else if (!this.living(true).length) { if (!this.over) { this.over = 'lose'; this.say('El grupo ha caído.', 'var(--md-sys-color-error)'); } }
+    return !!this.over;
+}
+
+  newRound() {
+    var self = this;
+    if (this.round > 0) {
+      this.units.forEach(function (u) {
+        if (u.hp <= 0 || u.prop) return;
+        ['veneno', 'quemado'].forEach(function (k) {
+          if (!u.st[k] || u.hp <= 0) return;
+          var d = Math.max(4, Math.round(u.maxHp * (k === 'veneno' ? 0.07 : 0.05)));
+          if (u.boss) d = Math.round(d * 0.4);
+          self.float(u, '-' + d, '#c9f56a', k === 'veneno' ? 'fxPoison' : 'fxFire');
+          self.say(u.name + ' sufre ' + d + ' por ' + STATE_NAMES[k].toLowerCase() + '.', '#c9f56a');
+          self.damage(u, d);
+      });
+        if (u.regen && u.hp > 0 && u.hp < u.maxHp && !u.st.quemado && !u.st.veneno) {
+          var back = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * u.regen));
+          u.hp += back; self.float(u, '+' + back, 'var(--md-sys-color-tertiary)', 'fxHeal');
+          self.say(u.name + ' regenera ' + back + ' PV. El fuego o el veneno lo impiden.', 'var(--md-sys-color-tertiary)');
+}
+        ['veneno', 'quemado', 'silencio', 'vulnerable', 'ceguera', 'lento', 'furia'].forEach(function (k) {
+          if (u.st[k] && --u.st[k] <= 0) delete u.st[k];
+      });
+      });
+}
+    if (this.round > 0) this.alliesAct();
+    if (this.checkEnd()) return;
+    this.round++;
+    this.living(false).forEach(function (f) {
+      if (f.broken && self.round > f.until) {
+        f.broken = false; f.maxPost = Math.round(f.maxPost * 1.2); f.post = f.maxPost; f.plan = null;
+        self.say(f.name + ' recupera la postura.', 'var(--md-sys-color-on-surface-variant)');
+}
+      if (!f.plan) self.makePlan(f);
+      });
+    this.order = this.living(true).concat(this.living(false))
+      .map(function (u) { return { id: u.id, v: self.speed(u) + Math.random() * 3 }; })
+      .sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.id; });
+}
+
+  // Héroes consecutivos al frente de la cola: el jugador elige cuál actúa.
+  block() {
+    var out = [];
+    for (var i = 0; i < this.order.length; i++) {
+      var u = this.unit(this.order[i]);
+      if (!u.hero) break;
+      out.push(u.id);
+}
+    return out;
+}
+
+  // Avanza hasta que haga falta el jugador ('input') o actúe un enemigo ('enemy').
+  advance() {
+    for (var guard = 0; guard < 100; guard++) {
+      if (this.checkEnd()) { this.phase = 'over'; return; }
+      if (!this.order.length) { this.newRound(); continue; }
+      var u = this.unit(this.order[0]);
+      if (!u || u.hp <= 0) { this.order.shift(); continue; }
+      if (u.broken) { this.order.shift(); this.say(u.name + ' sigue roto y pierde el turno.', 'var(--md-sys-color-primary-bright)'); continue; }
+      if (u.st.aturdido || u.st.congelado) {
+        this.say(u.name + ' pierde el turno (' + (u.st.congelado ? 'congelado' : 'aturdido') + ').', 'var(--md-sys-color-secondary)');
+        this.float(u, 'Sin turno', 'var(--md-sys-color-secondary)');
+        delete u.st.aturdido; delete u.st.congelado; u.immune = 1; this.order.shift();
+        continue;
+}
+      if (u.hero) {
+        var self = this, ready = this.block().filter(function (id) { var h = self.unit(id); return h.hp > 0 && !h.st.aturdido && !h.st.congelado; });
+        if (ready.indexOf(this.active) < 0) this.active = ready[0];
+        this.phase = 'input';
+      } else { this.active = u.id; this.phase = 'enemy'; }
+      return;
+}
+}
+
+  damage(t, n) {
+    if (t.hp <= 0) return;
+    t.hp = Math.max(0, t.hp - n);
+    if (t.hp === 0 && t.type === 'king' && !t.revived) {
+      t.revived = true; t.hp = Math.round(t.maxHp * 0.3); t.phase = 3; t.turns = 0; t.st = {}; t.plan = null;
+      this.say('¡La Corona vuelve a levantar a Aldren!', '#e6a6ff');
+        this.makePlan(t);
+      return;
+}
+    if (t.hp === 0) {
+      t.st = {}; t.plan = null; t.barrier = 0;
+      this.say(t.name + (t.hero ? ' queda incapacitado.' : ' cae derrotado.'), t.hero ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-primary-bright)');
+      if (t.affix === 'congelante') {
+    var self = this;
+        this.say('¡' + t.name + ' estalla en hielo!', 'var(--md-sys-color-secondary)');
+        this.living(true).filter(function (h) { return h.row === 'front'; }).forEach(function (h) {
+          self.float(h, '-14', '#bfeeff', 'fxIce'); h.st.lento = 2; self.damage(h, 14);
+      });
+}
+      if (t.hero) this.fallen++;
+    } else if (t.type === 'king') {
+      var kp = t.hp > t.maxHp * 0.66 ? 1 : t.hp > t.maxHp * 0.33 ? 2 : 3;
+      if (kp > t.phase) {
+        t.phase = kp; t.turns = 0; t.plan = null;
+        this.say(kp === 2 ? 'FASE 2 · El Rey alza a sus muertos y llama a la ruina.' : 'FASE 3 · La corona arde. Tras cada Sentencia queda vulnerable.', kp === 2 ? '#e6a6ff' : '#ff8a8a');
+        this.makePlan(t);
+}
+    } else if (t.type === 'hydra') {
+      var hp = t.hp > t.maxHp * 0.66 ? 1 : t.hp > t.maxHp * 0.33 ? 2 : 3;
+      if (hp > t.phase) {
+        t.phase = hp; t.turns = 0; t.plan = null;
+        this.say(hp === 2 ? 'FASE 2 · A la hidra le brota otra cabeza y prepara su aliento corrosivo.' : 'FASE 3 · La hidra enloquece y ataca con todas sus cabezas.', hp === 2 ? '#c9f56a' : '#ff8a8a');
+        this.makePlan(t);
+}
+    } else if (t.boss) {
+      var ph = t.hp > t.maxHp * 0.66 ? 1 : t.hp > t.maxHp * 0.33 ? 2 : 3;
+      if (ph > t.phase) {
+        t.phase = ph; t.turns = 0; t.plan = null;
+        if (ph === 2) { t.def = 18; t.spd = 14; this.say('FASE 2 · El caballero pierde armadura y prepara ataques de área.', '#e6a6ff'); }
+        else { t.def = 16; this.say('FASE 3 · El trono se resquebraja. Tras cada Sentencia queda vulnerable.', '#ff8a8a'); }
+        this.makePlan(t);
+}
+}
+}
+
+  postureDamage(t, act) {
+    var mult = act.elem && t.elem && t.elem[act.elem] !== undefined ? t.elem[act.elem] : 1;
+    if (mult === 0) return 0;
+    return (mult > 1.5 ? 55 : mult > 1 ? 40 : mult < 1 ? 5 : 10) + (act.intr ? 20 : 0) + (act.brk || 0);
+}
+  breakFoe(t) {
+    t.broken = true; t.post = 0; t.plan = { move: null };
+    t.until = this.order.indexOf(t.id) >= 0 ? this.round : this.round + 1;
+    this.breaks++; this.addSyn(20); this.impact = 'break';
+    this.float(t, '¡ROTO!', 'var(--md-sys-color-primary-bright)', 'fxBreak');
+    this.say('¡Postura rota! ' + t.name + ' pierde el turno y recibe +50% de daño.', 'var(--md-sys-color-primary-bright)');
+}
+  multiplier(a, t, act) {
+    var m = 1;
+    if (t.broken) m *= 1.5;
+    if (a.k === 'war' && a.row === 'back' && act.type === 'phys' && (!act.elem || act.weapon)) m *= 0.75;
+    if (this.covered(a, t, act)) m *= 0.7;
+    if (!a.hero && t.hero && t.row === 'back' && act.type === 'phys' && !act.ranged) m *= 0.7;
+    if (t.affix === 'acorazado' && a.k === 'arc' && act.type === 'phys') m *= 0.5;
+    if (act.elem && t.elem && t.elem[act.elem] !== undefined) m *= t.elem[act.elem];
+    if (act.type === 'phys') {
+      if (t.st.congelado) m *= 1.5;
+      if (t.boss && t.phase === 1) m *= 0.75;
+      if (t.fly && a.k === 'war' && !act.elem) m *= 0.75;
+}
+    if (t.st.vulnerable) m *= 1.3;
+    if (a.st && a.st.furia) m *= 1.35;
+    if (act.exec && t.hp < t.maxHp * 0.35) m *= act.exec;
+    if (t.st.defensa) m *= 0.5;
+    if (t.st.muro) m *= 0.6;
+    return m;
+}
+  baseDamage(a, t, act) {
+    var power = (act.type === 'mag' ? a.mag : a.atk) * act.mult;
+    var def = t.def * (act.pierce ? 0.15 : act.type === 'mag' ? 0.35 : 1);
+    return power * 60 / (60 + def) * this.multiplier(a, t, act) * (a.hero ? 1 : this.diff.dmg);
+}
+  hitChance(a, t, act) {
+    if (act.sure || act.type === 'mag') return 100;
+    return Math.max(20, 97 - t.eva - (t.st.evasion ? 35 : 0) - (a.st.ceguera ? 35 : 0));
+}
+  intrChance(t, act) {
+    if (!act.intr || !t.plan || !t.plan.move || !MOVES[t.plan.move].charged) return 0;
+    return Math.min(1, act.intr * (t.resistIntr || 1));
+}
+
+  discover(t, elem) {
+    if (!elem || t.prop) return;
+    (this.known[t.type] || (this.known[t.type] = {}))[elem] = true;
+}
+
+  // Aplica un golpe de 'a' sobre 't'.
+  strike(a, t, act) {
+    var total = 0, crit = false, fx = 'fx' + act.fx.charAt(0).toUpperCase() + act.fx.slice(1);
+    for (var i = 0; i < (act.hits || 1); i++) {
+      if (Math.random() * 100 >= this.hitChance(a, t, act)) continue;
+      var d = this.baseDamage(a, t, act) * (0.9 + Math.random() * 0.2);
+      if (act.type === 'phys' && Math.random() * 100 < (a.crit || 0) + (act.crit || 0)) { d *= 1.6; crit = true; }
+      total += d > 0 ? Math.max(1, Math.round(d)) : 0;
+}
+    var mult = act.elem && t.elem && t.elem[act.elem] !== undefined ? t.elem[act.elem] : 1;
+    if (mult === 0) { this.discover(t, act.elem); this.float(t, 'Inmune', '#aab2c4', fx); this.say(t.name + ' es inmune a ' + act.elem + '.', '#aab2c4'); return 0; }
+    if (!total) { this.float(t, 'Falla', '#dfe6f4'); this.say(a.name + ' falla contra ' + t.name + '.', '#aab2c4'); return 0; }
+    if (a.hero) {
+      this.discover(t, act.elem);
+      if (mult > 1) { this.addSyn(12); a.en = Math.min(a.maxEn, a.en + 10); }
+      if (crit) this.addSyn(8);
+}
+    if (act.type === 'phys' && t.st.congelado) delete t.st.congelado;
+    if (act.elem === 'fuego' && t.st.veneno && a.hero) {
+      delete t.st.veneno; total += 30; this.addSyn(10); this.say('¡Explosión tóxica! Fuego sobre veneno: +30.', '#c9f56a');
+}
+    if (t.barrier > 0) {
+      var soak = Math.min(t.barrier, total); t.barrier -= soak; total -= soak;
+      this.say('La barrera absorbe ' + soak + '.', '#cfe6ff');
+}
+    var note = (crit ? ' ¡Crítico!' : '') + (mult > 1 ? ' ¡Punto débil!' : mult < 1 ? ' Resiste.' : '');
+    this.float(t, total ? (crit ? '¡' + total + '!' : '-' + total) : 'Bloqueado', crit ? 'var(--md-sys-color-primary-bright)' : '#ffffff', fx);
+    this.fx[t.id].hit = true;
+    this.say(t.name + ' recibe ' + total + ' de daño.' + note, t.hero ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-primary-bright)');
+    if (crit && !this.impact) this.impact = 'crit';
+    this.damage(t, total);
+    if (total && !a.hero) {
+      if (a.affix === 'vampirico' && a.hp > 0) { a.hp = Math.min(a.maxHp, a.hp + total); this.float(a, '+' + total, 'var(--md-sys-color-tertiary)', 'fxHeal'); }
+      if (a.affix === 'igneo' && t.hp > 0 && Math.random() < 0.6) t.st.quemado = 2;
+}
+    if (total && a.hero && t.affix === 'electrico' && a.hp > 0) {
+      this.float(a, '-7', '#fff38a', 'fxBolt'); this.say('Las chispas hieren a ' + a.name + '.', '#fff38a'); this.damage(a, 7);
+}
+    if (a.hero && !t.hero && !t.broken && t.hp > 0) {
+      t.post -= this.postureDamage(t, act);
+      if (t.post <= 0) this.breakFoe(t);
+}
+    if (t.hp > 0) {
+    var self = this;
+      [act.status, act.also].forEach(function (s) {
+        if (!s || Math.random() >= s[1]) return;
+        var hard = s[0] === 'aturdido' || s[0] === 'congelado';
+        if (hard && (t.immune || t.boss)) return;
+        t.st[s[0]] = s[2];
+        if (hard && t.plan && !t.broken) t.plan = { move: null };
+        if (a.hero) self.addSyn(6);
+        self.say(t.name + ': ' + STATE_NAMES[s[0]] + '.', 'var(--md-sys-color-secondary)');
+      });
+}
+    return total;
+}
+
+  cost(act) { return { mp: act.mp || 0, en: act.en || 0 }; }
+  // Motivo por el que una acción no está disponible, o cadena vacía.
+  blocked(h, id) {
+    var act = ITEMS[id] || ACTIONS[id];
+    if (ITEMS[id]) {
+      if (this.items[id] <= 0) return 'Agotado';
+    if (act.revive && !this.units.some(function (u) { return u.hero && u.hp <= 0; })) return 'Nadie caído';
+    return '';
+}
+    if (act.revive && !this.units.some(function (u) { return u.hero && u.hp <= 0; })) return 'Nadie caído';
+    if (act.mp && h.st.silencio) return 'Silenciado';
+    if ((act.mp || 0) > h.mp) return 'Faltan PM';
+    if ((act.en || 0) > h.en) return 'Falta energía';
+    if (act.combo) {
+      var alive = this.living(true);
+      if (this.syn < 100) return 'Sinergia ' + this.syn + '%';
+      if (!act.combo.every(function (k) { return alive.some(function (u) { return u.k === k; }); })) return 'Falta un estilo';
+}
+    return '';
+}
+  validTarget(h, id, t) {
+    var act = ITEMS[id] || ACTIONS[id];
+    if (act.target === 'foe') return !t.hero && !t.ally && t.hp > 0 && !(t.prop && act.scan);
+    if (act.target === 'ally') return t.hero && t.hp > 0 && !(act.notSelf && t.id === h.id);
+    if (act.target === 'fallen') return t.hero && t.hp <= 0;
+    return false;
+}
+  targets(h, id, targetId) {
+    var act = ITEMS[id] || ACTIONS[id];
+    if (act.target === 'foes') return this.living(false);
+    if (act.target === 'party') return this.living(true);
+    if (act.target === 'self') return [h];
+    return [this.unit(targetId)];
+}
+
+  explode() {
+    var b = this.unit('barrel');
+    b.hp = 0; this.fx[b.id] = { kind: 'fxFire', float: '¡BOOM!', color: '#ffb347' };
+    this.say('El barril explota entre los enemigos.', '#ffb347');
+    var self = this;
+    this.living(false).forEach(function (f) {
+      var d = Math.round(25 * (f.elem.fuego === undefined ? 1 : f.elem.fuego));
+      self.float(f, '-' + d, '#ffb347', 'fxFire'); self.damage(f, d);
+      });
+}
+
+  heroAct(id, targetId) {
+    var h = this.unit(this.active), item = ITEMS[id], act = actionFor(h, id), self = this;
+    if (this.phase !== 'input' || this.blocked(h, id)) return false;
+    var targets = this.targets(h, id, targetId);
+    this.fx = {}; this.impact = null;
+    delete h.st.defensa; delete h.st.muro; delete h.st.evasion; h.protecting = null;
+    if (item) this.items[id]--;
+    else { h.mp -= act.mp || 0; h.en -= act.en || 0; h.en = Math.min(h.maxEn, h.en + (act.gainEn || 0)); }
+    if (act.combo) this.syn = 0;
+    this.say(h.name + (item ? ' usa ' : ': ') + act.name + '.', 'var(--md-sys-color-on-surface)');
+    targets.forEach(function (t) {
+      var fx = 'fx' + act.fx.charAt(0).toUpperCase() + act.fx.slice(1);
+      if (t.prop) return self.explode();
+      var charged = t.broken ? 0 : self.intrChance(t, act);
+      if (act.type) {
+        var dealt = self.strike(h, t, act);
+        if (act.leech && dealt > 0 && h.hp > 0) { var back = Math.round(dealt * act.leech); h.hp = Math.min(h.maxHp, h.hp + back); self.float(h, '+' + back, 'var(--md-sys-color-tertiary)', 'fxHeal'); }
+        if (charged && dealt > 0 && t.hp > 0 && t.plan && t.plan.move && Math.random() < charged) {
+          t.plan = { move: null }; self.interrupts++; self.addSyn(30);
+          self.float(t, '¡Interrumpido!', '#9ff5ff'); self.say('¡' + t.name + ' interrumpido!', '#9ff5ff');
+}
+        if (t.counter && t.hp > 0 && id === 'basic' && !t.st.aturdido && !t.st.congelado && Math.random() < 0.6) {
+          self.say(t.name + ' contraataca.', 'var(--md-sys-color-error)'); self.strike(t, h, { type: 'phys', mult: 0.7, fx: 'slash' });
+}
+        if (t.boss && t.phase === 1 && act.type === 'phys' && h.hp > 0 && Math.random() < 0.3) {
+          self.say('El escudo del abismo devuelve el golpe.', 'var(--md-sys-color-error)'); self.strike(t, h, { type: 'phys', mult: 0.6, fx: 'slash' });
+}
+      } else if (act.flat) {
+        var m = t.elem[act.elem] === undefined ? 1 : t.elem[act.elem], d = Math.round(act.flat * m);
+        self.discover(t, act.elem); self.float(t, '-' + d, '#ffb347', fx); self.damage(t, d);
+      } else if (act.scan) {
+        ELEMS.forEach(function (e) { self.discover(t, e); });
+        t.scanned = true; self.float(t, 'Analizado', '#e6d2ff', fx); self.say('Debilidades de ' + t.name + ' reveladas.', '#e6d2ff');
+      } else {
+        if (act.swap) {
+          t.row = t.row === 'front' ? 'back' : 'front'; t.left = LANES[t.row][t.lane];
+          self.float(t, t.row === 'front' ? 'Delante' : 'Detrás', '#cfe6ff', fx);
+}
+        if (act.revive) { t.hp = Math.round(t.maxHp * act.revive); t.st = {}; self.float(t, '¡Revive!', 'var(--md-sys-color-primary-bright)', fx); }
+        if (act.cure) { t.st = {}; self.float(t, act.heal ? '' : 'Limpio', 'var(--md-sys-color-tertiary)', fx); }
+        if (act.heal || act.healPct) { var amt = (act.heal || 0) + Math.round((act.healK || 0) * h.mag + (act.healPct || 0) * t.maxHp); t.hp = Math.min(t.maxHp, t.hp + amt); self.float(t, '+' + amt, 'var(--md-sys-color-tertiary)', fx); }
+        if (act.buff) { t.st[act.buff[0]] = act.buff[1]; self.float(t, STATE_NAMES[act.buff[0]], '#ffb347', fx); }
+        if (act.mana) { t.mp = Math.min(t.maxMp, t.mp + act.mana); self.float(t, '+' + act.mana + ' PM', 'var(--md-sys-color-secondary)', fx); }
+        if (act.energy) { t.en = Math.min(t.maxEn, t.en + act.energy); self.float(t, '+' + act.energy + ' EN', 'var(--md-sys-color-primary-bright)', fx); }
+        if (act.shield) { t.barrier = act.shield + Math.round((act.shieldK || 0) * h.def); self.float(t, 'Barrera', '#cfe6ff', fx); }
+        if (act.summon) self.summonAlly(h, act.summon);
+        if (act.guard) { t.st[act.guard] = 1; self.float(t, STATE_NAMES[act.guard], '#cfe6ff', fx); }
+        if (act.protect) { h.protecting = t.id; self.float(t, 'Protegido', '#cfe6ff', fx); self.say(h.name + ' cubre a ' + t.name + '.', '#cfe6ff'); }
+}
+      });
+    if (act.selfGuard && h.hp > 0) h.st[act.selfGuard] = 1;
+    if (act.hpCost && h.hp > 0) { var paid = Math.round(h.maxHp * act.hpCost); h.hp = Math.max(1, h.hp - paid); this.float(h, '-' + paid, 'var(--md-sys-color-error)', 'fxPoison'); }
+    if (act.type) (this.fx[h.id] || (this.fx[h.id] = {})).lunge = true;
+    this.order.splice(this.order.indexOf(h.id), 1);
+    this.phase = 'busy';
+    return true;
+}
+
+  // Compañeros: no reciben órdenes ni golpes; atacan solos al empezar cada ronda.
+  summonAlly(h, type) {
+    var wolf = type === 'wolf', atk = Math.round(wolf ? h.atk * 0.9 : h.mag * 0.8);
+    this.units = this.units.filter(function (u) { return !(u.ally && u.type === type); });
+    this.units.push({ id: 'm' + (++this.seq), type: type, ally: true, prop: true, hero: false, name: wolf ? 'Lobo' : 'Esqueleto leal', color: '#fff', hp: 1, maxHp: 1, atk: atk, mag: 0, def: 0, eva: 0, spd: 0, w: wolf ? 8 : 7.5, left: wolf ? 39 : 43, bottom: wolf ? 4 : 34, turns: 5, st: {}, elem: {}, rank: 'Aliado' });
+    this.say(h.name + (wolf ? ' llama a su lobo.' : ' alza un esqueleto.'), '#c9f56a');
+}
+  alliesAct() {
+    var self = this;
+    this.units.filter(function (u) { return u.ally && u.hp > 0; }).forEach(function (u) {
+      var foes = self.living(false);
+      if (!foes.length) return;
+      self.say(u.name + ' ataca.', '#c9f56a');
+      self.strike(u, foes.slice().sort(function (a, b) { return a.hp - b.hp; })[0], { type: 'phys', mult: 1, sure: true, fx: 'slash' });
+      self.fx[u.id] = Object.assign(self.fx[u.id] || {}, { lunge: true });
+      if (--u.turns <= 0) u.hp = 0;
+      });
+}
+
+  makePlan(f) {
+    if (f.hp <= 0 || f.broken) return;
+    var self = this, heroes = this.living(true), foes = this.living(false), list = f.moves, move;
+    if (!heroes.length) return;
+    if (f.type === 'hydra') list = f.phase === 1 ? ['hbite', 'bog', 'hbite'] : f.phase === 2 ? ['hbite', 'spray', 'hfrenzy'] : ['hfrenzy', 'spray', 'hbite'];
+    else if (f.type === 'king') list = f.phase === 1 ? ['cleave', 'mark', 'cleave'] : f.phase === 2 ? ['summon', 'ruin', 'cleave'] : ['judgement', 'cleave', 'ruin'];
+    else if (f.boss) list = f.phase === 1 ? ['cleave', 'mark', 'cleave'] : f.phase === 2 ? ['cleave', 'ruin', 'mark'] : ['judgement', 'cleave', 'ruin'];
+    move = list[f.turns % list.length];
+    var hurt = foes.filter(function (x) { return x.hp < x.maxHp * 0.6; }).sort(function (a, b) { return a.hp / a.maxHp - b.hp / b.maxHp; })[0];
+    if ((f.type === 'shaman' || f.type === 'witch') && hurt && f.turns % 2 === 0) move = 'heal';
+    if (move === 'summon' && foes.some(function (x) { return x.type === 'skeleton'; })) move = 'curse';
+    var m = MOVES[move], target = null;
+    if (m.heal) target = hurt || f;
+    else if (!m.area && !m.summon) {
+      var front = heroes.filter(function (h) { return h.row === 'front'; });
+      var pool = m.kind === 'phys' && !m.ranged && front.length && Math.random() < 0.8 ? front : heroes;
+      var weakest = pool.slice().sort(function (a, b) { return a.hp - b.hp; })[0];
+      var back = heroes.filter(function (h) { return h.row === 'back'; });
+      target = m.aim === 'weak' && Math.random() < 0.65 ? weakest : m.aim === 'back' && back.length ? self.rnd(back) : self.rnd(pool);
+}
+    f.plan = { move: move, target: target && target.id };
+}
+
+  redirect(t) {
+    var wall = this.living(true).find(function (h) { return h.st.muro; });
+    if (wall) return { t: wall, cut: 1 };
+    var g = this.living(true).find(function (h) { return h.protecting === t.id; });
+    if (g) { this.say(g.name + ' intercepta el ataque contra ' + t.name + '.', '#cfe6ff'); this.addSyn(15); return { t: g, cut: 0.6 }; }
+    return { t: t, cut: 1 };
+}
+
+  enemyAct() {
+    var f = this.unit(this.active), self = this;
+    this.fx = {}; this.impact = null;
+    this.order.shift(); this.phase = 'busy';
+    if (!f || f.hp <= 0) return;
+    if (f.immune) f.immune = 0;
+    var p = f.plan; f.plan = null; f.turns++;
+    var heroes = this.living(true);
+    if (f.type === 'goblin' && this.living(false).length === 1 && f.hp < f.maxHp * 0.25) {
+      f.hp = 0; this.fx[f.id] = { float: '¡Huye!', color: '#d6dbe6' }; this.say(f.name + ' huye del combate.', '#d6dbe6'); return;
+}
+    if (!p || !p.move) { this.say(f.name + ' se recompone y no actúa.', 'var(--md-sys-color-secondary)'); }
+    else {
+      var m = MOVES[p.move];
+      if (m.kind === 'mag' && f.st.silencio && !f.boss) { this.say(f.name + ' está silenciado: ' + m.name + ' fracasa.', '#9ff5ff'); this.float(f, 'Silencio', '#9ff5ff'); }
+      else if (m.heal) {
+        var a = this.unit(p.target); if (!a || a.hp <= 0) a = f;
+        a.hp = Math.min(a.maxHp, a.hp + m.heal); this.float(a, '+' + m.heal, 'var(--md-sys-color-tertiary)', 'fxHeal'); this.say(f.name + ' cura ' + m.heal + ' PV a ' + a.name + '.', 'var(--md-sys-color-tertiary)');
+      } else if (m.summon) {
+        var s = this.addFoe('skeleton', 76, 42); if ((f.type === 'lich' || f.type === 'king') && this.scale) { s.hp = s.maxHp = Math.round(s.hp * grow(this.scale, 'hp') * 0.6); s.atk = Math.round(s.atk * grow(this.scale, 'atk') * 0.7); } this.float(s, '¡Alzado!', '#e6a6ff', 'fxArcane'); this.say(f.name + ' alza un esqueleto.', '#e6a6ff');
+      } else {
+        this.say(f.name + ': ' + m.name + '.', m.charged ? 'var(--md-sys-color-primary-bright)' : '#d9d3c5');
+        var chosen = this.unit(p.target);
+        if (!m.area && (!chosen || chosen.hp <= 0)) chosen = this.rnd(heroes);
+        (m.area ? heroes : [chosen]).forEach(function (t) {
+          var r = m.area ? { t: t, cut: 1 } : self.redirect(t);
+          var act = Object.assign({ type: m.kind, fx: m.fx }, m, { mult: m.mult * r.cut });
+          var dealt = self.strike(f, r.t, act);
+          if (m.drain && dealt) { f.hp = Math.min(f.maxHp, f.hp + dealt); self.float(f, '+' + dealt, 'var(--md-sys-color-tertiary)', 'fxHeal'); }
+          if (!m.area && r.t.st.muro && r.t.hp > 0 && m.kind === 'phys' && f.hp > 0) {
+            self.say(r.t.name + ' contraataca.', 'var(--md-sys-color-primary-bright)'); self.strike(r.t, f, { type: 'phys', mult: 0.8, fx: 'slash' });
+}
+      });
+        (this.fx[f.id] || (this.fx[f.id] = {})).lunge = true;
+        if (m.exhaust) { f.st.vulnerable = 2; this.say(f.name + ' queda expuesto: ¡es el momento!', 'var(--md-sys-color-primary-bright)'); }
+}
+}
+    if (f.hp > 0 && !f.plan) this.makePlan(f);
+}
+
+  // Texto de la intención visible sobre cada enemigo.
+  intent(f) {
+    if (f.broken) return { short: '★ ROTO: +50% daño', long: 'Postura rota: pierde el turno.', color: 'var(--md-sys-color-primary-bright)' };
+    if (!f.plan) return null;
+    if (!f.plan.move) return { short: 'Aturdido: sin acción', long: 'Su ataque fue interrumpido.', color: '#9ff5ff' };
+    var m = MOVES[f.plan.move], info = f.scanned ? 2 : m.charged ? m.info : Math.max(0, m.info - (this.diff.hide ? 1 : 0));
+    var kind = m.kind === 'mag' ? 'Magia' : m.kind === 'phys' ? 'Ataque físico' : 'Apoyo';
+    if (info === 0) return { short: '¿?', long: 'Intención desconocida.', color: 'var(--md-sys-color-on-surface-variant)' };
+    if (info === 1) return { short: kind, long: 'Prepara: ' + kind.toLowerCase() + '. Objetivo oculto.', color: '#d9d3c5' };
+    var t = f.plan.target && this.unit(f.plan.target), who = m.area ? 'todo el grupo' : t ? t.name : '';
+    var dmg = '';
+    if (m.mult && (t || m.area) && this.living(true).length) {
+      var v = this.baseDamage(f, t || this.living(true)[0], Object.assign({ type: m.kind }, m)) * (m.hits || 1);
+      dmg = Math.round(v * 0.9) + '–' + Math.round(v * 1.1);
+}
+    return { short: (m.charged ? '⚠ ' : '') + m.name + (who ? ' → ' + who : ''), long: m.name + (who ? ' → ' + who : '') + (dmg ? ' · daño ' + dmg : '') + (m.charged ? '. Se puede interrumpir.' : ''), color: m.charged ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-on-surface)' };
+}
+
+  // Vista previa antes de confirmar.
+  preview(id, targetId) {
+    var h = this.unit(this.active), item = ITEMS[id], act = actionFor(h, id), lines = [];
+    var t = act.target === 'foes' ? this.living(false)[0] : targetId ? this.unit(targetId) : null;
+    if (act.type && t && !t.prop) {
+      var list = act.target === 'foes' ? this.living(false) : [t], self = this;
+      list.forEach(function (x) {
+        var k = self.known[x.type] || {}, mult = act.elem && x.elem[act.elem] !== undefined ? x.elem[act.elem] : 1;
+        var hidden = act.elem && !k[act.elem];
+        var v = self.baseDamage(h, x, act) * (act.hits || 1) / (hidden && mult ? mult : 1);
+        var tag = hidden ? ' · afinidad ?' : mult > 1 ? ' · débil' : mult === 0 ? ' · inmune' : mult < 1 ? ' · resiste' : '';
+        var ic = self.intrChance(x, act);
+        var post = x.broken || x.hero ? 0 : self.postureDamage(x, hidden ? Object.assign({}, act, { elem: null }) : act) * (act.hits || 1);
+        if (self.covered(h, x, act)) tag += ' · cubierto −30%';
+        if (x.affix === 'acorazado' && h.k === 'arc' && act.type === 'phys') tag += ' · acorazado −50%';
+        if (post) tag += ' · postura −' + Math.min(post, x.post);
+        lines.push(x.name + ': ' + Math.round(v * 0.9) + '–' + Math.round(v * 1.1) + tag + (self.hitChance(h, x, act) < 100 ? ' · acierto ' + self.hitChance(h, x, act) + '%' : '') + (ic ? ' · interrumpe ' + Math.round(ic * 100) + '%' : ''));
+      });
+      if (act.status) lines.push(STATE_NAMES[act.status[0]] + ' ' + Math.round(act.status[1] * 100) + '%');
+    } else if (t && t.prop) lines.push('Hará explotar el barril: ~25 de fuego a todos los enemigos.');
+    else lines.push(act.desc);
+    var cost = item ? 'Quedarán ' + (this.items[id] - 1) : act.combo ? 'Gasta toda la sinergia' : act.mp ? act.mp + ' PM (quedarás con ' + (h.mp - act.mp) + ')' : act.en ? act.en + ' EN (quedarás con ' + (h.en - act.en) + ')' : 'Sin coste';
+    return { title: act.name + (act.target === 'foes' ? ' → todos los enemigos' : act.target === 'party' ? ' → todo el grupo' : t && act.target !== 'self' ? ' → ' + t.name : ''), lines: lines.join(' · '), cost: cost, warn: !!(act.combo || (act.mp && act.mp > h.mp * 0.5) || (act.en && act.en > h.en * 0.6)) };
+}
+}
+
+/* ===================== 3. SONIDO (sintetizado, sin archivos) ===================== */
+// Cada sonido: [forma, frecuencia inicial, final, duración, retraso]. 'noise' es ruido filtrado.
+var SOUNDS = {
+  slash: [['noise', 3200, 900, 0.14, 0]],
+  smash: [['sine', 140, 40, 0.3, 0], ['noise', 700, 100, 0.2, 0]],
+  quake: [['sine', 80, 30, 0.6, 0], ['noise', 300, 60, 0.6, 0]],
+  fire: [['noise', 500, 2200, 0.35, 0], ['sawtooth', 120, 60, 0.3, 0.05]],
+  ice: [['triangle', 1800, 1400, 0.12, 0], ['triangle', 2400, 2000, 0.12, 0.07], ['triangle', 3000, 2600, 0.18, 0.14]],
+  bolt: [['square', 900, 60, 0.22, 0], ['noise', 4000, 500, 0.25, 0]],
+  arcane: [['sine', 300, 900, 0.4, 0], ['sine', 450, 1350, 0.4, 0.05]],
+  arrow: [['noise', 1500, 5000, 0.12, 0]],
+  double: [['noise', 1500, 5000, 0.09, 0], ['noise', 1500, 5000, 0.09, 0.12]],
+  pierce: [['noise', 800, 6000, 0.22, 0]],
+  rain: [['noise', 3000, 1200, 0.09, 0], ['noise', 3400, 1400, 0.09, 0.1], ['noise', 2800, 1000, 0.09, 0.2]],
+  burst: [['square', 1200, 300, 0.18, 0]],
+  heal: [['sine', 520, 520, 0.2, 0], ['sine', 660, 660, 0.2, 0.09], ['sine', 880, 880, 0.3, 0.18]],
+  shield: [['triangle', 220, 440, 0.25, 0]],
+  poison: [['sawtooth', 240, 90, 0.3, 0]],
+  cast: [['sine', 260, 520, 0.18, 0]],
+  crit: [['square', 660, 1320, 0.12, 0], ['noise', 5000, 1000, 0.2, 0]],
+  break: [['noise', 6000, 300, 0.4, 0], ['triangle', 1600, 200, 0.45, 0]],
+  win: [['triangle', 523, 523, 0.18, 0], ['triangle', 659, 659, 0.18, 0.17], ['triangle', 784, 784, 0.18, 0.34], ['triangle', 1047, 1047, 0.5, 0.51]],
+  lose: [['sawtooth', 220, 110, 0.6, 0], ['sawtooth', 165, 70, 0.8, 0.4]]
+    };
+function playSound(holder, name) {
+  if (holder.muted || typeof window === 'undefined') return;
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    var ac = holder.ac || (holder.ac = new Ctx());
+    if (ac.state === 'suspended') ac.resume();
+    (SOUNDS[name] || []).forEach(function (s) {
+      var t = ac.currentTime + s[4], gain = ac.createGain(), src;
+      gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + s[3]);
+      if (s[0] === 'noise') {
+        var buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * s[3]), ac.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        var filter = ac.createBiquadFilter(); filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(s[1], t); filter.frequency.exponentialRampToValueAtTime(s[2], t + s[3]);
+        src = ac.createBufferSource(); src.buffer = buf; src.connect(filter); filter.connect(gain);
+      } else {
+        src = ac.createOscillator(); src.type = s[0];
+        src.frequency.setValueAtTime(s[1], t); src.frequency.exponentialRampToValueAtTime(s[2], t + s[3]);
+        src.connect(gain);
+}
+      gain.connect(ac.destination); src.start(t); src.stop(t + s[3]);
+      });
+  } catch (e) { holder.muted = true; }
+}
+var MELEE = { slash: true, smash: true };
+var SHOTS = { fire: ['#ff8a2a', 26], ice: ['#bfeeff', 20], arcane: ['#c79bff', 24], arrow: ['var(--md-sys-color-primary-bright)', 10], double: ['var(--md-sys-color-primary-bright)', 10], pierce: ['#ffffff', 14], burst: ['#8ff5ff', 14], poison: ['#b7ee4a', 18] };
+
+/* ===================== 4. INTERFAZ ===================== */
+class Component extends DCLogic {
+  game() {
+    if (!this.g) {
+      this.enc = this.enc || 'tutorial';
+      this.loadout = this.loadout || Object.keys(LOADOUT).reduce(function (o, k) { o[k] = LOADOUT[k].slice(); return o; }, {});
+      this.seen = this.seen || {}; this.stage = null; this.hitFx = ''; this.banner = ''; this.dif = this.dif || 'normal'; this.speedUp = this.speedUp || 1;
+      this.known = this.known || {};
+      var c = this.props.battle;
+      if (c) { this.enc = c.scene; this.dif = c.diff || 'normal'; if (c.noTips) this.tipsOff = true; }
+      // Los ajustes del menú principal.
+      try { var prefs = JSON.parse(localStorage.getItem('brisaluz.ajustes')) || {}; if (prefs.sound === false) this.muted = true; if (prefs.tips === false) this.tipsOff = true; } catch (e) {}
+      this.g = new Engine(this.enc, this.dif, this.known, c);
+      this.ui = { menu: 'skills', action: null, target: null, sel: null };
+      this.g.newRound(); if (this.g.unit('nyx')) this.openWith('nyx'); this.g.advance();
+}
+    return this.g;
+}
+  // El primer turno de cada combate es de la arquera, para que la primera decisión sea del jugador.
+  openWith(id) { var o = this.g.order, i = o.indexOf(id); if (i > 0) { o.splice(i, 1); o.unshift(id); } }
+  refresh() { this.forceUpdate(); }
+  later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms / this.speedUp)); }
+  clear() { (this.timers || []).forEach(clearTimeout); this.timers = []; }
+  componentDidMount() { this.game(); this.run(); }
+  componentWillUnmount() { this.clear(); }
+  // Anticipación -> (carrera o proyectil) -> impacto. 'targets' son unidades.
+  choreograph(actor, fx, targets, name, resolve) {
+    var self = this, g = this.g, t = targets[0], stage = { actor: actor.id, shots: [], dash: null, phase: 'wind', magic: !MELEE[fx] };
+    this.banner = name; this.stage = stage; this.hitFx = '';
+    playSound(this, 'cast');
+    var travel = 0;
+    if (t && t.id !== actor.id && MELEE[fx]) { stage.pending = { left: t.left + (actor.hero ? -6 : 7), bottom: t.bottom }; travel = 260; }
+    else if (SHOTS[fx]) { stage.shotFx = SHOTS[fx]; stage.shotTo = targets; travel = 300; }
+    this.refresh();
+    this.later(function () {
+      if (stage.pending) stage.dash = stage.pending;
+      stage.phase = 'strike';
+      if (stage.shotTo) stage.shots = stage.shotTo.filter(function (x) { return x.id !== actor.id; }).map(function (x, i) {
+        return { style: '--x0:' + (actor.left + 4) + '%;--y0:' + (actor.bottom + 14) + '%;--x1:' + (x.left + 4) + '%;--y1:' + (x.bottom + 12) + '%', color: stage.shotFx[0], size: stage.shotFx[1] + 'px' };
+      });
+        self.refresh();
+          self.later(function () {
+        stage.shots = []; resolve();
+        playSound(self, fx);
+        var kind = g.impact;
+        if (kind) playSound(self, kind);
+        self.hitFx = kind === 'break' ? 'shake freeze' : kind === 'crit' || fx === 'smash' || fx === 'quake' ? 'shake' : '';
+        self.refresh();
+          self.later(function () {
+          self.stage = null; self.banner = ''; self.hitFx = ''; self.refresh();
+          self.later(function () {
+            if (g.checkEnd()) playSound(self, g.over);
+            self.step();
+          }, 600);
+        }, 450);
+      }, travel);
+    }, 320);
+}
+  run() {
+    var self = this, g = this.g;
+    if (g.phase !== 'enemy') return;
+    this.later(function () {
+      var f = g.unit(g.active), m = f.plan && f.plan.move ? MOVES[f.plan.move] : null;
+      var t = m && f.plan.target ? g.unit(f.plan.target) : null;
+      var targets = m && m.area ? g.living(true) : t && t.hp > 0 ? [t] : [];
+      g.phase = 'busy';
+      self.choreograph(f, m && m.fx, targets, m ? f.name + ': ' + m.name : '', function () { g.phase = 'enemy'; g.enemyAct(); });
+    }, 350);
+}
+  step() { this.g.fx = {}; this.g.advance(); this.ui.action = null; this.ui.target = null; this.refresh(); this.run(); }
+  restart(enc, dif) {
+    this.clear(); this.enc = enc || this.enc; this.dif = dif || this.dif; this.g = null; this.game(); this.refresh(); this.run();
+}
+  confirm() {
+    var self = this, u = this.ui;
+    if (!u.action) return;
+    var act = actionFor(this.g.unit(this.g.active), u.action);
+    var needs = act.target === 'foe' || act.target === 'ally' || act.target === 'fallen';
+    if (needs && !u.target) return;
+    var g = this.g, id = u.action, targetId = u.target, h = g.unit(g.active);
+    if (g.phase !== 'input' || g.blocked(h, id)) return;
+    var fx = act.fx, targets = g.targets(h, id, targetId);
+    g.phase = 'busy'; u.action = null; u.target = null;
+    this.choreograph(h, fx, targets, h.name + ': ' + act.name, function () { g.phase = 'input'; g.heroAct(id, targetId); });
+}
+  command(c) { if (this.g.phase !== 'input') return; this.ui.menu = c; this.ui.action = null; this.ui.target = null; this.refresh(); }
+  choose(id) {
+    var g = this.g, u = this.ui, h = g.unit(g.active);
+    if (g.phase !== 'input' || g.blocked(h, id)) return;
+    u.action = id; u.target = null;
+    var act = ITEMS[id] || ACTIONS[id];
+    if (act.target === 'foe') { var s = g.unit(u.sel); u.target = s && s.hp > 0 && g.validTarget(h, id, s) ? s.id : (g.living(false)[0] || {}).id; }
+    this.refresh();
+}
+  pickUnit(id) {
+    var g = this.g, u = this.ui, t = g.unit(id), h = g.unit(g.active);
+    if (g.phase === 'input' && u.action && g.validTarget(h, u.action, t)) {
+      if (u.target === id) return this.confirm();
+      u.target = id;
+    } else if (g.phase === 'input' && t.hero && g.block().indexOf(id) >= 0 && t.hp > 0 && !t.st.aturdido && !t.st.congelado) {
+      g.active = id; u.action = null; u.target = null;
+}
+    if (!t.hero && !t.prop && t.hp > 0) u.sel = id;
+    this.refresh();
+}
+
+  tip() {
+    var g = this.g, self = this, foes = g.living(false);
+    if (g.phase !== 'input' || this.tipsOff) return null;
+    var charged = foes.find(function (f) { return !f.broken && f.plan && f.plan.move && MOVES[f.plan.move].charged; });
+    var list = [
+      ['charge', charged, charged && '⚠ ' + charged.name + ' prepara un golpe fuerte. Córtalo con Flecha de interrupción o Golpe aturdidor, o defiende a su objetivo.'],
+      ['intent', true, 'Sobre cada enemigo ves lo que piensa hacer. Decide antes de atacar.'],
+      ['broken', foes.some(function (f) { return f.broken; }), '¡Postura rota! Ese enemigo pierde el turno y recibe +50% de daño: descarga tus mejores golpes.'],
+      ['post', g.units.some(function (u) { return !u.hero && !u.prop && u.post < u.maxPost; }), 'La barra dorada es la postura. Debilidades y golpes pesados la vacían; al llegar a cero, el enemigo queda roto.'],
+      ['affix', foes.some(function (f) { return f.affix; }), 'Hay enemigos con afijo (mira su nombre): cambian las reglas. Selecciónalos para leer qué hacen.'],
+      ['rows', true, 'Delante pegas más y atraes golpes; detrás recibes menos. Cambia de fila desde Defender.'],
+      ['combo', g.syn >= 100, 'Sinergia al máximo: abre Combos para una habilidad de equipo.'],
+      ['order', g.block().length > 1, 'Los héroes con borde azul están listos: toca a cualquiera para que actúe primero.']
+    ];
+    var found = list.find(function (x) { return x[1] && !self.seen[x[0]]; });
+    return found ? { text: found[2], ok: function () { self.seen[found[0]] = true; self.refresh(); }, off: function () { self.tipsOff = true; self.refresh(); } } : null;
+}
+
+  renderVals() {
+    var self = this, g = this.game(), ui = this.ui, h = g.unit(g.active);
+    var input = g.phase === 'input' && h && h.hero;
+    var act = input && ui.action ? (ITEMS[ui.action] || ACTIONS[ui.action]) : null;
+    var block = input ? g.block() : [];
+    var pct = function (n, d) { return Math.max(0, Math.round(n / d * 100)) + '%'; };
+    var states = function (u) {
+      if (u.hp <= 0) return 'Incapacitado';
+      var l = Object.keys(u.st).map(function (k) { return STATE_NAMES[k]; });
+      if (u.barrier > 0) l.push('Barrera ' + u.barrier);
+      if (u.protecting) l.push('Cubre a ' + g.unit(u.protecting).name);
+      return l.join(' · ');
+    };
+    var art = function (u) { return u.hero ? CLASSES[u.c || u.k] : u; };
+    var sel = g.unit(ui.sel);
+    if (!sel || sel.hp <= 0) { sel = g.living(false)[0]; ui.sel = sel ? sel.id : null; }
+    var marked = function (u) {
+      if (!act) return false;
+      if (act.target === 'foes') return !u.hero && !u.prop && u.hp > 0;
+      if (act.target === 'party') return u.hero && u.hp > 0;
+      return u.id === ui.target;
+    };
+
+    var units = g.units.filter(function (u) { return u.hero || u.hp > 0 || g.fx[u.id]; }).map(function (u) {
+      var fx = g.fx[u.id] || {}, it = !u.hero && !u.prop && u.hp > 0 ? g.intent(u) : null;
+      var v = {
+        left: u.left + '%', bottom: u.bottom + '%', z: 100 - u.bottom, w: u.hero ? 8.6 : u.w,
+        art: Object.assign({ fx: 'none' }, ARTE[u.hero ? u.id : u.type], u.look), dir: u.hero ? 1 : -1, rig: rig(u, self.stage), isFoe: !u.hero && !u.prop && u.hp > 0, short: u.name,
+        hpPct: pct(u.hp, u.maxHp), opacity: u.hp > 0 ? 1 : u.hero ? 0.5 : 0.25,
+        pose: u.hero && u.hp <= 0 ? 'down' : '',
+        ringColor: marked(u) ? 'var(--md-sys-color-primary-bright)' : u.id === g.active && u.hp > 0 ? '#ffffff' : block.indexOf(u.id) >= 0 && u.hp > 0 ? '#7fb4ff' : !u.hero && u.id === ui.sel ? '#ff7b86' : 'transparent',
+        plateBorder: marked(u) ? 'var(--md-sys-color-primary-bright)' : u.id === ui.sel ? '#ff7b86' : 'var(--md-sys-color-outline-variant)',
+        moveClass: fx.lunge ? (u.hero ? 'lr' : 'll') : fx.hit ? 'hit' : '',
+        float: fx.float || '', floatColor: fx.color || '#fff',
+        intent: it ? it.short : '', intentColor: it ? it.color : '#fff',
+        states: !u.hero && u.hp > 0 ? states(u) : '',
+        postPct: u.maxPost ? pct(u.post, u.maxPost) : '0%',
+        mood: g.over === 'win' && u.hero && u.hp > 0 ? 'cheer' : u.hero && u.hp > 0 && u.hp < u.maxHp * 0.3 ? 'tired' : 'idle',
+        wind: self.stage && self.stage.actor === u.id && !self.stage.dash ? (u.hero ? 'windR' : 'windL') : '',
+        aria: u.name + (u.prop ? '' : ', ' + u.hp + ' de ' + u.maxHp + ' puntos de vida'),
+        pick: function () { self.pickUnit(u.id); }
+    };
+      if (fx.kind) v[fx.kind] = true;
+      if (self.stage && self.stage.actor === u.id && self.stage.dash) { v.left = self.stage.dash.left + '%'; v.bottom = self.stage.dash.bottom + '%'; v.z = 150; v.moveClass = ''; }
+      return v;
+      });
+
+    var toggleLog = function () { ui.log = !ui.log; self.refresh(); };
+    var party = g.units.filter(function (u) { return u.hero; }).map(function (u) {
+      var on = input && u.id === g.active, ready = block.indexOf(u.id) >= 0 && u.hp > 0;
+            return {
+        name: u.name, cls: (u.title || CLASSES[u.c || u.k].cls) + (u.row === 'front' ? ' · delante' : ' · detrás'), color: u.color, face: retrato(Object.assign({}, u, { crop: CLASSES[u.c || u.k].crop })),
+        turnMark: on ? '▶ ' : '', ready: ready && !on ? 'Listo' : '', states: states(u),
+        hpText: u.hp + '/' + u.maxHp, mpText: u.mp + '/' + u.maxMp, enText: u.en + '/' + u.maxEn,
+        hpPct: pct(u.hp, u.maxHp), mpPct: pct(u.mp, u.maxMp), enPct: pct(u.en, u.maxEn),
+        hpColor: u.hp < u.maxHp * 0.3 ? '#ff7b6b' : '#6fd07a',
+        bg: on ? '#2b3350' : 'var(--md-sys-color-surface-container)', border: marked(u) ? 'var(--md-sys-color-primary-bright)' : on ? 'var(--md-sys-color-primary)' : ready ? '#7fb4ff' : '#333d57',
+        pick: function () { self.pickUnit(u.id); }
+    };
+      });
+
+    var queue = g.order.filter(function (id) { return g.unit(id).hp > 0; });
+    var order = queue.slice(0, 8).map(function (id) {
+      var u = g.unit(id), now = id === g.active, free = block.indexOf(id) >= 0;
+      return { name: u.name, face: retrato({ hero: u.hero, id: u.id, type: u.type, crop: art(u).crop }), bg: u.hero ? 'var(--md-sys-color-surface-container-highest)' : '#4a2a36', ring: now ? 'var(--md-sys-color-primary-bright)' : free ? '#7fb4ff' : u.hero ? '#4a5f88' : 'var(--md-sys-color-error)' };
+      });
+
+    var kit = null;
+    var equipped = input && (h.skills || this.loadout[h.c || h.k]);
+    if (input) kit = {
+      skills: equipped.filter(function (id) { return ACTIONS[id] && !ACTIONS[id].mp; }),
+      magic: equipped.filter(function (id) { return ACTIONS[id] && ACTIONS[id].mp; })
+    };
+    var menus = [['attack', 'Atacar'], ['skills', 'Técnicas'], ['magic', 'Magia'], ['defend', 'Defender'], ['items', 'Objetos'], ['combo', 'Combos']];
+    var off = function (m) { return !input || (m === 'magic' && !kit.magic.length) || (m === 'skills' && !kit.skills.length); };
+    var menu = ui.menu;
+    if (input && off(menu)) menu = kit.magic.length ? 'magic' : 'skills';
+    var commands = menus.map(function (m) {
+      var on = input && menu === m[0], glow = m[0] === 'combo' && g.syn >= 100;
+      return { label: m[1], icon: ICONS[m[0]], off: off(m[0]), bg: on ? 'var(--md-sys-color-primary-container)' : glow ? '#5a3a10' : 'var(--md-sys-color-surface-container-high)', border: on ? 'var(--md-sys-color-primary)' : glow ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-outline-variant)', pick: function () { self.command(m[0]); } };
+      });
+    var ids = !input ? [] : menu === 'attack' ? ['basic'] : menu === 'items' ? Object.keys(ITEMS) : menu === 'defend' ? ['guard', 'evade', 'swap']
+      : menu === 'combo' ? ['c_break', 'c_storm', 'c_all'] : menu === 'magic' ? kit.magic : kit.skills;
+    var actions = ids.map(function (id) {
+      var it = ITEMS[id], a = it || ACTIONS[id], why = g.blocked(h, id), on = ui.action === id;
+            return {
+        name: a.name, desc: a.desc, off: !!why,
+        cost: it ? '×' + g.items[id] + (why && why !== 'Agotado' ? ' · ' + why : '') : why || (a.combo ? '★ Listo' : a.mp ? a.mp + ' PM' : a.en ? a.en + ' EN' : 'Gratis'),
+        costColor: a.en ? 'var(--md-sys-color-primary-bright)' : a.combo ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-secondary)',
+              bg: on ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface-container-high)', border: on ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-outline-variant)',
+        pick: function () { self.choose(id); }
+    };
+      });
+
+    var needs = act && (act.target === 'foe' || act.target === 'ally' || act.target === 'fallen');
+    var choices = !needs ? [] : g.units.filter(function (u) { return g.validTarget(h, ui.action, u); }).map(function (u) {
+      var on = u.id === ui.target;
+      return { name: u.name, bg: on ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-container-high)', fg: on ? 'var(--md-sys-color-on-primary)' : 'var(--md-sys-color-on-surface)', pick: function () { ui.target = u.id; if (!u.hero && !u.prop) ui.sel = u.id; self.refresh(); } };
+      });
+    var pre = act && (!needs || ui.target) ? g.preview(ui.action, ui.target) : null;
+
+    var target = null;
+    if (sel) {
+      var known = g.known[sel.type] || {}, it = g.intent(sel);
+      target = {
+        name: sel.name, rank: sel.rank + (sel.boss ? ' · Fase ' + sel.phase : ''), hpText: sel.hp + ' / ' + sel.maxHp, hpPct: pct(sel.hp, sel.maxHp),
+        stats: 'ATQ ' + (sel.atk || sel.mag) + ' · DEF ' + sel.def + ' · VEL ' + sel.spd,
+        intent: it ? it.long : '—', affix: (sel.back ? 'Retaguardia. ' : '') + (sel.affix ? AFFIXES[sel.affix].name + ': ' + AFFIXES[sel.affix].desc : ''), states: states(sel), post: sel.broken ? 'ROTO' : sel.post + ' / ' + sel.maxPost,
+        elems: ELEMS.map(function (e) {
+          var m = sel.elem[e] === undefined ? 1 : sel.elem[e];
+          var t = !known[e] ? '?' : m === 0 ? '×0' : '×' + m;
+          return { name: e, value: t, color: !known[e] ? '#9aa3b8' : m > 1 ? 'var(--md-sys-color-tertiary)' : m < 1 ? 'var(--md-sys-color-error)' : '#d9d3c5' };
+          })
+    };
+}
+
+    var bonus = [];
+    if (g.over === 'win') {
+      var xp = 0; g.units.forEach(function (u) { if (!u.hero && !u.prop) xp += Math.round(u.maxHp / 3 * (u.affix ? 1.25 : 1)); });
+      bonus.push(xp + ' XP', Math.round(xp * 0.6) + ' oro');
+      if (!g.fallen) bonus.push('Sin caídos +20% XP');
+      if (g.interrupts) bonus.push(g.interrupts + ' interrupciones');
+}
+    var enc = ENCOUNTERS[this.enc], map = this.props.battle;
+    // Lo que el mapa necesita saber al terminar.
+    var leave = function (result) {
+      self.clear();
+      self.props.onFinish({
+        result: result, items: Object.assign({}, g.items),
+        party: g.units.filter(function (u) { return u.hero; }).map(function (u) { return { id: u.id, hp: Math.max(0, u.hp), mp: u.mp }; })
+      });
+    };
+            var number = function (b, i) { b.key = i < 9 ? String(i + 1) : ''; };
+    actions.forEach(number); choices.forEach(number);
+    commands.forEach(function (b, i) { b.key = 'atmdoc'.charAt(i); });
+    return {
+      standalone: !map, embedded: !!map, canFlee: !!map && !map.noFlee && !g.over,
+      flee: function () { leave('flee'); },
+      doneLabel: !map ? 'Volver a combatir' : 'Volver al mapa',
+      units: units, party: party, order: order, commands: commands, actions: actions, choices: choices, target: target, log: g.log,
+      place: map ? map.place : enc.place, bg: ARTE[this.enc], round: g.round,
+      synPct: g.syn + '%', synText: g.syn >= 100 ? '¡Combo listo!' : g.syn + '%',
+      turnLabel: input ? (block.length > 1 ? 'Elige quién actúa: ' + block.length + ' héroes listos' : 'Turno de ' + h.name) : g.over ? 'Fin del combate' : 'Turno enemigo',
+      shots: this.stage ? this.stage.shots : [], banner: this.banner, hitFx: this.hitFx,
+      speech: (function () { g.speak();
+        var sp = g.speech;
+        if (sp && !sp.timer) sp.timer = setTimeout(function () { if (g.speech === sp) { g.speech = null; self.refresh(); } }, Math.max(0, sp.until - Date.now()));
+        return g.speech && !g.over ? { who: g.speech.who, text: g.speech.text, ok: function () { g.speech = null; self.refresh(); } } : false; })(),
+      tip: this.tip(),
+      toggleLog: toggleLog, logOn: !!ui.log, lastLine: g.log.length ? g.log[0].text : '',
+      soundLabel: this.muted ? 'Sin sonido' : 'Sonido',
+      toggleSound: function () { self.muted = !self.muted; try { var p = JSON.parse(localStorage.getItem('brisaluz.ajustes')) || {}; p.sound = !self.muted; localStorage.setItem('brisaluz.ajustes', JSON.stringify(p)); } catch (e) {} self.refresh(); },
+      preparing: !!this.preparing,
+      menuOpen: !!this.menuOpen, menuOn: this.menuOpen ? 'true' : 'false',
+      toggleMenu: function () { self.menuOpen = !self.menuOpen; self.refresh(); },
+      prepare: function () { self.menuOpen = false; self.preparing = true; self.clear(); self.refresh(); },
+      ready: function () { self.preparing = false; self.restart(); },
+      classes: Object.keys(CLASSES).map(function (k) {
+        var mine = self.loadout[k];
+            return {
+          title: CLASSES[k].cls + ' · ' + mine.length + ' de ' + SLOTS,
+          skills: CLASSES[k].skills.concat(CLASSES[k].magic).filter(function (id) { return !ACTIONS[id].book; }).map(function (id) {
+            var on = mine.indexOf(id) >= 0;
+            return {
+              name: (on ? '✓ ' : '') + ACTIONS[id].name, desc: ACTIONS[id].desc, off: !on && mine.length >= SLOTS,
+              bg: on ? 'var(--md-sys-color-primary-container)' : 'var(--md-sys-color-surface-container-high)', border: on ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-outline-variant)',
+              pick: function () { if (on) mine.splice(mine.indexOf(id), 1); else if (mine.length < SLOTS) mine.push(id); self.refresh(); }
+    };
+          })
+    };
+      }),
+      activeTitle: input ? h.name + ' · ' + CLASSES[h.c || h.k].cls : 'Espera…',
+      preview: pre, needsTarget: needs,
+      confirm: function () { self.confirm(); },
+      cancel: function () { ui.action = null; ui.target = null; self.refresh(); },
+      encounters: Object.keys(ENCOUNTERS).map(function (k) { var on = k === self.enc; return { label: ENCOUNTERS[k].label, bg: on ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-surface-container-high)', fg: on ? 'var(--md-sys-color-on-primary)' : 'var(--md-sys-color-on-surface)', pick: function () { self.menuOpen = false; self.restart(k); } }; }),
+      diffLabel: DIFFS[this.dif].label, speedLabel: '×' + this.speedUp,
+      cycleDiff: function () { var k = Object.keys(DIFFS); self.restart(null, k[(k.indexOf(self.dif) + 1) % k.length]); },
+      cycleSpeed: function () { self.speedUp = self.speedUp === 1 ? 2 : 1; self.refresh(); },
+      over: !!g.over, overTitle: g.over === 'win' ? 'Victoria' : 'Derrota',
+      overText: g.over === 'win' ? (map && map.reward) || bonus.join(' · ') : 'Observa las intenciones enemigas y prueba otra estrategia.',
+      restart: function () { if (map) leave(g.over); else self.restart(); },
+      onKey: function (ev) {
+        if (ev.key === 'Escape') { ui.action = null; ui.target = null; return self.refresh(); }
+        var m = menus[Number(ev.key) - 1];
+        if (m && !off(m[0])) self.command(m[0]);
+}
+    };
+}
+}
+</script>
+</body>
+</html>

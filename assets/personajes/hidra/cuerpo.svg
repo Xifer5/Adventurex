@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 200 240"><defs><linearGradient id="g1" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5fae8c"/><stop offset="1" stop-color="#1f5248"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#3f8270"/><stop offset="1" stop-color="#143a36"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#e8dca0"/><stop offset="1" stop-color="#a3925a"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#d0705a"/><stop offset="1" stop-color="#6a2a30"/></linearGradient><linearGradient id="g5" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#4d7a74"/><stop offset="1" stop-color="#1c3138"/></linearGradient></defs>
+<path d="M160 196Q192 190 196 158Q204 196 186 214Q176 224 154 220Z" fill="url(#g1)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M192 164L200 148L200 170ZM196 190L204 184L196 204Z" fill="url(#g4)" stroke="#1b1424" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M60 196Q66 152 118 150Q172 152 180 196Q182 226 122 230Q62 230 60 196Z" fill="url(#g1)" stroke="#1b1424" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M76 204Q90 170 118 170Q134 188 128 222Q94 226 76 204Z" fill="url(#g3)" stroke="#1b1424" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M84 192h40M80 204h46M88 216h34" fill="none" stroke="#8a7a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M136 154L146 134L154 158ZM156 164L174 150L170 178Z" fill="url(#g4)" stroke="#1b1424" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M64 206Q46 208 42 232H72L84 214ZM144 214L150 232H184Q180 208 162 204Z" fill="url(#g2)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M46 232v-8M55 232v-9M64 232v-8M160 232v-8M170 232v-9" fill="none" stroke="#f4efd8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="112" cy="230" rx="92" ry="9" fill="url(#g5)" stroke="#1b1424" stroke-width="2" opacity="0.75"/>
+<path d="M30 230q10-6 20 0M164 229q10-6 20 0" fill="none" stroke="#cfeee6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+</svg>
