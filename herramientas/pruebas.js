@@ -29,7 +29,18 @@ const { chromium } = require(process.argv[2] || 'playwright');
   for (let i = 0; i < 12; i++) { if (await p.locator('.rd-col button').count()) break; await click('Siguiente'); }
   await shot('n-choices');
   await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400); await shot('n-land'); await p.setViewportSize({ width: 1440, height: 930 });
-  await skip(); await p.waitForTimeout(500); await shot('n-map');
+  await skip(); await p.waitForTimeout(1500);
+  // La historia desemboca en el primer combate: se juega y se sigue leyendo.
+  console.log('combate de la plaza', await p.locator('.tabs').count() > 0); await shot('n-plaza');
+  for (let i = 0; i < 80; i++) {
+    const back = p.getByRole('button', { name: 'Volver al mapa' }); if (await back.count()) { await back.click(); break; }
+    const ok = p.getByRole('button', { name: 'Entendido' }); if (await ok.count()) await ok.click();
+    const confirm = p.getByRole('button', { name: 'Confirmar' });
+    if (await confirm.count()) await confirm.click();
+    else { const tab = p.locator('.tabs button').first(); if (await tab.count() && await tab.isEnabled()) { await tab.click(); const act = p.locator('.acts button').first(); if (await act.count()) await act.click(); const target = p.locator('.pre button').first(); if (!(await confirm.count()) && await target.count()) await target.click(); } }
+    await p.waitForTimeout(700);
+  }
+  await p.waitForTimeout(800); await skip(); await p.waitForTimeout(500); await shot('n-map');
   console.log('toast', await p.locator('.mp-toast').count()); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('toast tras Escape', await p.locator('.mp-toast').count());
   for (const t of ['Grupo', 'Lugares', 'Diario']) { await click(t); await shot('n-tab-' + t); }
   await click('Lugar'); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); await shot('n-mmap');

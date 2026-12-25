@@ -1604,7 +1604,8 @@ class Component extends DCLogic {
     var leave = function (result) {
       self.clear();
       self.props.onFinish({
-        result: result, items: Object.assign({}, g.items),
+        result: result, items: Object.assign({}, g.items), round: g.round, interrupts: g.interrupts,
+        foes: g.units.filter(function (u) { return !u.hero && !u.prop; }).map(function (u) { return { name: u.name, pct: Math.round(100 * Math.max(0, u.hp) / u.maxHp) }; }),
         party: g.units.filter(function (u) { return u.hero; }).map(function (u) { return { id: u.id, hp: Math.max(0, u.hp), mp: u.mp }; })
       });
     };
