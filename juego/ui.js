@@ -79,6 +79,26 @@
     });
   }
 
+  // Mapa: acercar y alejar con dos dedos, sin ampliar la página entera.
+  var pinch = null;
+  function span(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  document.addEventListener('touchstart', function (ev) {
+    var stage = ev.target.closest && ev.target.closest('.mp-stage');
+    if (stage && ev.touches.length === 2) pinch = { stage: stage, start: span(ev.touches), zoom: parseFloat(document.documentElement.style.getPropertyValue('--mz')) || 1 };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (ev) {
+    if (!pinch || ev.touches.length !== 2) return;
+    ev.preventDefault();
+    var st = pinch.stage, map = st.firstElementChild, box = st.getBoundingClientRect();
+    var x = (ev.touches[0].clientX + ev.touches[1].clientX) / 2 - box.left, y = (ev.touches[0].clientY + ev.touches[1].clientY) / 2 - box.top;
+    var fx = (st.scrollLeft + x) / map.clientWidth, fy = (st.scrollTop + y) / map.clientHeight;
+    var zoom = Math.min(2, Math.max(0.4, pinch.zoom * span(ev.touches) / pinch.start));
+    document.documentElement.style.setProperty('--mz', zoom.toFixed(3));
+    st.scrollLeft = fx * map.clientWidth - x;
+    st.scrollTop = fy * map.clientHeight - y;
+  }, { passive: false });
+  document.addEventListener('touchend', function (ev) { if (ev.touches.length < 2) pinch = null; }, { passive: true });
+
   // Historia: deslizar pasa de página.
   var from = null;
   document.addEventListener('touchstart', function (ev) { from = ev.target.closest && ev.target.closest('.rd-body') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });

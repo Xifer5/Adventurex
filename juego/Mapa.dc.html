@@ -181,6 +181,17 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mn-chips .mn-chip{flex:1 1 auto;min-width:0;padding:0 4px;font-size:var(--md-sys-typescale-label-small-size)}
 .mp .mn-chips{gap:4px}
 }
+@media (max-width:839px), (max-height:500px) and (orientation:landscape){
+.mp .mp-map{width:max(100cqw,calc(max(100cqw,100cqh * 24 / 14,960px) * var(--mz,1)))}
+.mp .mp-stage{touch-action:pan-x pan-y}
+/* La salida de las ventanas largas queda siempre a la vista. */
+.mp [role="dialog"] [data-esc]{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 8px rgba(10,12,20,.9)}
+.mp [role="dialog"] [data-esc].btn-outlined{background-color:var(--md-sys-color-surface-container-high)}
+}
+@media (max-height:500px) and (orientation:landscape){
+.mp .mp-tabs{padding:2px!important;gap:2px}
+.mp .mp-tabs button{flex-direction:column;gap:0;min-width:0;padding:0;font-size:var(--md-sys-typescale-label-small-size)}
+}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </helmet>
@@ -194,7 +205,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 11 · 24 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 12 · 24 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>

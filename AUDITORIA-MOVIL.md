@@ -50,3 +50,10 @@ Todo lo anterior está hecho y probado en navegador con pantalla táctil simulad
 sobre todo: instalación en la pantalla de inicio, botón «atrás» de Android, muescas y Safari de iPhone.
 - B3: el mapa se arrastra y se centra; no hay zoom con los dedos propio.
 - B8: la cabecera del combate sigue en dos filas en vertical, ahora con tres botones.
+
+## Versión 12
+- [x] Zoom del mapa con dos dedos.
+- [x] En horizontal pequeño la pestaña «Diario» se cortaba.
+- [x] «Volver», «Listo» y «Continuar» quedan a la vista en las ventanas largas.
+- [x] Al ganar o perder, las órdenes apagadas ya no ocupan sitio.
+- Revisadas sin más cambios: grupo, especialización, diario y subida de nivel. Sigue sin revisar la derrota y la taberna por separado.
