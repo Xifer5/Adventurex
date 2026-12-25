@@ -31,7 +31,7 @@ const { chromium } = require(process.argv[2] || 'playwright');
   await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400); await shot('n-land'); await p.setViewportSize({ width: 1440, height: 930 });
   await skip(); await p.waitForTimeout(1500);
   // La historia desemboca en el primer combate: se juega y se sigue leyendo.
-  console.log('combate de la plaza', await p.locator('.tabs').count() > 0); await shot('n-plaza');
+  console.log('combate de la plaza', await p.locator('.mbar').count() > 0); await shot('n-plaza');
   for (let i = 0; i < 80; i++) {
     const back = p.getByRole('button', { name: 'Volver al mapa' }); if (await back.count()) { await back.click(); break; }
     const ok = p.getByRole('button', { name: 'Entendido' }); if (await ok.count()) await ok.click();
