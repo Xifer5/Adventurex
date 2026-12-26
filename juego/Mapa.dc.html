@@ -246,6 +246,14 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .tw-room{padding:6px;gap:4px}
 .tw-roomhead h3{font-size:var(--md-sys-typescale-body-large-size)}
 }
+
+.tw-quest{flex:none;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:var(--md-sys-shape-corner-medium);border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container-high)}
+.tw-qhead{display:flex;justify-content:space-between;gap:8px;font-size:var(--md-sys-typescale-body-medium-size)}
+.tw-qhead b{color:var(--md-sys-color-secondary)}
+.tw-qhead span{font-weight:800;color:var(--md-sys-color-primary-bright)}
+.tw-quest h4{margin:0;font-family:Cinzel,serif;font-size:var(--md-sys-typescale-body-large-size);color:var(--md-sys-color-primary)}
+.tw-quest p{margin:0;line-height:1.4;font-size:var(--md-sys-typescale-body-medium-size)}
+.mp .tw-quest .btn{min-height:48px;padding:6px 16px;white-space:normal}
 </style>
 </helmet>
 <div class="mp" style="background: var(--md-sys-color-surface)">
@@ -258,7 +266,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 15 · 26 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 16 · 26 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>
@@ -457,6 +465,9 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <sc-for list="{{goals}}" as="g" hint-placeholder-count="5">
 <div style="display: flex; gap: 8px; padding: 2px 0; color: {{g.color}}"><span>{{g.mark}}</span><span>{{g.text}}</span></div>
 </sc-for>
+<sc-for list="{{errands}}" as="e" hint-placeholder-count="0">
+<div style="display: flex; gap: 8px; padding: 2px 0; color: {{e.color}}"><span>{{e.mark}}</span><span>{{e.text}}</span></div>
+</sc-for>
 </div>
 <div aria-live="polite" style="font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant); border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 8px">
 <sc-for list="{{log}}" as="l" hint-placeholder-count="3">
@@ -501,6 +512,9 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="tw-roomhead"><button class="btn btn-outlined tw-back" data-esc onClick="{{town.closeBuilding}}">‹ Locales</button><h3>{{town.open}}</h3></div>
 <div class="tw-filters" role="group" aria-label="Filtrar la tienda"><sc-for list="{{town.filters}}" as="f" hint-placeholder-count="0"><button aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.name}}</button></sc-for></div>
 <div class="tw-list">
+<sc-for list="{{town.quests}}" as="q" hint-placeholder-count="0">
+<article class="tw-quest"><div class="tw-qhead"><b>{{q.who}}</b><span>{{q.status}}</span></div><h4>{{q.title}}</h4><p>{{q.text}}</p><sc-for list="{{q.acts}}" as="x" hint-placeholder-count="0"><button class="btn btn-filled" onClick="{{x.pick}}">{{x.text}}</button></sc-for></article>
+</sc-for>
 <sc-for list="{{town.items}}" as="a" hint-placeholder-count="4">
 <button class="tw-item" onClick="{{a.pick}}" disabled="{{a.off}}"><span>{{a.label}}</span><small>{{a.price}}</small></button>
 </sc-for>
@@ -1220,7 +1234,10 @@ function choose(c, id, key) {
 function partyLevel(c) { return Math.max.apply(null, c.party.map(function (h) { return h.level; })); }
 function note(c, text) { c.log.unshift(text); if (c.log.length > 6) c.log.pop(); }
 function nodePos(c, n) { return n.route ? n.route[c.patrolStep % n.route.length] : [n.x, n.y]; }
-function nodeActive(c, n) { return n.fixed || !c.done[n.id]; }
+function nodeActive(c, n) {
+  if (n.q) return questState(c, n.q) === 'activa';
+  return n.fixed || !c.done[n.id];
+}
 function nodeAt(c, x, y) {
   return NODES.find(function (n) { var p = nodePos(c, n); return p[0] === x && p[1] === y && nodeActive(c, n); });
 }
@@ -1398,6 +1415,7 @@ function applyBattle(c, n, res) {
   var lines = ['+' + xpGain(c, xp) + ' XP y +' + gold + ' de oro.'].concat(addXp(c, xp));
   if (n.t === 'nucleo') { c.coreDone = true; note(c, 'Victoria: ' + n.name + '.'); return { text: 'El vínculo ha terminado. ' + lines.join(' ') }; }
   if (n.t === 'enemigo') c.done[n.id] = true;
+  if (n.q) { setQuest(c, n.q, 'lograda'); lines.push(QUESTS[n.q].found + ' Vuelve a la aldea.'); }
   if (n.mine) { c.owned[n.id] = true; lines.push(n.name + ' ahora es tuya.'); }
   if (n.id === 'jaula') { c.done.jaula = true; recruit(c, 0); lines.push(HERO[RECRUITS[c.first][0]].name + ' queda libre y se une a ti.'); }
   if (n.t === 'cripta') {
@@ -1421,6 +1439,7 @@ function applyBattle(c, n, res) {
 // Lo que ocurre al llegar a un lugar sin guardianes.
 function arrive(c, n) {
   if (!n) return '';
+  if (n.q && !n.g) { setQuest(c, n.q, 'lograda'); return QUESTS[n.q].found + ' Vuelve a la aldea.'; }
   if (n.gold) { var found = goldGain(c, n.gold); c.gold += found; c.done[n.id] = true; return '+' + found + ' de oro.'; }
   if (n.wood) { c.wood += n.wood; c.done[n.id] = true; return '+' + n.wood + ' de madera.'; }
   if (n.crystal) { c.crystal += n.crystal; c.done[n.id] = true; return '+' + n.crystal + ' cristales.'; }
@@ -1635,6 +1654,58 @@ var ABOUT = {
   cripta: 'Guarda el Sello que abre el portón.', enemigo: 'Enemigos en el camino.'
   };
 
+/* ===================== ENCARGOS ===================== */
+// Estados en c.q: sin valor (por aceptar), 'activa', 'lograda' (falta volver) y 'fin'.
+// 'node' es el lugar que aparece en el mapa mientras el encargo está activo.
+var QUESTS = {
+  perro: {
+    who: 'Pell', title: 'Miga no ha vuelto', xp: 60,
+    ask: '—Miga se asustó con la campana y echó a correr. Siempre vuelve para cenar. Siempre. ¿Me ayudáis a buscarla?',
+    goal: 'Buscar a Miga entre los árboles, al norte de la aldea.', found: 'Miga sale de entre las raíces, llena de barro, y te sigue sin que se lo pidas.',
+    back: '—¡Miga! Mira cómo vienes. —Pell la abraza tan fuerte que la perra se queja.', after: '—Ahora duerme atada a mi cama. Bueno, encima de mi cama.',
+    node: { id: 'q_perro', t: 'encargo', x: 6, y: 2, name: 'Huellas pequeñas', zone: 1, about: 'Huellas de perro que se pierden entre las raíces.' },
+    rewards: [{ label: 'Entregar a Miga', text: '150 de oro y una poción', gold: 150, items: { potion: 1 } }]
+  },
+  aceite: {
+    who: 'Sena', title: 'Aceite para los faroles', xp: 90,
+    ask: '—Me quedan dos noches de aceite. Unos goblins se llevaron dos barriles hacia el sur y no han ido lejos. Sin luz no puedo cuidar la plaza.',
+    goal: 'Recuperar los barriles del campamento goblin, al sureste de la aldea.', found: 'Los dos barriles siguen precintados. Uno de los goblins ni siquiera sabía qué había dentro.',
+    back: '—Precintados. Bien. Esta noche enciendo la calle entera, aunque sea para fastidiar a la niebla.', after: '—Tres faroles aguantan ya toda la noche. Es un comienzo.',
+    node: { id: 'q_aceite', t: 'enemigo', x: 6, y: 8, name: 'Campamento de los barriles', zone: 1, about: 'Goblins rezagados sentados sobre dos barriles.', g: { f: ['goblin', 'goblin'], s: 1.15, sc: 'tutorial', lv: 2, n: 1 } },
+    rewards: [{ label: 'Entregar los barriles', text: '250 de oro y 2 bombas de fuego', gold: 250, items: { bomb: 2 } }]
+  },
+  rikk: {
+    who: 'Rikk', title: 'Los que se esconden', xp: 90,
+    ask: '—Los que huyeron de la plaza siguen en el bosque. No roban porque tienen miedo, y van a robar porque tienen hambre. Hay provisiones reales abandonadas al norte. Yo solo no llego.',
+    goal: 'Encontrar las provisiones abandonadas, al norte del camino.', found: 'Bajo una lona con el sello real hay sacos de grano y un arcón. Basta para un invierno corto.',
+    back: '—Lo habéis encontrado. Ahora decidid vosotros. Aquí también hay gente con hambre, lo sé.', after: '—Los míos no olvidan quién contó los sacos delante de ellos.',
+    node: { id: 'q_rikk', t: 'encargo', x: 5, y: 1, name: 'Lona con sello real', zone: 1, about: 'Una lona medio enterrada junto a las rocas.' },
+    rewards: [
+      { label: 'Todo para los goblins', text: 'Rikk os da un Anillo del sabio y una pluma de fénix', gear: 'anillo_sabio', items: { feather: 1 }, say: 'Rikk reparte los sacos uno a uno. Después deja en tu mano un anillo y una pluma.' },
+      { label: 'Repartir con el pueblo', text: 'Tovan paga 400 de oro', gold: 400, say: 'Tovan paga por la mitad del grano. Rikk carga el resto sin discutir.' }
+    ]
+  }
+};
+var QUEST_MARK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#f2c14e" stroke="#2a2018" stroke-width="7"/><path d="M42 24h16l-4 34h-8Z" fill="#2a2018"/><circle cx="50" cy="72" r="8" fill="#2a2018"/></svg>');
+function questState(c, id) { return (c.q || {})[id]; }
+function setQuest(c, id, v) { c.q = c.q || {}; c.q[id] = v; }
+function acceptQuest(c, id) {
+  var n = QUESTS[id].node;
+  setQuest(c, id, 'activa'); reveal(c, n.x, n.y, 1);
+  note(c, 'Encargo aceptado: ' + QUESTS[id].title + '.');
+}
+function finishQuest(c, id, i) {
+  var q = QUESTS[id], r = q.rewards[i], got = [];
+  setQuest(c, id, 'fin');
+  if (r.gold) { var g = goldGain(c, r.gold); c.gold += g; got.push('+' + g + ' de oro'); }
+  Object.keys(r.items || {}).forEach(function (k) { c.items[k] = (c.items[k] || 0) + r.items[k]; });
+  if (r.gear) c.bag.push(r.gear);
+  got.push('+' + xpGain(c, q.xp) + ' XP');
+  var up = addXp(c, q.xp);
+  note(c, 'Encargo cumplido: ' + q.title + '.');
+  return (r.say ? r.say + ' ' : '') + got.concat(up).join('. ') + '.';
+}
+
 /* ===================== PUEBLOS Y CASTILLOS ===================== */
 function isTown(c, n) { return !!n && (n.t === 'pueblo' || (n.t === 'castillo' && !!c.owned[n.id])); }
 // Cada acción de un pueblo pertenece a un local.
@@ -1657,6 +1728,7 @@ var BUILDINGS = {
   forja: { name: 'Forja', hint: 'Mejora permanente para todo el grupo', art: house('#8b8780', '#4a4a55', '<rect x="80" y="14" width="13" height="24" fill="#6b6259" stroke="#2a2018" stroke-width="3"/><circle cx="90" cy="8" r="5" fill="#c9c4bb"/><path d="M34 84V58h40v26Z" fill="#2a2018"/><path d="M44 82q-2-14 8-20q0 9 6 9q1-7 6-9q8 9 2 20Z" fill="#ff8a2a"/><path d="M80 66h24l-5 8h-5v6h6v4H82v-4h6v-6h-4Z" fill="#2a2a33"/>') },
   libreria: { name: 'Librería', hint: 'Libros de hechizos y técnicas', art: house('#b7a6c9', '#453a7a', DOOR + WIN + '<path d="M48 28q6-4 12 0q6-4 12 0v13q-6-4-12 0q-6-4-12 0Z" fill="#f4ead2" stroke="#2a2018" stroke-width="2.5"/>') },
   taberna: { name: 'Taberna', hint: 'Descansar, reclutar y organizar el grupo', art: house('#c99a66', '#5c6b3a', DOOR + WIN + '<path d="M96 46h14" stroke="#2a2018" stroke-width="3"/><rect x="100" y="48" width="14" height="17" rx="2" fill="#f2c14e" stroke="#2a2018" stroke-width="2.5"/><path d="M114 52h3v8h-3" fill="none" stroke="#2a2018" stroke-width="2.5"/>') },
+  plaza: { name: 'Plaza', hint: 'Gente que necesita ayuda', art: svg('<ellipse cx="60" cy="84" rx="52" ry="6" fill="#000" opacity=".3"/><rect x="57" y="22" width="6" height="60" fill="#4a4a55" stroke="#2a2018" stroke-width="2"/><path d="M48 22h24l-4-14H52Z" fill="#ffd77a" stroke="#2a2018" stroke-width="3"/><circle cx="28" cy="52" r="9" fill="#e6b896" stroke="#2a2018" stroke-width="3"/><path d="M16 82q0-20 12-20t12 20Z" fill="#a8483a" stroke="#2a2018" stroke-width="3"/><circle cx="92" cy="56" r="8" fill="#9ac46a" stroke="#2a2018" stroke-width="3"/><path d="M81 82q0-18 11-18t11 18Z" fill="#5c6b3a" stroke="#2a2018" stroke-width="3"/>') },
   caminos: { name: 'Caminos', hint: 'Viajar a otra región', art: svg('<ellipse cx="60" cy="84" rx="44" ry="5" fill="#000" opacity=".3"/><rect x="55" y="14" width="10" height="70" fill="#7a5a38" stroke="#2a2018" stroke-width="3"/><path d="M28 22h56l12 10-12 10H28Z" fill="#d9c49a" stroke="#2a2018" stroke-width="3"/><path d="M92 50H36L24 60l12 10h56Z" fill="#c9a06a" stroke="#2a2018" stroke-width="3"/>') }
 };
 var TOWN_LOOK = {
@@ -1922,7 +1994,7 @@ class Component extends DCLogic {
       if (!landmark && !seen(p[0], p[1])) return;
       if (n.route && !seen(p[0], p[1])) return;
       var guard = guardOf(c, n), big = n.t === 'castillo' ? 2 : n.t === 'pueblo' || n.t === 'porton' || n.t === 'cripta' ? 1.5 : 1.15;
-      var img = n.t === 'enemigo' ? PICS[n.g.f[0]] : n.t === 'porton' && gateOpen(c) ? PICS.bandera : PICS[n.t];
+      var img = n.t === 'enemigo' ? PICS[n.g.f[0]] : n.t === 'porton' && gateOpen(c) ? PICS.bandera : n.t === 'encargo' ? QUEST_MARK : PICS[n.t];
       if (n.t === 'enemigo') big = 1.6;
       icons.push({ key: n.id, layers: n.t === 'enemigo' ? LAYERS[n.g.f[0]] : [{ src: img }], aspect: n.t === 'enemigo' ? '5 / 6' : '1 / 1', alt: n.name, left: pc(p[0] + 0.5 - big / 2, 24), top: pc(p[1] + 1 - big * (n.t === 'enemigo' ? 1.15 : 1), 14), width: pc(big, 24), flag: !!c.owned[n.id], flagImg: PICS.bandera, danger: !!guard && n.t !== 'enemigo' });
       places.push({ n: n, p: p, guard: guard, big: big, tall: big * (n.t === 'enemigo' ? 1.2 : 1) });
@@ -1961,19 +2033,29 @@ class Component extends DCLogic {
       var all = actionsAt(c, hereNode).map(function (a) {
         return { cat: a.cat, key: buildingOf(a), label: a.label.replace('Comprar: ', ''), price: a.price, off: a.off, pick: function () { var reg = c.region; a.run(); if (c.region !== reg) { self.town = null; self.sel = null; self.msg = 'Has llegado a ' + regionOf(c).name + '.'; } self.refresh(); } };
       });
-      var open = this.building && all.some(function (a) { return a.key === self.building; }) ? this.building : null;
+      var hasPlaza = hereNode.id === 'aldea';
+      var open = this.building && (this.building === 'plaza' ? hasPlaza : all.some(function (a) { return a.key === self.building; })) ? this.building : null;
+      var quests = open !== 'plaza' ? [] : Object.keys(QUESTS).map(function (id) {
+        var q = QUESTS[id], st = questState(c, id);
+        var acts = !st ? [{ text: 'Aceptar', pick: function () { acceptQuest(c, id); self.msg = 'Nuevo encargo. Su lugar aparece en el mapa.'; self.refresh(); } }]
+          : st === 'lograda' ? q.rewards.map(function (r, i) { return { text: r.label + ' · ' + r.text, pick: function () { self.msg = finishQuest(c, id, i); self.refresh(); } }; }) : [];
+        return { who: q.who, title: q.title, status: !st ? 'Nuevo' : st === 'activa' ? 'En curso' : st === 'lograda' ? 'Entregar' : 'Cumplido', text: !st ? q.ask : st === 'activa' ? q.goal : st === 'lograda' ? q.back : q.after, acts: acts };
+      });
+      var waiting = Object.keys(QUESTS).map(function (id) { return questState(c, id); });
+      var plazaBadge = waiting.indexOf('lograda') >= 0 ? 'Entregar' : waiting.some(function (st) { return !st; }) ? 'Nuevo' : '';
       var list = all.filter(function (a) { return a.key === open; });
       var tcats = ['Armas', 'Armaduras', 'Joyas', 'Consumibles', 'Servicios'].filter(function (k) { return list.some(function (a) { return a.cat === k; }); });
       var many = open === 'tienda' && tcats.length > 1, tf = many && tcats.indexOf(this.filter) >= 0 ? this.filter : 'Todo';
       townView = {
         name: hereNode.name, back: townBack(c, hereNode), cls: open ? 'tw open' : 'tw',
-        buildings: Object.keys(BUILDINGS).filter(function (k) { return all.some(function (a) { return a.key === k; }); }).map(function (k) {
+        buildings: Object.keys(BUILDINGS).filter(function (k) { return k === 'plaza' ? hasPlaza : all.some(function (a) { return a.key === k; }); }).map(function (k) {
           var ready = all.filter(function (a) { return a.key === k && !a.off; }).length;
-          return { name: BUILDINGS[k].name, hint: k === 'taberna' && !all.some(function (x) { return /Posada|posada/.test(x.label); }) ? 'Reclutar y organizar el grupo' : BUILDINGS[k].hint, art: BUILDINGS[k].art, on: open === k ? 'true' : 'false', badge: k === 'forja' && ready ? 'Lista' : '', badgeCls: k === 'forja' && ready ? 'on' : '', pick: function () { self.building = k; self.filter = 'Todo'; self.msg = ''; self.refresh(); } };
+          return { name: BUILDINGS[k].name, hint: k === 'taberna' && !all.some(function (x) { return /Posada|posada/.test(x.label); }) ? 'Reclutar y organizar el grupo' : BUILDINGS[k].hint, art: BUILDINGS[k].art, on: open === k ? 'true' : 'false', badge: k === 'forja' && ready ? 'Lista' : k === 'plaza' ? plazaBadge : '', badgeCls: (k === 'forja' && ready) || (k === 'plaza' && plazaBadge) ? 'on' : '', pick: function () { self.building = k; self.filter = 'Todo'; self.msg = ''; self.refresh(); } };
         }),
         open: open ? BUILDINGS[open].name : false, hint: open ? BUILDINGS[open].hint : '',
         filters: many ? ['Todo'].concat(tcats).map(function (k) { return { name: k === 'Servicios' ? 'Fardos' : k, on: tf === k ? 'true' : 'false', pick: function () { self.filter = k; self.refresh(); } }; }) : [],
         items: tf === 'Todo' ? list : list.filter(function (a) { return a.cat === tf; }),
+        quests: quests,
         closeBuilding: function () { self.building = null; self.refresh(); },
         leave: function () { self.leaveTown(); }
       };
@@ -2041,6 +2123,7 @@ class Component extends DCLogic {
       tabName: { lugar: 'Lugar', grupo: 'Grupo', lugares: 'Lugares', diario: 'Diario' }[this.tab || 'lugar'],
       tabPlace: (this.tab || 'lugar') === 'lugar', tabGroup: this.tab === 'grupo', tabList: this.tab === 'lugares', tabDiary: this.tab === 'diario',
       town: townView, canEnter: !!enterName && !this.town, enterName: enterName, enter: function () { self.enterTown(hereNode.id); self.refresh(); },
+      errands: Object.keys(QUESTS).filter(function (id) { return questState(c, id); }).map(function (id) { var q = QUESTS[id], st = questState(c, id); return { mark: st === 'fin' ? '✓' : st === 'lograda' ? '!' : '○', text: q.title + ' (' + q.who + '): ' + (st === 'fin' ? 'cumplido.' : st === 'lograda' ? 'vuelve a la plaza de la aldea.' : q.goal), color: st === 'fin' ? 'var(--md-sys-color-tertiary)' : st === 'lograda' ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-on-surface)' }; }),
       actions: acts, party: party, empty: empty, hasFilters: hasFilters, filters: filters,
       gridClass: this.big ? 'mp-grid big' : 'mp-grid', big: this.big ? 'true' : 'false', growText: this.big ? '▾ Ver el mapa' : '▴ Ampliar', grow: function () { self.big = !self.big; self.refresh(); },
       recenter: function () { var st = document.querySelector('.mp-stage'); if (st) st.dataset.k = ''; self.focus = null; self.center(); },
@@ -2081,7 +2164,7 @@ var SPEC_ASK = {
   morwen: 'Orven habla en voz baja hacia un asiento vacío. Tiene ante sí dos caminos, y ambos piden límites.'
   };
 // Cuándo sale cada escena del guion. Las de 'before' saltan justo antes de ese combate.
-function wins(c, r) { return Object.keys(c.done).filter(function (k) { return r === 1 ? k.indexOf('g_') === 0 && k !== 'g_plaza' && !/^g_r\d_/.test(k) : k.indexOf('g_r' + r + '_') === 0; }).length; }
+function wins(c, r) { return Object.keys(c.done).filter(function (k) { return r === 1 ? k.indexOf('g_') === 0 && k !== 'g_plaza' && k.indexOf('g_q_') !== 0 && !/^g_r\d_/.test(k) : k.indexOf('g_r' + r + '_') === 0; }).length; }
 function reg(c) { return c.region || 1; }
 var PLAN = [
   [1, function () { return true; }], [2, function () { return true; }], ['2b', function (c) { return !!c.plaza || !c.prologue; }],
@@ -2351,6 +2434,8 @@ else {
     2: { name: 'Frontera de Bruma', GRID: GRID2, NODES: NODES2, START: [2, 6], TOWN: [3, 4], map: 'mapa2', seal: 'seal2' }
   };
   var ALL_NODES = NODES.concat(NODES2);
+  // Los lugares de los encargos viven en la primera región; solo se ven mientras están activos.
+  Object.keys(QUESTS).forEach(function (k) { var q = QUESTS[k].node; q.q = k; REGIONS[1].NODES.push(q); });
 }
 var GRID3 = [
   '^^^^^^^^^^^^^^^^^^^^^^^^',
