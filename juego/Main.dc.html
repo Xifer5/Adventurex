@@ -255,6 +255,13 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .screen .sclose{display:none}
 .screen .u{width:calc(var(--w) * min(1.35cqw, 2.3cqh))!important;margin-left:min(0px, calc(100% - var(--l) - var(--w) * min(1.35cqw, 2.3cqh)))}
 }
+.sky{display:none}
+/* Móvil en vertical: el grupo grande y el paisaje entero, con el cielo prolongado hacia arriba. */
+@media (max-width:839px) and (orientation:portrait){
+.screen .sky{display:block;position:absolute;left:0;right:0;top:0;height:30%;background-size:300% 1200%;background-position:50% 0}
+.screen .field>img{top:auto!important;height:84%!important;transform:none;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+.screen .u{width:calc(var(--w) * min(2.55cqw, 2.5cqh))!important;margin-left:min(0px, calc(100% - var(--l) - var(--w) * min(2.55cqw, 2.5cqh)));bottom:calc(var(--b) * .85)!important}
+}
 </style>
 </helmet>
 <div class="rpg screen" style="background: var(--md-sys-color-surface)">
@@ -333,9 +340,10 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </section>
 </sc-if>
 <section class="field {{hitFx}}" aria-label="Campo de batalla">
+<div class="sky" aria-hidden="true" style="background-image: url({{bg}})"></div>
 <img src="{{bg}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%">
 <sc-for list="{{units}}" as="u" hint-placeholder-count="8">
-<div class="u unit {{u.cls}}" style="--w: {{u.w}}; --l: {{u.left}}; position: absolute; left: {{u.left}}; bottom: {{u.bottom}}; z-index: {{u.z}}">
+<div class="u unit {{u.cls}}" style="--w: {{u.w}}; --l: {{u.left}}; --b: {{u.bottom}}; position: absolute; left: {{u.left}}; bottom: {{u.bottom}}; z-index: {{u.z}}">
 <button onClick="{{u.pick}}" aria-label="{{u.aria}}" style="display: block; width: 100%; padding: 0; border: 0; background: transparent">
 <div class="{{u.wind}}"><div class="{{u.moveClass}}" style="position: relative; opacity: {{u.opacity}}">
 <svg width="100%" viewBox="0 0 200 240" aria-hidden="true" style="display: block; overflow: visible">
