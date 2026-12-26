@@ -332,5 +332,19 @@
  "6f1c30a4b5bf4329647376e873c54a6c": "equipo/mano/sable__daga_vibora.svg",
  "3870304e73f17859729a8521a1ebd8dc": "equipo/mano/sable__daga_escarcha.svg",
  "7b59a187d5c983cf8124bce3fbbe20b3": "equipo/mano/sable__daga_acero.svg",
- "81dd071ba3bc0e431ab2e4bdf356a5c3": "equipo/mano/sable__colmillo_noche.svg"
+ "81dd071ba3bc0e431ab2e4bdf356a5c3": "equipo/mano/sable__colmillo_noche.svg",
+ "58a8ae45065e0dde36c493deabfeb765": "equipo/escudo/bram__escudo_madera.svg",
+ "356d64fa4fffa11320103b705567e61f": "equipo/escudo/bram__escudo_hierro.svg",
+ "c5b103567b5794e5c6bc0e62dfe4f20f": "equipo/escudo/bram__escudo_torre.svg",
+ "c7464abdbc966dfde894fb9450cf3e29": "equipo/escudo/aldric__escudo_madera.svg",
+ "1d84b9d678ba5652dd6cea5867df793b": "equipo/escudo/aldric__escudo_hierro.svg",
+ "1430a81aa7da0bfe2ae367955f12f7c8": "equipo/escudo/aldric__escudo_torre.svg",
+ "d9e09f123c66fa0cb838c7c70a992b2f": "equipo/escudo/kael__escudo_madera.svg",
+ "ba7334d329098a2f7981fc3f6e5877e2": "equipo/escudo/kael__escudo_hierro.svg",
+ "4a061741fa8018f6769b18083ca89d6a": "equipo/escudo/kael__escudo_torre.svg",
+ "92a74084ff9f9415abfe656ca3ebf4ae": "equipo/escudo/mira__escudo_madera.svg",
+ "fc91a1097bbf00d7acf732d81dfad580": "equipo/escudo/mira__escudo_hierro.svg",
+ "d0b9876660c78aaf5191f4c90049c439": "equipo/escudo/mira__escudo_torre.svg",
+ "192ad0c9eb53da5fe9b2b752488f60ac": "equipo/escudo/bram__sin.svg",
+ "9fe63e329d8dbd2b548a833b5448bf01": "equipo/escudo/aldric__sin.svg"
 }

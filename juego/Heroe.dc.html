@@ -490,9 +490,21 @@ function handArt(h) {
   GEARART[key] = MANOART[key];
   return key;
 }
+// Escudos (assets/equipo/escudo): "off" es el escudo equipado y "body", el cuerpo sin el de siempre.
+var SHIELDART = {"bram_escudo_madera":"/_blob/58a8ae45065e0dde36c493deabfeb765","bram_escudo_hierro":"/_blob/356d64fa4fffa11320103b705567e61f","bram_escudo_torre":"/_blob/c5b103567b5794e5c6bc0e62dfe4f20f","aldric_escudo_madera":"/_blob/c7464abdbc966dfde894fb9450cf3e29","aldric_escudo_hierro":"/_blob/1d84b9d678ba5652dd6cea5867df793b","aldric_escudo_torre":"/_blob/1430a81aa7da0bfe2ae367955f12f7c8","kael_escudo_madera":"/_blob/d9e09f123c66fa0cb838c7c70a992b2f","kael_escudo_hierro":"/_blob/ba7334d329098a2f7981fc3f6e5877e2","kael_escudo_torre":"/_blob/4a061741fa8018f6769b18083ca89d6a","mira_escudo_madera":"/_blob/92a74084ff9f9415abfe656ca3ebf4ae","mira_escudo_hierro":"/_blob/fc91a1097bbf00d7acf732d81dfad580","mira_escudo_torre":"/_blob/d0b9876660c78aaf5191f4c90049c439","bram_sin":"/_blob/192ad0c9eb53da5fe9b2b752488f60ac","aldric_sin":"/_blob/9fe63e329d8dbd2b548a833b5448bf01"};
+function shieldArt(h) {
+  var w = h.eq && h.eq.off ? h.eq.off.split('~')[0] : '', painted = h.id === 'bram' || h.id === 'aldric', out = { off: null, body: null };
+  // Con su escudo inicial, Bram y Aveline conservan el dibujo de siempre.
+  if (painted && w === (START_GEAR[h.id] || {}).off) return out;
+  var use = function (name) { if (!SHIELDART[name]) return null; GEARART['esc_' + name] = SHIELDART[name]; return 'esc_' + name; };
+  if (painted) out.body = use(h.id + '_sin');
+  if (w) out.off = use(h.id + '_' + w);
+  return out;
+}
 function gearLook(h) {
   var eq = h.eq || {}, war = kindOf(h.id) === 'war';
-  if (h.id !== 'bram' && h.id !== 'lyra' && h.id !== 'nyx') return { arm: handArt(h), head: null, off: null, under: [], top: [], fx: glow(item(eq.main)) };
+  var sh = shieldArt(h);
+  if (h.id !== 'bram' && h.id !== 'lyra' && h.id !== 'nyx') return { arm: handArt(h), head: null, off: sh.off, body: sh.body, under: [], top: [], fx: glow(item(eq.main)) };
   var base = function (slot) { return eq[slot] ? eq[slot].split('~')[0] : ''; };
   var icon = function (slot) { var g = item(eq[slot]); return g ? g.icon : ''; };
   var arm = null, head = null, off = null;
@@ -504,7 +516,7 @@ function gearLook(h) {
   else if (icon('head') === 'casco') head = war ? 'war_casco' : 'nyx_casco';
   else if (icon('head') === 'capucha') head = 'nyx_capucha';
   else if (icon('head') === 'sombrero') head = 'lyra_sombrero';
-  if (base('off') === 'escudo_hierro') off = 'war_escudo';
+  if (sh.off) off = sh.off;
   else if (icon('off') === 'orbe') off = 'lyra_orbe';
   // Ropa: "under" va debajo del brazo y "top" encima.
   var who = war ? 'war' : h.id, under = [], top = [];
@@ -517,12 +529,13 @@ function gearLook(h) {
   if (chest === 'tunica_luna') { under.push('lyra_luna'); top.push('lyra_luna_top'); }
   if (chest === 'peto_cazador' || ((chest === 'coraza_escamas' || chest === 'coraza_dragon') && h.id === 'nyx')) under.push('nyx_peto');
   if (gloves) top.push(who + (gloves === 'guantes_certeros' ? '_guantes_certeros' : '_guantes'));
-  return { arm: arm, head: head, off: off, under: under, top: top, fx: glow(item(eq.main)) };
+  return { arm: arm, head: head, off: off, body: sh.body, under: under, top: top, fx: glow(item(eq.main)) };
 }
 // Capas del dibujo: las del personaje, con lo equipado encima.
 function layersFor(h) {
   var look = gearLook(h), list = LAYERS[h.id].map(function (l) { return { src: l.src, fx: 'none' }; }), arm = list.pop();
   var add = function (k) { list.push({ src: GEARART[k], fx: 'none' }); };
+  if (look.body) list[list.length - 1] = { src: GEARART[look.body], fx: 'none' };
   look.under.forEach(add);
   if (look.off) list.push({ src: GEARART[look.off], fx: 'none' });
   if (look.head) list.push({ src: GEARART[look.head], fx: 'none' });
@@ -534,6 +547,7 @@ function layersFor(h) {
 function battleLook(h) {
   if (typeof GEARART === 'undefined') return null;
   var look = gearLook(h), out = { fx: look.fx };
+  if (look.body) out.c = GEARART[look.body];
   if (look.arm) out.a = GEARART[look.arm];
   if (look.off) out.o = GEARART[look.off];
   if (look.head) out.hd = GEARART[look.head];
