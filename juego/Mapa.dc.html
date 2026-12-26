@@ -76,6 +76,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp-panel{border-top:2px solid var(--md-sys-color-outline)}
 }
 .mp-pick{container:pick / size;height:100vh;height:100dvh;min-height:520px}
+.mp-pick{background:linear-gradient(180deg,rgba(14,17,28,.72),rgba(14,17,28,.86)),url('/_blob/679ce1cfbe76243ffdbbc9ed20c8ce1c') 50% 100%/cover no-repeat,var(--md-sys-color-surface)!important}
 .mp-picks{height:100%;overflow:auto;box-sizing:border-box;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
 .mp-picks>:first-child{margin-top:auto}.mp-picks>:last-child{margin-bottom:auto}
 .mp .mp-card{width:250px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius: var(--md-sys-shape-corner-medium);border:2px solid var(--md-sys-color-outline);background:var(--md-sys-color-surface-container)}
@@ -89,10 +90,11 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .rd-head{flex:none;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:10px 16px;background:var(--md-sys-color-surface-container-low);border-bottom:2px solid var(--md-sys-color-outline)}
 .rd-body{flex:1;min-height:0;overflow:auto;display:flex;padding:16px}
 .rd-col{margin:auto;width:100%;max-width:680px;display:flex;flex-direction:column;gap:14px}
-.rd-art{align-self:center;height:min(200px,24vh);max-width:100%;object-fit:contain}
+.rd-art{flex:none;width:100%;height:min(260px,32vh);object-fit:cover;object-position:50% 100%;border-radius:var(--md-sys-shape-corner-large,16px);border:1px solid var(--md-sys-color-outline)}
 .rd-foot{flex:none;display:flex;gap:8px;padding:10px 16px;background:var(--md-sys-color-surface-container-low);border-top:2px solid var(--md-sys-color-outline)}
 .mn{container:menu / size;height:100vh;height:100dvh;min-height:520px;position:relative;overflow:hidden;background:var(--md-sys-color-surface)}
-.mn{background-image:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--md-sys-color-primary-container) 80%,transparent),transparent 65%)}
+.mn{background:linear-gradient(180deg,rgba(14,17,28,.2) 0%,rgba(14,17,28,.55) 40%,rgba(14,17,28,.82) 100%),url('/_blob/0be95b2037868301bbfe274e57121d3a') 50% 100%/cover no-repeat,var(--md-sys-color-surface)}
+@media (max-aspect-ratio:4/5){.mn{background-size:cover,auto 48%!important;background-position:50% 100%,75% 100%!important;background-color:#1c1d47!important}}
 .mn-heroes{display:flex;justify-content:center;align-items:flex-end;height:clamp(80px,min(24cqh,27cqw),200px)}
 .mn-hero{position:relative;height:88%;aspect-ratio:1;margin:0 -6px}.mn-hero:nth-child(2){height:100%;z-index:1}
 .mn-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -195,7 +197,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .tw{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--md-sys-color-surface)}
-.tw-head{position:relative;flex:none;height:clamp(96px,20vh,190px)}
+.tw-head{position:relative;flex:none;height:clamp(110px,26vh,250px)}
 .tw-head>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .tw-title{position:absolute;left:12px;bottom:8px;padding:6px 12px;border-radius:var(--md-sys-shape-corner-medium);background:rgba(13,17,27,.88)}
 .tw-title h2{margin:0;font-family:Cinzel,serif;font-size:var(--md-sys-typescale-title-large-size);color:var(--md-sys-color-primary)}
@@ -1790,13 +1792,13 @@ var BUILDINGS = {
   plaza: { name: 'Plaza', hint: 'Gente que necesita ayuda', art: svg('<ellipse cx="60" cy="84" rx="52" ry="6" fill="#000" opacity=".3"/><rect x="57" y="22" width="6" height="60" fill="#4a4a55" stroke="#2a2018" stroke-width="2"/><path d="M48 22h24l-4-14H52Z" fill="#ffd77a" stroke="#2a2018" stroke-width="3"/><circle cx="28" cy="52" r="9" fill="#e6b896" stroke="#2a2018" stroke-width="3"/><path d="M16 82q0-20 12-20t12 20Z" fill="#a8483a" stroke="#2a2018" stroke-width="3"/><circle cx="92" cy="56" r="8" fill="#9ac46a" stroke="#2a2018" stroke-width="3"/><path d="M81 82q0-18 11-18t11 18Z" fill="#5c6b3a" stroke="#2a2018" stroke-width="3"/>') },
   caminos: { name: 'Caminos', hint: 'Viajar a otra región', art: svg('<ellipse cx="60" cy="84" rx="44" ry="5" fill="#000" opacity=".3"/><rect x="55" y="14" width="10" height="70" fill="#7a5a38" stroke="#2a2018" stroke-width="3"/><path d="M28 22h56l12 10-12 10H28Z" fill="#d9c49a" stroke="#2a2018" stroke-width="3"/><path d="M92 50H36L24 60l12 10h56Z" fill="#c9a06a" stroke="#2a2018" stroke-width="3"/>') }
 };
-var TOWN_LOOK = {
-  1: ['#7fc4ee', '#5f9a4a', '#4a7d3a'], 2: ['#9fb4b8', '#5c7a66', '#456052'], 3: ['#c3dcf0', '#dfe9f2', '#b4c6d8'], 4: ['#8a4a63', '#6a4438', '#4a2f2a']
+// Fondos ilustrados de cada región (assets/fondos).
+var TOWN_BACK = {
+  castillo: ['/_blob/b0f1d90b1e7a5f6f5cabf97816335206', '/_blob/f2b8704cd06b8d0104dd54cda379ac85', '/_blob/32a8087704f7198e9eae5d2421286dd7', '/_blob/0d324e3b0b05206a1eea45654ed1ac37'],
+  aldea: ['/_blob/671e1be8d359500c221762cd6d427d59', '/_blob/2d1063f491a880e511b44537d53d67c8', '/_blob/76c99a165f3916685f7e358e7d251050', '/_blob/b6481d4c9f30600032e7e32ecb54e065']
 };
 function townBack(c, n) {
-  var k = TOWN_LOOK[c.region || 1], towers = n.t === 'castillo';
-  var back = towers ? '<g fill="#8d93ac" stroke="#3a3f55" stroke-width="3"><rect x="300" y="50" width="200" height="90"/><rect x="270" y="24" width="46" height="116"/><rect x="484" y="24" width="46" height="116"/><path d="M264 26l29-24 29 24ZM478 26l29-24 29 24Z" fill="#a8483a"/></g>' : '<g fill="#e8d7b0" stroke="#3a3f55" stroke-width="3"><path d="M286 122V88l28-24 28 24v34ZM362 112V66l38-32 38 32v46ZM458 124V94l26-22 26 22v30ZM150 128v-28l22-18 22 18v28ZM610 122V90l26-20 26 20v32Z"/></g><g fill="#a8483a"><path d="M278 90l36-32 36 32ZM352 70l48-42 48 42ZM450 96l34-30 34 30Z"/></g>';
-  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice"><rect width="800" height="180" fill="' + k[0] + '"/><circle cx="690" cy="44" r="24" fill="#fff3c4"/><path d="M0 120Q160 60 330 112T640 100T800 112V180H0Z" fill="' + k[2] + '"/><g transform="translate(160 56) scale(.6)">' + back + '</g><path d="M0 138Q220 108 430 136T800 130V180H0Z" fill="' + k[1] + '"/></svg>');
+  return TOWN_BACK[n.t === 'castillo' ? 'castillo' : 'aldea'][(c.region || 1) - 1];
 }
 
 /* ===================== INTERFAZ ===================== */
@@ -2107,7 +2109,7 @@ class Component extends DCLogic {
       var tcats = ['Armas', 'Armaduras', 'Joyas', 'Consumibles', 'Servicios'].filter(function (k) { return list.some(function (a) { return a.cat === k; }); });
       var many = open === 'tienda' && tcats.length > 1, tf = many && tcats.indexOf(this.filter) >= 0 ? this.filter : 'Todo';
       townView = {
-        name: hereNode.name, back: townBack(c, hereNode), cls: open ? 'tw open' : 'tw',
+        name: hereNode.name, back: open === 'taberna' ? '/_blob/4e4696ccb5a623976b9cbdb1aede6760' : townBack(c, hereNode), cls: open ? 'tw open' : 'tw',
         buildings: Object.keys(BUILDINGS).filter(function (k) { return k === 'plaza' ? hasPlaza : all.some(function (a) { return a.key === k; }); }).map(function (k) {
           var ready = all.filter(function (a) { return a.key === k && !a.off; }).length;
           return { name: BUILDINGS[k].name, hint: k === 'taberna' && !all.some(function (x) { return /Posada|posada/.test(x.label); }) ? 'Reclutar y organizar el grupo' : BUILDINGS[k].hint, art: BUILDINGS[k].art, on: open === k ? 'true' : 'false', badge: k === 'forja' && ready ? 'Lista' : k === 'plaza' ? plazaBadge : '', badgeCls: (k === 'forja' && ready) || (k === 'plaza' && plazaBadge) ? 'on' : '', pick: function () { self.building = k; self.filter = 'Todo'; self.msg = ''; self.refresh(); } };
@@ -2366,8 +2368,8 @@ function pages(blocks) {
   });
   return out;
 }
-var INTRO_ART = ['castillo', 'porton', 'obelisco', 'obelisco', 'pueblo', 'campamento', 'goblin', 'pueblo', 'bandera'];
-var INTRO_FX = ['none', 'none', 'none', 'grayscale(.8) brightness(.7)', 'none', 'none', 'none', 'brightness(.35)', 'none'];
+var INTRO_ART = ['/_blob/f2b8704cd06b8d0104dd54cda379ac85', '/_blob/381d79909a4332d4bbb8fa505681e093', '/_blob/e06608fc398146ac0dd7fbd6aec9f796', '/_blob/e06608fc398146ac0dd7fbd6aec9f796', '/_blob/0be95b2037868301bbfe274e57121d3a', '/_blob/679ce1cfbe76243ffdbbc9ed20c8ce1c', '/_blob/31a0c14312198d224b7905287f75b14a', '/_blob/0be95b2037868301bbfe274e57121d3a', '/_blob/1e2a730b758c7199ff0ae5cb4c5e1085'];
+var INTRO_FX = ['none', 'none', 'none', 'grayscale(.8) brightness(.7)', 'none', 'none', 'none', 'brightness(.45)', 'none'];
 // Al empezar solo lo imprescindible; las páginas de los obeliscos se leen en el de Cuervo.
 var INTRO_SHORT = [4, 7, 8], INTRO_LORE = [0, 1, 2, 3, 6];
 function seenIntro() { try { return !!localStorage.getItem('brisaluz.intro'); } catch (e) { return false; } }
@@ -2383,6 +2385,12 @@ function para(game, b) {
 }
   return p;
 }
+// Telón de cada escena: la hoguera, la plaza del prólogo o el paisaje de la región.
+function storyBack(kicker, c) {
+  if (/hoguera/.test(kicker)) return '/_blob/1e2a730b758c7199ff0ae5cb4c5e1085';
+  if (/Pr[oó]logo/.test(kicker)) return '/_blob/0be95b2037868301bbfe274e57121d3a';
+  return ['/_blob/679ce1cfbe76243ffdbbc9ed20c8ce1c', '/_blob/31a0c14312198d224b7905287f75b14a', '/_blob/b4b37b67d8dd45d856f1df3d99ef98a4', '/_blob/18b59994ef01a8744ce87b3241105f7a'][((c && c.region) || 1) - 1];
+}
 function readerVals(game) {
   var c = game.c;
   var lore = !!c && typeof game.loreAt === 'number';
@@ -2393,7 +2401,7 @@ function readerVals(game) {
     var i = game[at], n = list[i], s = GUION.intro[n], last = i === list.length - 1;
     var close = function () { game[at] = null; try { localStorage.setItem('brisaluz.intro', '1'); } catch (e) {} game.refresh(); };
   return {
-      kicker: 'Las luces de Valdren', title: s.title, count: (i + 1) + ' / ' + list.length, art: PICS[INTRO_ART[n]], fx: INTRO_FX[n],
+      kicker: 'Las luces de Valdren', title: s.title, count: (i + 1) + ' / ' + list.length, art: INTRO_ART[n], fx: INTRO_FX[n],
       blocks: s.lines.map(function (x) { return para(game, { t: 'n', x: x }); }).map(function (p) { p.color = 'var(--md-sys-color-on-surface)'; p.size = 'var(--md-sys-typescale-body-large-size)'; return p; }), choices: [],
       skip: close, skipText: 'Saltar', first: i === 0, waiting: false,
       back: function () { game[at] = Math.max(0, i - 1); game.refresh(); },
@@ -2435,7 +2443,7 @@ function readerVals(game) {
     saveGame(c); game.refresh();
   };
   return {
-    kicker: sc.kicker, title: sc.title, count: (at + 1) + ' / ' + list.length, art: false, fx: 'none',
+    kicker: sc.kicker, title: sc.title, count: (at + 1) + ' / ' + list.length, art: storyBack(sc.kicker, c), fx: 'none',
     blocks: page.filter(function (b) { return b.t !== 'c'; }).map(function (b) { return para(game, b); }),
     choices: ask ? ask.o.map(function (text, i) { return { key: String(i + 1), text: text, pick: function () { c.choices[ask.at] = i; state.page = at; saveGame(c); game.refresh(); } }; }) : [],
     skip: seen ? function () { game.again = null; game.againState = null; game.refresh(); } : function () {
