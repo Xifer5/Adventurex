@@ -168,6 +168,19 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .screen .tools .xtra{display:none}
 .screen .tools.open .xtra{display:inline-block}
 }
+/* Victoria: el resultado arriba y el grupo festejando a la vista. */
+[data-over].lost{background:rgba(8,10,18,.84)}
+[data-over].won{justify-content:flex-start!important;padding-top:6%!important;background:linear-gradient(rgba(8,10,18,.82),rgba(8,10,18,.45) 55%,rgba(8,10,18,0) 75%)}
+[data-over].won h2{animation:won-pop .7s cubic-bezier(.2,1.7,.4,1) both;text-shadow:0 0 28px rgba(255,210,90,.85),0 3px 0 #000}
+[data-over].won>div{animation:won-pop .5s .35s both;font-weight:800}
+[data-over].won::before{content:"";position:absolute;inset:-40% 0 30%;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,215,110,.16) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent);mask:radial-gradient(closest-side,#000 10%,transparent);animation:won-spin 24s linear infinite;pointer-events:none}
+@keyframes won-pop{from{opacity:0;transform:scale(.4)}}
+@keyframes won-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){[data-over].won h2,[data-over].won>div,[data-over].won::before{animation:none}}
+.brisaluz-calm [data-over].won h2,.brisaluz-calm [data-over].won>div,.brisaluz-calm [data-over].won::before{animation:none}
+.screen:has([data-over]) .cmd,.screen:has([data-over]) .tip{display:none!important}
+.screen>main:has([data-over]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"field" "party"}
+[data-over].won>div{padding:4px 18px;border-radius:999px;background:rgba(8,10,18,.82)}
 /* Al terminar el combate, las órdenes apagadas dejan sitio al resultado. */
 @media (max-width:839px), (max-height:500px) and (orientation:landscape){
 .screen:has([data-over]) .cmd,.screen:has([data-over]) .tools{display:none!important}
@@ -402,7 +415,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <button class="speech" onClick="{{speech.ok}}" aria-label="Cerrar frase" style="position: absolute; z-index: 225; left: 8px; bottom: 8px; width: min(420px, calc(100% - 16px)); box-sizing: border-box; min-height: 48px; padding: 8px 12px; text-align: left; border-radius: var(--md-sys-shape-corner-medium); background: rgba(13,17,27,.94); border: 2px solid var(--md-sys-color-primary-bright); color: var(--md-sys-color-on-surface); font-size: var(--md-sys-typescale-body-large-size); line-height: 1.3"><b style="display: block; color: var(--md-sys-color-primary-bright); font-size: var(--md-sys-typescale-body-medium-size)">{{speech.who}}</b>{{speech.text}}</button>
 </sc-if>
 <sc-if value="{{over}}" hint-placeholder-val="{{false}}">
-<div data-over style="position: absolute; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(8,10,18,.84); text-align: center; padding: 16px">
+<div data-over class="{{overClass}}" style="position: absolute; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 16px">
 <h2 style="margin: 0; font-family: Cinzel, serif; font-size: var(--md-sys-typescale-display-medium-size); color: var(--md-sys-color-primary)">{{overTitle}}</h2>
 <div style="font-size: var(--md-sys-typescale-body-large-size)">{{overText}}</div>
 <button onClick="{{restart}}" class="btn btn-filled" style="min-height: 48px; padding: 0 28px; font-size: var(--md-sys-typescale-body-large-size)">{{doneLabel}}</button>
@@ -1762,6 +1775,7 @@ class Component extends DCLogic {
       cycleDiff: function () { var k = Object.keys(DIFFS); self.restart(null, k[(k.indexOf(self.dif) + 1) % k.length]); },
       cycleSpeed: function () { self.speedUp = self.speedUp === 1 ? 2 : 1; self.refresh(); },
       over: !!g.over, overTitle: g.over === 'win' ? 'Victoria' : 'Derrota',
+      overClass: g.over === 'win' ? 'won' : 'lost',
       overText: g.over === 'win' ? (map && map.reward) || bonus.join(' · ') : 'Observa las intenciones enemigas y prueba otra estrategia.',
       restart: function () { if (map) leave(g.over); else self.restart(); },
       onKey: function (ev) {

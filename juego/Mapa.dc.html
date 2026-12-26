@@ -137,6 +137,26 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mn-sub{margin:0}
 .mp-picks{padding:8px 16px;gap:8px}
 }
+.mp-goal{position:absolute;right:8px;top:6px;z-index:5;display:flex;align-items:center;gap:8px;max-width:min(70%,460px);min-height:44px;padding:4px 14px;border-radius:var(--md-sys-shape-corner-large);border:2px solid var(--md-sys-color-primary);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-surface);text-align:left;cursor:pointer}
+.mp-goal span{flex:none;font-size:var(--md-sys-typescale-label-small-size);text-transform:uppercase;letter-spacing:.06em;color:var(--md-sys-color-primary-bright)}
+.mp-goal b{font-size:var(--md-sys-typescale-body-medium-size);line-height:1.2}
+.mp-coins{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:var(--md-sys-typescale-headline-small-size)}
+.mp-cheer{position:relative;flex:none;width:56px;height:67px;animation:mp-cheer .6s ease-in-out 4}
+.mp-cheer img{position:absolute;inset:0;width:100%;height:100%}
+.mp-xp{position:relative;display:block;height:10px;border-radius:6px;overflow:hidden;background:var(--md-sys-color-surface-container-highest)}
+.mp-xp i{position:absolute;left:0;top:0;bottom:0;background:var(--md-sys-color-secondary)}
+.mp-xp i.mp-xpnew{background:var(--md-sys-color-primary-bright);transform-origin:left;animation:mp-fill 1.2s .25s ease-out both}
+.mp-loot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.mp-loot div{display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;padding:8px 4px;border:2px solid;border-radius:var(--md-sys-shape-corner-small);background:var(--md-sys-color-surface-container-lowest);text-align:center;font-size:var(--md-sys-typescale-body-small-size);font-weight:800;line-height:1.15}
+.mp-loot img{width:60px;height:60px}
+.mp-loot small{font-weight:400;color:var(--md-sys-color-on-surface-variant)}
+.mp-pop{animation:mp-pop .5s .2s cubic-bezier(.2,1.6,.4,1) both}
+.mp-loot .mp-pop:nth-child(2){animation-delay:.35s}.mp-loot .mp-pop:nth-child(3){animation-delay:.5s}
+@keyframes mp-fill{from{transform:scaleX(0)}}
+@keyframes mp-pop{from{opacity:0;transform:scale(.4)}}
+@keyframes mp-cheer{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.mp-pop,.mp-cheer,.mp-xp i.mp-xpnew{animation:none}}
+.brisaluz-calm .mp-pop,.brisaluz-calm .mp-cheer,.brisaluz-calm .mp-xp i.mp-xpnew{animation:none}
 .mp-fab,.mp-center,.mp-grow{display:none}
 .mp-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .mp .mp-filters button{flex:none;min-height:48px;padding:0 14px;border-radius:var(--md-sys-shape-corner-small);border:1px solid var(--md-sys-color-outline-variant);background:transparent;font-weight:800;font-size:var(--md-sys-typescale-body-medium-size)}
@@ -151,6 +171,8 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mp-end{display:none}
 .mp .mp-fab,.mp .mp-center{display:flex;position:absolute;right:8px;z-index:7;align-items:center;justify-content:center;border:2px solid var(--md-sys-color-primary);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary-bright);font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .mp .mp-fab{top:8px;min-height:48px;padding:0 16px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-body-medium-size)}
+.mp .mp-goal{right:auto;left:8px;top:48px;max-width:calc(100% - 140px)}
+.mp .mp-goal{flex-direction:column;align-items:flex-start;gap:0}
 .mp .mp-center{top:64px;width:48px;height:48px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-title-large-size)}
 .mp .mp-grow{display:block;flex:none;position:sticky;top:-10px;z-index:3;min-height:48px;margin:-10px 0 -6px;border:0;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-weight:800}
 .mp .mp-head .mp-res{width:auto;margin-left:0;flex:1 1 100%}
@@ -377,6 +399,9 @@ body{margin:0;background:var(--md-sys-color-surface)}
 
 <main class="mp-main">
 <div class="mp-legend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--md-extended-color-danger)" stroke="#fff" stroke-width="2"></circle><path d="M7 7l10 10M17 7L7 17M6 14l4 4M18 14l-4 4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path></svg>Vigilado</span><span><img src="{{flagSrc}}" alt="">Tuyo</span></div>
+<sc-if value="{{goal}}" hint-placeholder-val="{{false}}">
+<button class="mp-goal" onClick="{{goal.open}}" aria-label="Siguiente objetivo: {{goal.text}}. Abrir el diario."><span>Siguiente</span><b>{{goal.text}}</b></button>
+</sc-if>
 <button class="mp-fab" data-key="e" aria-label="Terminar el día" onClick="{{endDay}}">Fin del día</button>
 <button class="mp-center" aria-label="Centrar en mi héroe" onClick="{{recenter}}">◎</button>
 <div class="mp-stage">
@@ -537,6 +562,24 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <b>Antes de la revancha</b>
 <sc-for list="{{defeat.tips}}" as="t" hint-placeholder-count="2"><div style="font-size: var(--md-sys-typescale-body-medium-size)">▸ {{t.text}}</div></sc-for>
 <button data-esc onClick="{{defeat.close}}" class="btn btn-filled" style="align-self: center; min-height: 48px; padding: 0 28px">Entendido</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{spoils}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-label="Recompensas" style="position: absolute; inset: 0; z-index: 17; display: flex; padding: 16px; box-sizing: border-box; overflow: auto; background: rgba(8,10,18,.82)">
+<div class="mp-spoils" style="margin: auto; width: min(560px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 20px; box-sizing: border-box; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); border: 2px solid var(--md-sys-color-primary)">
+<div style="font-family: Cinzel, serif; font-weight: 800; font-size: var(--md-sys-typescale-headline-small-size); color: var(--md-sys-color-primary-bright); text-align: center">¡Recompensas!</div>
+<div class="mp-coins"><sc-for list="{{spoils.coins}}" as="k" hint-placeholder-count="1"><b class="mp-pop" style="color: {{k.color}}">{{k.text}}</b></sc-for></div>
+<sc-for list="{{spoils.heroes}}" as="u" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 10px">
+<span class="mp-cheer" role="img" aria-label="{{u.name}}"><sc-for list="{{u.layers}}" as="l" hint-placeholder-count="2"><img src="{{l.src}}" alt=""></sc-for></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><b>{{u.name}} · nivel {{u.level}}</b><span style="color: var(--md-sys-color-tertiary); font-weight: 800">{{u.gain}}</span></span>
+<span class="mp-xp"><i style="width: {{u.from}}"></i><i class="mp-xpnew" style="left: {{u.from}}; width: {{u.add}}"></i></span>
+<span style="font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant)">{{u.next}}</span>
+</span>
+</div></sc-for>
+<div class="mp-loot"><sc-for list="{{spoils.items}}" as="o" hint-placeholder-count="0"><div class="mp-pop" style="border-color: {{o.color}}"><img src="{{o.img}}" alt=""><span style="color: {{o.color}}">{{o.name}}</span><small>{{o.kind}}</small></div></sc-for></div>
+<button class="btn btn-filled" data-esc data-key="enter" onClick="{{spoils.close}}">Continuar</button>
 </div>
 </div>
 </sc-if>
@@ -1404,7 +1447,7 @@ function prepFor(c, node) {
 function battleFor(c, node) {
   var n = withChoices(c, node), g = n.g, bless = c.bless ? 1.2 : 1;
   return {
-    scene: g.sc, place: n.name, reward: xpGain(c, rewardFor(n).xp) + ' XP · ' + goldGain(c, rewardFor(n).gold) + ' de oro', scale: g.s, diff: levelOf(c), affix: g.affix, named: n.named || NAMED[n.id], hp: n.hp, barrel: n.id === 'plaza' ? (c.choices || {}).plaza === 1 : n.id !== 'gob1' && n.t !== 'castillo' && g.f.length > 1, noFlee: g.noFlee, noTips: c.fights > 3,
+    scene: g.sc, place: n.name, reward: n.id === 'plaza' ? xpGain(c, 30) + ' XP' : xpGain(c, rewardFor(n).xp) + ' XP · ' + goldGain(c, rewardFor(n).gold) + ' de oro', scale: g.s, diff: levelOf(c), affix: g.affix, named: n.named || NAMED[n.id], hp: n.hp, barrel: n.id === 'plaza' ? (c.choices || {}).plaza === 1 : n.id !== 'gob1' && n.t !== 'castillo' && g.f.length > 1, noFlee: g.noFlee, noTips: c.fights > 3,
     items: Object.assign({}, c.items),
     foes: g.f.map(function (type, i) { return [type, SLOTS_FOE[g.f.length][i][0], SLOTS_FOE[g.f.length][i][1]]; }),
     party: c.party.map(function (h) {
@@ -1415,6 +1458,21 @@ function battleFor(c, node) {
   };
 }
 // Aplica el resultado de un combate a la campaña.
+// Lo ganado en un combate, para celebrarlo: se compara antes y después.
+var PIEZAPICS = {"amuleto_aurora":"/_blob/5eb152c5607eb4e9c55f7c245ac6c231","amuleto_furia":"/_blob/1fd99222e77b85be66254d7456023cfa","amuleto_hueso":"/_blob/bc2797d334633aa648ffa85459eb6f3c","amuleto_invierno":"/_blob/417affa99be9247b70d3fcfa8589b00d","amuleto_sabiduria":"/_blob/3986b12feb5eb7b677c29e9da61ff4b9","anillo_arana":"/_blob/e60b4fceec2b6ff56dd317beb6e9c695","anillo_cobre":"/_blob/55e474453b6fd18e7c5543904d8daf9d","anillo_fuerza":"/_blob/e1075b00189ce5ab55823bbb66123a49","anillo_marea":"/_blob/105c487a573713bf9ac0b21f7630141f","anillo_sabio":"/_blob/b9e81fcd889189f6e29a750897ed64c4","anillo_sangre":"/_blob/356d2b0168ca2ac2850e0281c57bcb18","anillo_vida":"/_blob/57b584ffea430cf524ff483e8eb65d90","anillo_viento":"/_blob/ad34edf5f137e65e5633b693c8ba73a7","arco_ascuas":"/_blob/57456be16d2e92c86f705760001e8dcd","arco_boreal":"/_blob/b59ac0e84fcc8d899741182f5deb2fe7","arco_bruma":"/_blob/6a4a4e8b89834fc8cb526fe7ef692431","arco_corto":"/_blob/cafe8bcf13c63fb1dc92412e253c1b6f","arco_fenix":"/_blob/c9dbfc70464bacb37528483a8e1ef872","arco_largo":"/_blob/04156bce3bef1a0c2e67bbee8e9b60ae","arco_tormenta":"/_blob/6dca7b461b9de5c149e80aaba0fabb95","baculo_aprendiz":"/_blob/b7c38d31d323389d9f7caaf76f42105f","baculo_glacial":"/_blob/edd8965589201c0fe36734abc22460b4","baculo_inmortal":"/_blob/0a0d349ad9b2c0440bba00b299b3891b","baculo_liche":"/_blob/2977b0a042e86ac198fa1a27f5e504bd","baculo_llamas":"/_blob/6c2dd20078160b7b40342d4acb2a3a95","baculo_roble":"/_blob/c9d27580ac46d53d5c6448fb42abe1e0","baculo_susurros":"/_blob/e350061496458c9375cbdc93913783fd","botas_hierro":"/_blob/e352e7c9ac94f24ee0336ff1da35411e","botas_viajero":"/_blob/1353b3ef1755cfc291f2f6c0384b3394","botas_viento":"/_blob/e6a52683e2ca5e77ee75ebe0b6452933","capucha_acechador":"/_blob/f9e5d8d480af106f17bdeca25671fa8f","capucha_sombra":"/_blob/66399e36ba38c08b495948ce1ebb2e43","carcaj_cazador":"/_blob/135e081c3f2cafa99e44c9ecda7192c2","carcaj_cuero":"/_blob/f40ff2ef9f4b48326cc2f3f7350040d8","casco_cuero":"/_blob/a27e2fe357969bffd8105f8d8f69a573","cetro_ahogado":"/_blob/441e0498553aaa654eaec35b14b7383a","colmillo_noche":"/_blob/ee81c79cf31a8f08b47bdc422c1c84a8","coraza_dragon":"/_blob/1a8ff726fc725ecc75d81238a6189ead","coraza_escamas":"/_blob/c355da8c879ac0b5cceb1af738242aaf","coraza_guardian":"/_blob/f96447bff2a3929f1a3d3fae27f34e90","corona_bruma":"/_blob/5ef8f008dea1bcb9dcf5804aea8e68be","corona_rota":"/_blob/89cd636e6a85b9c0e1c769d1f70e9205","cuero":"/_blob/e487e0248681a6070db7a7567194bcf4","cuero_sombras":"/_blob/03b03e1e14d7f51f20e8dbda9368d67e","daga_acero":"/_blob/47a66b892da98ba97b6f65ad7290c5e4","daga_escarcha":"/_blob/019cb8c404cc25ec827fd75291127747","daga_goblin":"/_blob/ec9ac95e68d995bc144a5bc3463043c1","daga_vibora":"/_blob/7fc84064ada3802c8dc375abc3af34f6","diadema_runica":"/_blob/1fa0f6aed8568fc2db704008eb3190f3","escama_primigenia":"/_blob/ae81352c00b1bbb3a74d9f6512e4bb1c","escudo_hierro":"/_blob/67f33628021d877facd9eeb2a284b43a","escudo_madera":"/_blob/92fc6342b6f454a74fe710d0e4e00440","escudo_torre":"/_blob/60fd51f7062bc25850f05c8e1b4162e7","espada_brasas":"/_blob/eb3748c00f72cddb502a6b207502411e","espada_hierro":"/_blob/c46c1e2f65cebe7be2693652f31f76bb","espada_vieja":"/_blob/eec3c15339a86240e4c979b5860a7988","estandarte_cuervo":"/_blob/aa0e7ed0f47a0c0f5f52347fdbdec70a","filo_escarcha":"/_blob/92f4d5d6293ea7a61aac0a2e10ce1585","filo_marjal":"/_blob/3ff38b2448f5f3d3eb09d1606d84ae54","grebas":"/_blob/fe2849191f3753990f9d0f70aeff77e8","grimorio_escarcha":"/_blob/2387e62c02052365f05e087c12f3aa5e","grimorio_meteoro":"/_blob/f89b71bacc5ef0a17bdae2c8991cc633","guanteletes":"/_blob/6799041b455dbfc0aa20176cb04a7ed3","guantes_certeros":"/_blob/40fbd943869099b43115bbe11314932f","guantes_cuero":"/_blob/8394abb9f587dd6e92ccaa8549cf4700","guantes_runicos":"/_blob/9210bac3084bb3652441cf26e0691803","hacha_trueno":"/_blob/a768d5746cde1d9cfc32647a8b08134a","hoja_alba":"/_blob/28dfe12fcbc7548736da348d1ac67109","hoja_cuervo":"/_blob/6ba98770e5c129ad3b985680276a6cac","llave_archivo":"/_blob/b03499ce3fdcd35b403f100d9ad4c50a","malla":"/_blob/b29d10942b6202b646341c9ddb1d91c3","mandoble_paso":"/_blob/84b84ffdb65ba275bd88789ba4792c71","manto_archimago":"/_blob/f07eadda26ad653d4c653e5fb1ca7f94","martillo_montana":"/_blob/aa9583b13b91a8e5840bfb24fd037a20","matadragones":"/_blob/dc886f83d649dcc6ec9e95c97eeadec1","orbe_cristal":"/_blob/8d96b985825cc988d2b18cd97a1262a8","pantalon_cuero":"/_blob/b4b7e217b76b85c7d4fd1559fe91f67a","peto_cazador":"/_blob/b37f93e595308406bae0fc2a2d15963a","sello_bodegas":"/_blob/9a9c0e2fbfe2d65fabde582c1936dfeb","sello_cripta":"/_blob/83ccd61c27086c89a1cdc7b3e8331e93","sello_ruinas":"/_blob/92d62c92f49c8cd801505223ad85979f","sombrero_sabio":"/_blob/6108217ce5e8c0dffe69d6e6a61cb4a9","tomo_veterano":"/_blob/64240305e835582b0bc371a223e606e6","trono_escarcha":"/_blob/9a7ecdfcebc57cf661e439ba1dadce8b","tunica":"/_blob/c4ff1bc9fb62bb3d55e8c4febe173120","tunica_luna":"/_blob/d9623073a1433c3f9644a2a5613836de","varita_roble":"/_blob/b883a2d508375bc2f4c90292335faf47","varita_tormenta":"/_blob/5465aa7c3c886ee767b6575d66bb955a","yelmo_guardian":"/_blob/63ce5cda6983d06d7968003e4639b790","yelmo_ogro":"/_blob/db857aa448991042b3a1eecad289126c"};
+function snapshot(c) { return { gold: c.gold, wood: c.wood, crystal: c.crystal, bag: c.bag.length, books: c.books.length, heroes: c.party.map(function (h) { return { id: h.id, level: h.level, xp: h.xp }; }) }; }
+function spoilsOf(c, was, face) {
+  var coins = [['gold', ' de oro', 'var(--md-sys-color-primary-bright)'], ['wood', ' de madera', 'var(--md-extended-color-earth)'], ['crystal', ' cristales', 'var(--md-sys-color-secondary)']].filter(function (k) { return c[k[0]] > was[k[0]]; }).map(function (k) { return { text: '+' + (c[k[0]] - was[k[0]]) + k[1], color: k[2] }; });
+  var heroes = was.heroes.map(function (b) {
+    var h = c.party.find(function (x) { return x.id === b.id; }), up = h.level > b.level, gain = h.xp - b.xp;
+    for (var l = b.level; l < h.level; l++) gain += xpNeed(l);
+    var from = up ? 0 : 100 * b.xp / xpNeed(h.level), to = 100 * h.xp / xpNeed(h.level);
+    return { name: HERO[h.id].name, level: h.level, layers: face(h.id), gain: '+' + gain + ' XP' + (up ? ' · ¡sube de nivel!' : ''), from: from + '%', add: Math.max(0, to - from) + '%', next: h.xp + ' / ' + xpNeed(h.level) + ' para el nivel ' + (h.level + 1) };
+  });
+  var items = c.bag.slice(was.bag).map(function (id) { var g = item(id), base = id.split('~')[0]; return { img: PIEZAPICS[base] || ITEMPICS[g.icon], name: g.name, color: RARITY[g.r].color, kind: RARITY[g.r].name }; })
+    .concat(c.books.slice(was.books).map(function (id) { return { img: PIEZAPICS[id] || ITEMPICS[BOOKS[id].icon], name: BOOKS[id].name, color: '#c9a6ff', kind: 'Libro' }; }));
+  return { coins: coins, heroes: heroes, items: items };
+}
 function applyBattle(c, n, res) {
   c.fights++; c.bless = 0; c.items = res.items;
   res.party.forEach(function (r) {
@@ -1470,6 +1528,21 @@ function arrive(c, n) {
   if (n.wood) { c.wood += n.wood; c.done[n.id] = true; return '+' + n.wood + ' de madera.'; }
   if (n.crystal) { c.crystal += n.crystal; c.done[n.id] = true; return '+' + n.crystal + ' cristales.'; }
   return '';
+}
+// ¿Alcanza el movimiento para dar siquiera un paso hacia ese punto?
+function stuck(c, to) {
+  var path = to && findPath(c, to[0], to[1]);
+  if (!path || !path.steps.length) return false;
+  var s = path.steps[0];
+  return !guardOf(c, nodeAt(c, s[0], s[1])) && COST[GRID[s[1]][s[0]]] > c.mp;
+}
+function travelText(c, path, guard) {
+  var s = path.steps[0];
+  if (s && !guardOf(c, nodeAt(c, s[0], s[1])) && COST[GRID[s[1]][s[0]]] > c.mp) return 'Sin movimiento: terminar el día';
+  var verb = guard ? 'Ir a atacar' : 'Viajar';
+  if (path.cost <= c.mp) return verb + ' · usa ' + path.cost + ' de ' + c.mp + ' de movimiento';
+  var days = 1 + Math.ceil((path.cost - c.mp) / MP_DAY);
+  return (guard ? 'Acercarte' : 'Avanzar') + ' · llegas en ' + days + ' días';
 }
 function objectives(c) {
   if (c.region === 4) {
@@ -1919,7 +1992,8 @@ class Component extends DCLogic {
 }
   finish(res) {
     var n = this.foe, c = this.c;
-    var r = applyBattle(c, n, res);
+    var was = snapshot(c), r = applyBattle(c, n, res);
+    this.spoils = res.result === 'win' && n.t !== 'nucleo' ? { c: c, data: spoilsOf(c, was, function (id) { return LAYERS[id].map(function (l) { return { src: l.src }; }); }) } : null;
     if (res.result === 'win' && n.t !== 'nucleo' && n.t !== 'plaza') { var p = nodePos(c, n); c.pos = p.slice(); reveal(c, p[0], p[1], 3); }
     this.battle = null; this.foe = null; this.msg = r.text; this.sel = null;
     this.refresh();
@@ -1973,7 +2047,7 @@ class Component extends DCLogic {
       heroes: c ? everyone(c).map(function (h) { return { name: HERO[h.id].name, level: h.level }; }) : []
     });
     v.reader = readerVals(this);
-    if (v.reader) v.levelUp = false; // primero la historia, después el resumen
+    if (v.reader) v.levelUp = v.spoils = false; // primero la historia, después el resumen
     if (v.reader && prefs.bigText) v.reader.blocks.forEach(function (p) { p.size = 'var(--md-sys-typescale-title-large-size)'; });
     return v;
 }
@@ -2102,7 +2176,7 @@ class Component extends DCLogic {
       guard: guard ? guard.f.map(function (f) { return FOE_NAME[f]; }).join(', ') : '',
       rec: guard ? 'Recomendado: ' + guard.n + (guard.n > 1 ? ' héroes' : ' héroe') + ', nivel ' + guard.lv : '',
       risk: risk ? risk[0] : '', riskColor: risk ? risk[1] : '#fff',
-      travel: !here && path && !(guard && this.reachable(node)) ? (guard ? 'Atacar' : 'Viajar') + ' (' + path.cost + ' de ' + c.mp + ')' : '',
+      travel: !here && path && !(guard && this.reachable(node)) ? travelText(c, path, !!guard) : '',
       blocked: !here && !path && seen(at[0], at[1]) ? (t === 'G' || at[0] > 17 ? 'No hay paso: el portón está sellado.' : 'No se puede llegar ahí.') : ''
   };
     var canFight = !!(node && guard && this.reachable(node));
@@ -2202,9 +2276,11 @@ class Component extends DCLogic {
           laterText: c.choose ? 'Volver' : 'Decidir más tarde (en un pueblo)' };
       })(),
       place: place, prep: guard ? prepFor(c, node).map(function (t) { return { text: t }; }) : [], defeat: c.defeat && !this.scene ? this.defeatVals(c) : false, hasGuard: !!(place.guard || place.blocked), msg: this.msg, flagSrc: PICS.bandera, closeMsg: function () { self.msg = ''; self.refresh(); }, canFight: canFight, fightIt: function () { if (!self.walking) self.engage(node); },
-      levelUp: c.ups && c.ups.length && !this.battle && !this.alert ? { heroes: c.ups.map(function (u) { return { name: u.name, level: 'Nivel ' + u.from + ' → ' + u.to, rows: u.rows, learned: u.learned || [] }; }), close: function () { delete c.ups; saveGame(c); self.refresh(); } } : false,
+      spoils: this.spoils && this.spoils.c === c && !this.battle && !this.alert ? Object.assign({ close: function () { self.spoils = null; self.refresh(); } }, this.spoils.data) : false,
+      goal: (function () { var o = objectives(c).find(function (x) { return !x[1]; }); return o && !c.defeat ? { text: o[0], open: function () { self.tab = 'diario'; self.refresh(); } } : false; })(),
+      levelUp: c.ups && c.ups.length && !this.battle && !this.alert && !(this.spoils && this.spoils.c === c) ? { heroes: c.ups.map(function (u) { return { name: u.name, level: 'Nivel ' + u.from + ' → ' + u.to, rows: u.rows, learned: u.learned || [] }; }), close: function () { delete c.ups; saveGame(c); self.refresh(); } } : false,
       alert: this.alert,
-      travelGo: function () { self.focus = null; self.travel(); },
+      travelGo: function () { self.focus = null; if (stuck(c, self.sel)) { if (prefs.askEnd && c.mp >= 2) { self.askingEnd = c; self.refresh(); } else self.endDay(); return; } self.travel(); },
       tabs: [['lugar', 'Lugar'], ['grupo', 'Grupo'], ['lugares', 'Lugares'], ['diario', 'Diario']].map(function (t, i) { return { id: t[0], key: String(i + 1), name: t[1], on: (self.tab || 'lugar') === t[0] ? 'true' : 'false', pick: function () { self.tab = t[0]; self.refresh(); } }; }),
       tabName: { lugar: 'Lugar', grupo: 'Grupo', lugares: 'Lugares', diario: 'Diario' }[this.tab || 'lugar'],
       tabPlace: (this.tab || 'lugar') === 'lugar', tabGroup: this.tab === 'grupo', tabList: this.tab === 'lugares', tabDiary: this.tab === 'diario',

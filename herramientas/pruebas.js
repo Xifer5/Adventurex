@@ -40,7 +40,10 @@ const { chromium } = require(process.argv[2] || 'playwright');
     else { const tab = p.locator('.tabs button').first(); if (await tab.count() && await tab.isEnabled()) { await tab.click(); const act = p.locator('.acts button').first(); if (await act.count()) await act.click(); const target = p.locator('.pre button').first(); if (!(await confirm.count()) && await target.count()) await target.click(); } }
     await p.waitForTimeout(700);
   }
-  await p.waitForTimeout(800); await skip(); await p.waitForTimeout(500); await shot('n-map');
+  await p.waitForTimeout(800); await skip(); await p.waitForTimeout(500);
+  // La pantalla de recompensas va encima del mapa: se cierra antes de seguir.
+  const got = p.getByRole('dialog', { name: 'Recompensas' }); if (await got.count()) { await shot('n-spoils'); await got.locator('button').click(); await p.waitForTimeout(300); }
+  await shot('n-map');
   console.log('toast', await p.locator('.mp-toast').count()); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('toast tras Escape', await p.locator('.mp-toast').count());
   for (const t of ['Grupo', 'Lugares', 'Diario']) { await click(t); await shot('n-tab-' + t); }
   await click('Lugar'); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); await shot('n-mmap');

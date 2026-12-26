@@ -151,6 +151,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <img src="{{i.img}}" alt="" style="width: 56px; height: 56px; opacity: {{i.dim}}">
 <span style="font-size: var(--md-sys-typescale-label-small-size); line-height: 1.1; color: {{i.color}}">{{i.name}}</span>
 <span style="position: absolute; right: 4px; top: 2px; font-size: var(--md-sys-typescale-body-small-size); font-weight: 800">{{i.qty}}</span>
+<sc-if value="{{i.up}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Mejor que lo que llevas" style="position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--md-sys-color-tertiary); color: #0d1a10; font-size: 12px; line-height: 20px; font-weight: 900">▲</span></sc-if>
 </button>
 </sc-for>
 </div>
@@ -593,6 +594,23 @@ function allBonus(h) {
   return out;
 }
 function full(h) { return heroStats({ id: h.id, level: h.level, bonus: allBonus(h) }); }
+// Puntúa lo que le importa a cada tipo de héroe y prueba la pieza en sus huecos.
+var UP_WEIGHT = {
+  war: { atk: 2, mag: 0.1, def: 1.6, maxHp: 0.25, maxMp: 0.1, spd: 0.8, crit: 0.6, eva: 0.6 },
+  mage: { atk: 0.2, mag: 2, def: 1, maxHp: 0.2, maxMp: 0.3, spd: 0.8, crit: 0.5, eva: 0.5 },
+  arc: { atk: 2, mag: 0.2, def: 1, maxHp: 0.2, maxMp: 0.1, spd: 1.2, crit: 1.2, eva: 0.8 }
+};
+function isUpgrade(h, id) {
+  var g = item(id), k = kindOf(h.id);
+  if (!g || !canUse(h, g.cls, g)) return false;
+  var w = UP_WEIGHT[k === 'mage' || k === 'cle' || k === 'nec' ? 'mage' : k === 'arc' || k === 'rog' ? 'arc' : 'war'];
+  var score = function (hero) { var s = full(hero); return Object.keys(w).reduce(function (n, key) { return n + (s[key] || 0) * w[key]; }, 0); };
+  var now = score(h);
+  return slotsFor(g).some(function (slot) {
+    var trial = { id: h.id, level: h.level, bonus: h.bonus, eq: Object.assign({}, h.eq) };
+    return equip({ bag: [id] }, trial, id, slot) && score(trial) > now + 0.5;
+  });
+}
 function slotsFor(g) { return g.slot === 'ring' ? ['ring1', 'ring2'] : [g.slot]; }
 function canUse(h, cls, g) {
   if (!cls) return true;
@@ -718,7 +736,7 @@ class Component extends DCLogic {
     };
     var cell = function (o) {
       var on = sel && sel.kind === o.kind && sel.id === o.id && !sel.slot;
-      return { img: itemPic(o), name: o.name, qty: o.qty > 1 ? 'x' + o.qty : '', color: o.color, border: on ? '#ffffff' : o.color, dim: o.ok ? '1' : '.38', pick: function () { set({ sel: { kind: o.kind, id: o.id } }); } };
+      return { up: !!o.up, img: itemPic(o), name: o.name, qty: o.qty > 1 ? 'x' + o.qty : '', color: o.color, border: on ? '#ffffff' : o.color, dim: o.ok ? '1' : '.38', pick: function () { set({ sel: { kind: o.kind, id: o.id } }); } };
     };
     var only = this.only;
     var tally = {};
@@ -726,7 +744,7 @@ class Component extends DCLogic {
     Object.keys(tally).forEach(function (id) {
       var g = item(id);
       if (only && slotsFor(g).indexOf(only) < 0 && tab === groupOf(g)) { count[groupOf(g)] = (count[groupOf(g)] || 0) + 1; return; }
-      push(cell({ kind: 'gear', id: id, icon: g.icon, pic: g.pic, name: g.name, qty: tally[id], color: RARITY[g.r].color, ok: canUse(h, g.cls, g) }), groupOf(g));
+      push(cell({ kind: 'gear', id: id, icon: g.icon, pic: g.pic, name: g.name, qty: tally[id], color: RARITY[g.r].color, ok: canUse(h, g.cls, g), up: isUpgrade(h, id) }), groupOf(g));
     });
     Object.keys(USABLES).forEach(function (id) { if (c.items[id] > 0) push(cell({ kind: 'use', id: id, icon: USABLES[id].icon, name: USABLES[id].name, qty: c.items[id], color: '#c9c4b8', ok: true }), 'use'); });
     var books = {};
