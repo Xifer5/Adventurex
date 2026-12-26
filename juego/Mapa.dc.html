@@ -193,6 +193,59 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mp-tabs button{flex-direction:column;gap:0;min-width:0;padding:0;font-size:var(--md-sys-typescale-label-small-size)}
 }
 .rpg button:not(:disabled):hover,.mp button:not(:disabled):hover,.hv button:not(:disabled):hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-hover-state-layer-opacity),transparent)}.rpg button:not(:disabled):active,.mp button:not(:disabled):active,.hv button:not(:disabled):active{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor var(--md-sys-state-pressed-state-layer-opacity),transparent)}.rpg button:focus-visible,.mp button:focus-visible,.hv button:focus-visible{outline:3px solid var(--md-sys-color-primary-bright);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.tw{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--md-sys-color-surface)}
+.tw-head{position:relative;flex:none;height:clamp(96px,20vh,190px)}
+.tw-head>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.tw-title{position:absolute;left:12px;bottom:8px;padding:6px 12px;border-radius:var(--md-sys-shape-corner-medium);background:rgba(13,17,27,.88)}
+.tw-title h2{margin:0;font-family:Cinzel,serif;font-size:var(--md-sys-typescale-title-large-size);color:var(--md-sys-color-primary)}
+.tw-title span{font-size:var(--md-sys-typescale-body-medium-size);font-weight:700}
+.mp .tw-leave{position:absolute;right:10px;top:10px;min-height:48px;padding:0 18px}
+.tw-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box}
+.tw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;overflow:auto}
+.mp .tw-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:var(--md-sys-shape-corner-large);border:2px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container);text-align:center}
+.mp .tw-card[aria-pressed="true"]{border-color:var(--md-sys-color-primary);background:var(--md-sys-color-primary-container)}
+.tw-card img{width:100%;max-width:140px;height:auto}
+.tw-card b{font-family:Cinzel,serif;font-size:var(--md-sys-typescale-body-large-size)}
+.tw-card small{font-size:var(--md-sys-typescale-body-small-size);color:var(--md-sys-color-on-surface-variant);line-height:1.2}
+.tw-card em:not(.on){display:none}
+.tw-card em{position:absolute;top:6px;right:6px;font-style:normal;font-weight:800;font-size:var(--md-sys-typescale-label-small-size);padding:2px 8px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.tw-card em:empty{display:none}
+.tw-room{display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px;border-radius:var(--md-sys-shape-corner-large);background:var(--md-sys-color-surface-container-low)}
+.tw-room:not(:has(.tw-list))::after{content:'Elige un local.';margin:auto;color:var(--md-sys-color-on-surface-variant)}
+.tw-roomhead{display:flex;align-items:center;gap:10px}
+.tw-roomhead h3{margin:0;font-family:Cinzel,serif;font-size:var(--md-sys-typescale-title-large-size);color:var(--md-sys-color-primary)}
+.mp .tw-back{display:none;min-height:48px;padding:0 14px}
+.tw-filters{display:flex;flex-wrap:wrap;gap:6px}
+.tw-filters:empty{display:none}
+.mp .tw-filters button{min-height:48px;padding:0 14px;border-radius:var(--md-sys-shape-corner-small);border:1px solid var(--md-sys-color-outline);background:transparent;font-weight:700}
+.mp .tw-filters button[aria-pressed="true"]{background:var(--md-sys-color-primary-container);border-color:var(--md-sys-color-primary)}
+.tw-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.mp .tw-item{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:6px 12px;text-align:left;border-radius:var(--md-sys-shape-corner-small);border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container-high);font-weight:700}
+.mp .tw-item:disabled{opacity:.5}
+.tw-item small{font-size:var(--md-sys-typescale-body-small-size);color:var(--md-sys-color-primary-bright);white-space:nowrap}
+.tw-msg{flex:none;padding:6px 14px;background:var(--md-sys-color-surface-container);font-weight:700;font-size:var(--md-sys-typescale-body-medium-size)}
+
+@media (max-width:839px) and (orientation:portrait), (max-width:839px) and (min-height:501px){
+.tw-head{height:150px}
+.tw-body{grid-template-columns:minmax(0,1fr);gap:0;padding:8px}
+.tw .tw-room,.tw.open .tw-grid{display:none}
+.tw.open .tw-room{display:flex}
+.mp .tw-back{display:inline-block}
+}
+@media (max-height:500px) and (orientation:landscape){
+.tw-head{height:64px}
+.tw-title{bottom:4px;padding:2px 10px}
+.tw-title h2{font-size:var(--md-sys-typescale-body-large-size)}
+.mp .tw-leave{top:8px}
+.tw-body{padding:6px;gap:6px}
+.tw-grid{gap:6px}
+.mp .tw-card{padding:4px}
+.tw-card img{max-width:76px}
+.tw-card small{display:none}
+.tw-room{padding:6px;gap:4px}
+.tw-roomhead h3{font-size:var(--md-sys-typescale-body-large-size)}
+}
 </style>
 </helmet>
 <div class="mp" style="background: var(--md-sys-color-surface)">
@@ -205,7 +258,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 14 · 25 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 15 · 26 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>
@@ -367,6 +420,9 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <sc-if value="{{canFight}}" hint-placeholder-val="{{false}}">
 <button onClick="{{fightIt}}" style="min-height: 48px; border-radius: var(--md-sys-shape-corner-small); border: 2px solid var(--md-sys-color-error); background: var(--md-sys-color-error-container); font-weight: 800; font-size: var(--md-sys-typescale-body-large-size)">Combatir</button>
 </sc-if>
+<sc-if value="{{canEnter}}" hint-placeholder-val="{{false}}">
+<button onClick="{{enter}}" class="btn btn-filled" style="min-height: 48px">{{enterName}}</button>
+</sc-if>
 <sc-if value="{{place.travel}}" hint-placeholder-val="{{false}}">
 <button onClick="{{travelGo}}" class="btn btn-filled" style="min-height: 48px">{{place.travel}}</button>
 </sc-if>
@@ -427,6 +483,34 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </sc-for>
 </div>
 </div>
+<sc-if value="{{town}}" hint-placeholder-val="{{false}}">
+<div class="{{town.cls}}" role="dialog" aria-label="{{town.name}}">
+<header class="tw-head">
+<img src="{{town.back}}" alt="">
+<div class="tw-title"><h2>{{town.name}}</h2><span>Oro {{gold}} · Madera {{wood}} · Cristal {{crystal}}</span></div>
+<button class="btn btn-tonal tw-leave" onClick="{{town.leave}}">Salir al mapa</button>
+</header>
+<div class="tw-body">
+<div class="tw-grid">
+<sc-for list="{{town.buildings}}" as="b" hint-placeholder-count="4">
+<button class="tw-card" onClick="{{b.pick}}" aria-pressed="{{b.on}}"><img src="{{b.art}}" alt=""><b>{{b.name}}</b><small>{{b.hint}}</small><em class="{{b.badgeCls}}">{{b.badge}}</em></button>
+</sc-for>
+</div>
+<div class="tw-room">
+<sc-if value="{{town.open}}" hint-placeholder-val="{{false}}">
+<div class="tw-roomhead"><button class="btn btn-outlined tw-back" data-esc onClick="{{town.closeBuilding}}">‹ Locales</button><h3>{{town.open}}</h3></div>
+<div class="tw-filters" role="group" aria-label="Filtrar la tienda"><sc-for list="{{town.filters}}" as="f" hint-placeholder-count="0"><button aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.name}}</button></sc-for></div>
+<div class="tw-list">
+<sc-for list="{{town.items}}" as="a" hint-placeholder-count="4">
+<button class="tw-item" onClick="{{a.pick}}" disabled="{{a.off}}"><span>{{a.label}}</span><small>{{a.price}}</small></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+<sc-if value="{{msg}}" hint-placeholder-val="{{false}}"><div class="tw-msg" role="status">{{msg}}</div></sc-if>
+</div>
+</sc-if>
 <sc-if value="{{defeat}}" hint-placeholder-val="{{false}}">
 <div role="dialog" aria-label="Derrota" style="position: absolute; inset: 0; z-index: 17; display: flex; padding: 16px; box-sizing: border-box; overflow: auto; background: rgba(8,10,18,.9)">
 <div style="margin: auto; max-width: 520px; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); border: 2px solid var(--md-sys-color-error); line-height: 1.4">
@@ -1551,6 +1635,39 @@ var ABOUT = {
   cripta: 'Guarda el Sello que abre el portón.', enemigo: 'Enemigos en el camino.'
   };
 
+/* ===================== PUEBLOS Y CASTILLOS ===================== */
+function isTown(c, n) { return !!n && (n.t === 'pueblo' || (n.t === 'castillo' && !!c.owned[n.id])); }
+// Cada acción de un pueblo pertenece a un local.
+function buildingOf(a) {
+  if (a.cat === 'Libros') return 'libreria';
+  if (a.cat !== 'Servicios') return 'tienda';
+  if (/^Fardo/.test(a.label)) return 'tienda';
+  if (/forja|herrería/i.test(a.label)) return 'forja';
+  if (/^(Viajar|Subir|Bajar|Descender|Regresar)/.test(a.label)) return 'caminos';
+  return 'taberna';
+}
+function svg(body) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">' + body + '</svg>'); }
+function house(wall, roof, extra) {
+  return svg('<ellipse cx="60" cy="84" rx="52" ry="5" fill="#000" opacity=".3"/><rect x="22" y="40" width="76" height="44" fill="' + wall + '" stroke="#2a2018" stroke-width="3"/><path d="M12 44L60 10L108 44Z" fill="' + roof + '" stroke="#2a2018" stroke-width="3" stroke-linejoin="round"/>' + extra);
+}
+var DOOR = '<path d="M50 84V62a10 10 0 0 1 20 0v22Z" fill="#5a3a22" stroke="#2a2018" stroke-width="3"/>';
+var WIN = '<g fill="#ffd77a" stroke="#2a2018" stroke-width="2.5"><rect x="29" y="54" width="13" height="13"/><rect x="78" y="54" width="13" height="13"/></g>';
+var BUILDINGS = {
+  tienda: { name: 'Tienda', hint: 'Armas, armaduras y consumibles', art: house('#d9c49a', '#a8483a', DOOR + WIN + '<path d="M24 40h72l-4 12q-7 6-14 0q-8 6-15 0q-7 6-14 0q-8 6-15 0q-7 6-10-12Z" fill="#e8d7b0" stroke="#2a2018" stroke-width="2.5"/>') },
+  forja: { name: 'Forja', hint: 'Mejora permanente para todo el grupo', art: house('#8b8780', '#4a4a55', '<rect x="80" y="14" width="13" height="24" fill="#6b6259" stroke="#2a2018" stroke-width="3"/><circle cx="90" cy="8" r="5" fill="#c9c4bb"/><path d="M34 84V58h40v26Z" fill="#2a2018"/><path d="M44 82q-2-14 8-20q0 9 6 9q1-7 6-9q8 9 2 20Z" fill="#ff8a2a"/><path d="M80 66h24l-5 8h-5v6h6v4H82v-4h6v-6h-4Z" fill="#2a2a33"/>') },
+  libreria: { name: 'Librería', hint: 'Libros de hechizos y técnicas', art: house('#b7a6c9', '#453a7a', DOOR + WIN + '<path d="M48 28q6-4 12 0q6-4 12 0v13q-6-4-12 0q-6-4-12 0Z" fill="#f4ead2" stroke="#2a2018" stroke-width="2.5"/>') },
+  taberna: { name: 'Taberna', hint: 'Descansar, reclutar y organizar el grupo', art: house('#c99a66', '#5c6b3a', DOOR + WIN + '<path d="M96 46h14" stroke="#2a2018" stroke-width="3"/><rect x="100" y="48" width="14" height="17" rx="2" fill="#f2c14e" stroke="#2a2018" stroke-width="2.5"/><path d="M114 52h3v8h-3" fill="none" stroke="#2a2018" stroke-width="2.5"/>') },
+  caminos: { name: 'Caminos', hint: 'Viajar a otra región', art: svg('<ellipse cx="60" cy="84" rx="44" ry="5" fill="#000" opacity=".3"/><rect x="55" y="14" width="10" height="70" fill="#7a5a38" stroke="#2a2018" stroke-width="3"/><path d="M28 22h56l12 10-12 10H28Z" fill="#d9c49a" stroke="#2a2018" stroke-width="3"/><path d="M92 50H36L24 60l12 10h56Z" fill="#c9a06a" stroke="#2a2018" stroke-width="3"/>') }
+};
+var TOWN_LOOK = {
+  1: ['#7fc4ee', '#5f9a4a', '#4a7d3a'], 2: ['#9fb4b8', '#5c7a66', '#456052'], 3: ['#c3dcf0', '#dfe9f2', '#b4c6d8'], 4: ['#8a4a63', '#6a4438', '#4a2f2a']
+};
+function townBack(c, n) {
+  var k = TOWN_LOOK[c.region || 1], towers = n.t === 'castillo';
+  var back = towers ? '<g fill="#8d93ac" stroke="#3a3f55" stroke-width="3"><rect x="300" y="50" width="200" height="90"/><rect x="270" y="24" width="46" height="116"/><rect x="484" y="24" width="46" height="116"/><path d="M264 26l29-24 29 24ZM478 26l29-24 29 24Z" fill="#a8483a"/></g>' : '<g fill="#e8d7b0" stroke="#3a3f55" stroke-width="3"><path d="M286 122V88l28-24 28 24v34ZM362 112V66l38-32 38 32v46ZM458 124V94l26-22 26 22v30ZM150 128v-28l22-18 22 18v28ZM610 122V90l26-20 26 20v32Z"/></g><g fill="#a8483a"><path d="M278 90l36-32 36 32ZM352 70l48-42 48 42ZM450 96l34-30 34 30Z"/></g>';
+  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice"><rect width="800" height="180" fill="' + k[0] + '"/><circle cx="690" cy="44" r="24" fill="#fff3c4"/><path d="M0 120Q160 60 330 112T640 100T800 112V180H0Z" fill="' + k[2] + '"/><g transform="translate(160 56) scale(.6)">' + back + '</g><path d="M0 138Q220 108 430 136T800 130V180H0Z" fill="' + k[1] + '"/></svg>');
+}
+
 /* ===================== INTERFAZ ===================== */
 class Component extends DCLogic {
   componentWillUnmount() { this.stop(); clearTimeout(this.fadeTimer); }
@@ -1590,12 +1707,12 @@ class Component extends DCLogic {
   resume() {
     var c = loadGame();
     if (!c) return;
-    setRegion(c); markOld(c); this.c = c; this.scene = null; this.sel = null; this.battle = null; this.sheet = null; this.keep = false; this.msg = 'Partida recuperada. Día ' + c.day + '.'; this.refresh();
+    setRegion(c); markOld(c); this.c = c; this.scene = null; this.sel = null; this.battle = null; this.sheet = null; this.town = null; this.keep = false; this.msg = 'Partida recuperada. Día ' + c.day + '.'; this.refresh();
 }
   start(id) {
     this.c = newCampaign(id); this.c.read = {}; this.scene = null; this.c.diff = this.pickDiff || 'normal'; this.c.region = 1; setRegion(this.c); reveal(this.c, START[0], START[1], 3); reveal(this.c, TOWN[0], TOWN[1], 2);
     this.c.prologue = true; note(this.c, 'Día 1. Las tierras de Brisaluz esperan.');
-    this.sel = null; this.battle = null; this.sheet = null; this.msg = 'Toca una casilla o un enemigo para ver el camino, y vuelve a tocar para ir. Al alcanzar a un enemigo empieza el combate.'; this.refresh();
+    this.sel = null; this.battle = null; this.sheet = null; this.town = null; this.msg = 'Toca una casilla o un enemigo para ver el camino, y vuelve a tocar para ir. Al alcanzar a un enemigo empieza el combate.'; this.refresh();
 }
   select(x, y) {
     if (this.walking) return;
@@ -1612,7 +1729,12 @@ class Component extends DCLogic {
     this.walking = true; this.msg = '';
     var step = function () {
       var s = steps[0];
-      if (!s) { self.walking = false; self.refresh(); return; }
+      if (!s) {
+        self.walking = false;
+        var at = nodeAt(c, c.pos[0], c.pos[1]);
+        if (isTown(c, at) && !guardOf(c, at)) self.enterTown(at.id);
+        self.refresh(); return;
+      }
       var cost = COST[GRID[s[1]][s[0]]], n = nodeAt(c, s[0], s[1]);
       // Tocar a un guardián inicia el combate, aunque no quede movimiento para una casilla entera.
       if (guardOf(c, n)) { c.mp = Math.max(0, c.mp - cost); self.sel = s; self.engage(n); return; }
@@ -1630,8 +1752,10 @@ class Component extends DCLogic {
     var p = nodePos(this.c, n);
     return Math.abs(p[0] - this.c.pos[0]) + Math.abs(p[1] - this.c.pos[1]) <= 1;
 }
+  enterTown(id) { this.town = id; this.building = null; this.filter = 'Todo'; this.msg = ''; this.sel = null; }
+  leaveTown() { this.town = null; this.building = null; this.refresh(); }
   fight(n) {
-    this.stop(); this.foe = n;
+    this.town = null; this.stop(); this.foe = n;
     var before = sceneBefore(this.c, n.id);
     if (before) { this.scene = { key: before, page: 0, then: n.id }; this.refresh(); return; }
     this.battle = battleFor(this.c, n); this.refresh();
@@ -1828,6 +1952,32 @@ class Component extends DCLogic {
     var acts = node && here && !guard ? actionsAt(c, node).map(function (a) {
       return { cat: a.cat, label: a.label.replace('Comprar: ', ''), price: a.price, off: a.off, pick: function () { var from = c.region; a.run(); if (c.region !== from) { self.sel = null; self.msg = 'Has llegado a ' + regionOf(c).name + '.'; } self.refresh(); } };
     }) : [];
+    // En pueblos y castillos propios las acciones viven en su pantalla, no en el panel.
+    var hereNode = nodeAt(c, c.pos[0], c.pos[1]), inTown = isTown(c, hereNode) && !guardOf(c, hereNode);
+    if (!inTown || this.town !== (hereNode && hereNode.id)) this.town = null;
+    var townView = false, enterName = '';
+    if (inTown && here) { enterName = 'Entrar en ' + hereNode.name; acts = []; }
+    if (this.town) {
+      var all = actionsAt(c, hereNode).map(function (a) {
+        return { cat: a.cat, key: buildingOf(a), label: a.label.replace('Comprar: ', ''), price: a.price, off: a.off, pick: function () { var reg = c.region; a.run(); if (c.region !== reg) { self.town = null; self.sel = null; self.msg = 'Has llegado a ' + regionOf(c).name + '.'; } self.refresh(); } };
+      });
+      var open = this.building && all.some(function (a) { return a.key === self.building; }) ? this.building : null;
+      var list = all.filter(function (a) { return a.key === open; });
+      var tcats = ['Armas', 'Armaduras', 'Joyas', 'Consumibles', 'Servicios'].filter(function (k) { return list.some(function (a) { return a.cat === k; }); });
+      var many = open === 'tienda' && tcats.length > 1, tf = many && tcats.indexOf(this.filter) >= 0 ? this.filter : 'Todo';
+      townView = {
+        name: hereNode.name, back: townBack(c, hereNode), cls: open ? 'tw open' : 'tw',
+        buildings: Object.keys(BUILDINGS).filter(function (k) { return all.some(function (a) { return a.key === k; }); }).map(function (k) {
+          var ready = all.filter(function (a) { return a.key === k && !a.off; }).length;
+          return { name: BUILDINGS[k].name, hint: k === 'taberna' && !all.some(function (x) { return /Posada|posada/.test(x.label); }) ? 'Reclutar y organizar el grupo' : BUILDINGS[k].hint, art: BUILDINGS[k].art, on: open === k ? 'true' : 'false', badge: k === 'forja' && ready ? 'Lista' : '', badgeCls: k === 'forja' && ready ? 'on' : '', pick: function () { self.building = k; self.filter = 'Todo'; self.msg = ''; self.refresh(); } };
+        }),
+        open: open ? BUILDINGS[open].name : false, hint: open ? BUILDINGS[open].hint : '',
+        filters: many ? ['Todo'].concat(tcats).map(function (k) { return { name: k === 'Servicios' ? 'Fardos' : k, on: tf === k ? 'true' : 'false', pick: function () { self.filter = k; self.refresh(); } }; }) : [],
+        items: tf === 'Todo' ? list : list.filter(function (a) { return a.cat === tf; }),
+        closeBuilding: function () { self.building = null; self.refresh(); },
+        leave: function () { self.leaveTown(); }
+      };
+    }
     var cats = ['Armas', 'Armaduras', 'Joyas', 'Libros', 'Consumibles', 'Servicios'].filter(function (k) { return acts.some(function (a) { return a.cat === k; }); });
     var hasFilters = acts.length > 7 && cats.length > 1, filter = hasFilters && cats.indexOf(this.filter) >= 0 ? this.filter : 'Todo';
     var filters = hasFilters ? ['Todo'].concat(cats).map(function (k) { return { name: k, on: filter === k ? 'true' : 'false', pick: function () { self.filter = k; self.refresh(); } }; }) : [];
@@ -1890,6 +2040,7 @@ class Component extends DCLogic {
       tabs: [['lugar', 'Lugar'], ['grupo', 'Grupo'], ['lugares', 'Lugares'], ['diario', 'Diario']].map(function (t, i) { return { id: t[0], key: String(i + 1), name: t[1], on: (self.tab || 'lugar') === t[0] ? 'true' : 'false', pick: function () { self.tab = t[0]; self.refresh(); } }; }),
       tabName: { lugar: 'Lugar', grupo: 'Grupo', lugares: 'Lugares', diario: 'Diario' }[this.tab || 'lugar'],
       tabPlace: (this.tab || 'lugar') === 'lugar', tabGroup: this.tab === 'grupo', tabList: this.tab === 'lugares', tabDiary: this.tab === 'diario',
+      town: townView, canEnter: !!enterName && !this.town, enterName: enterName, enter: function () { self.enterTown(hereNode.id); self.refresh(); },
       actions: acts, party: party, empty: empty, hasFilters: hasFilters, filters: filters,
       gridClass: this.big ? 'mp-grid big' : 'mp-grid', big: this.big ? 'true' : 'false', growText: this.big ? '▾ Ver el mapa' : '▴ Ampliar', grow: function () { self.big = !self.big; self.refresh(); },
       recenter: function () { var st = document.querySelector('.mp-stage'); if (st) st.dataset.k = ''; self.focus = null; self.center(); },
