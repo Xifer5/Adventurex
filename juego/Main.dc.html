@@ -637,6 +637,9 @@ var ARTE = {
   vampire: { c: '/_blob/56a8e906362c73082e6ddd29287c1ebb', a: '/_blob/aafee55ad7dd01355ab5de7e33a74b8c', pa: '38% 46.7%' }, // personajes/vampiro/
   lich: { c: '/_blob/22a6c1e16e7948139aec65de21146d0b', a: '/_blob/17988a8e48985c7db7ef128735be8e75', pa: '28% 58.3%' }, // personajes/liche/
   golem: { c: '/_blob/8d80a1a53739bcfde351f40dec1f5c4d', a: '/_blob/90be61e57ae5abaa7e6183ffe50e9de0', pa: '30% 41.7%' }, // personajes/golem-de-hielo/
+  drowned: { c: '/_blob/9fccfead6f63fe180e48661a217cb75e', a: '/_blob/ebac43a1958b11e33b79a611b6a77d1c', pa: '42% 46%' }, // personajes/ahogado/
+  wisp: { c: '/_blob/f134ae26605848a8122a4eeb0cc766e0', a: '/_blob/08a04efb647b270967422e6da209ce5d', pa: '36% 50%' }, // personajes/fuego-fatuo/
+  leech: { c: '/_blob/7156512e4ab30dfb120a03f622402787', a: '/_blob/c06718c67884d78238b1467157175354', pa: '42% 52%' }, // personajes/sanguijuela/
   frost: '/_blob/b4b37b67d8dd45d856f1df3d99ef98a4', // escenarios/cumbres-heladas.svg
   dragon: { c: '/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e', a: '/_blob/e684cbd030ca2236d317aef8a495ee9c', pa: '48% 56.7%' }, // personajes/dragon/
   king: { c: '/_blob/515fc3d200be815ecfc51d3846ac1cc1', a: '/_blob/f09325ee5681169289b0c72837a6da69', pa: '36% 45%' }, // personajes/rey-inmortal/
@@ -703,6 +706,9 @@ var FOES = {
   troll: { name: 'Troll del pantano', sprite: '#s-ogre', crop: '34 30 100 100', color: '#fff', hp: 470, atk: 40, mag: 0, def: 18, spd: 8, eva: 0, w: 15, rank: 'Normal', regen: 0.07, elem: { fuego: 1.75, hielo: 0.5 }, moves: ['smash', 'rock', 'crush'] },
   witch: { back: true, name: 'Bruja del pantano', sprite: '#s-sha', crop: '54 20 110 110', color: '#fff', hp: 230, atk: 14, mag: 34, def: 10, spd: 13, eva: 8, w: 10, rank: 'Normal', elem: { fuego: 1.35, rayo: 1.35, arcano: 0.5 }, moves: ['bog', 'toadhex', 'orb'] },
   hydra: { name: 'Hidra del pantano', sprite: '#s-boss', crop: '14 88 84 84', color: '#fff', hp: 1150, atk: 40, mag: 36, def: 22, spd: 10, eva: 0, w: 21, rank: 'Jefe', resistIntr: 0.5, boss: true, regen: 0.03, elem: { fuego: 1.75, rayo: 1.35, tierra: 0.5 }, moves: ['hbite', 'bog', 'hbite'] },
+  drowned: { name: 'Ahogado', sprite: '#s-skel', crop: '50 14 110 110', color: '#fff', hp: 185, atk: 31, mag: 0, def: 14, spd: 8, eva: 0, w: 10, rank: 'Normal', rises: 0.35, trait: 'Al caer se levanta una vez, salvo que esté quemado.', elem: { fuego: 1.75, rayo: 1.35, hielo: 0.5 }, moves: ['slash', 'slash', 'smash'] },
+  wisp: { back: true, name: 'Fuego fatuo', sprite: '#s-sha', crop: '45 50 120 120', color: '#fff', hp: 110, atk: 14, mag: 30, def: 6, spd: 19, eva: 30, w: 8, rank: 'Normal', fly: true, trait: 'Los golpes de arma fallan mucho; la magia siempre acierta, y el viento lo apaga.', elem: { viento: 1.75, arcano: 1.35, fuego: 0, tierra: 0 }, moves: ['orb', 'orb', 'hex'] },
+  leech: { name: 'Sanguijuela gigante', sprite: '#s-spider', crop: '20 70 130 130', color: '#fff', hp: 245, atk: 30, mag: 0, def: 10, spd: 10, eva: 4, w: 12, rank: 'Normal', trait: 'Se cura con lo que succiona.', elem: { fuego: 1.75, rayo: 1.35, tierra: 0.5 }, moves: ['suck', 'bite', 'suck'] },
   golem: { name: 'Gólem de hielo', sprite: '#s-ogre', crop: '55 12 90 90', color: '#fff', hp: 480, atk: 40, mag: 0, def: 26, spd: 6, eva: 0, w: 16, rank: 'Normal', elem: { fuego: 1.75, rayo: 1.35, hielo: 0 }, moves: ['smash', 'avalanche', 'crush'] },
   vampire: { name: 'Vampiro', sprite: '#s-dark', crop: '55 12 90 90', color: '#fff', hp: 400, atk: 40, mag: 28, def: 15, spd: 16, eva: 14, w: 10, rank: 'Élite', resistIntr: 0.75, elem: { fuego: 1.35, arcano: 1.35, hielo: 0.5 }, moves: ['bloodbite', 'gaze', 'bloodbite'] },
   lich: { back: true, name: 'Liche', sprite: '#s-necro', crop: '54 0 100 100', color: '#fff', hp: 360, atk: 14, mag: 37, def: 14, spd: 11, eva: 4, w: 10.5, rank: 'Élite', resistIntr: 0.75, elem: { fuego: 1.35, rayo: 1.35, hielo: 0, arcano: 0.5 }, moves: ['summon', 'frostnova', 'curse', 'drain'] },
@@ -805,6 +811,7 @@ var MOVES = {
   hfrenzy: { name: 'Triple dentellada', kind: 'phys', mult: 0.6, hits: 3, aim: 'weak', info: 2, fx: 'slash' },
   spray: { name: 'Aliento corrosivo', kind: 'mag', mult: 1.1, area: true, charged: true, status: ['veneno', 0.6, 3], info: 2, fx: 'poison' },
   avalanche: { name: 'Avalancha', kind: 'phys', mult: 0.8, area: true, charged: true, status: ['lento', 0.6, 2], info: 2, fx: 'smash' },
+  suck: { name: 'Succión', kind: 'phys', mult: 0.9, drain: true, aim: 'weak', info: 2, fx: 'poison' },
   bloodbite: { name: 'Mordisco de sangre', kind: 'phys', mult: 1, drain: true, aim: 'weak', info: 2, fx: 'slash' },
   gaze: { name: 'Mirada hipnótica', kind: 'mag', mult: 0.6, status: ['aturdido', 0.5, 1], aim: 'back', info: 1, fx: 'arcane' },
   frostnova: { name: 'Nova de escarcha', kind: 'mag', mult: 1.05, area: true, charged: true, status: ['lento', 0.6, 2], info: 2, fx: 'ice' },
@@ -1026,6 +1033,13 @@ class Engine {
         this.makePlan(t);
       return;
 }
+    if (t.hp === 0 && t.rises && !t.risen && !t.st.quemado) {
+      t.risen = true; t.hp = Math.round(t.maxHp * t.rises); t.st = {}; t.plan = null; t.barrier = 0;
+      this.say('¡' + t.name + ' vuelve a levantarse!', '#9ff5ff');
+      this.float(t, '¡Se levanta!', '#9ff5ff');
+      this.makePlan(t);
+      return;
+    }
     if (t.hp === 0) {
       t.st = {}; t.plan = null; t.barrier = 0;
       this.say(t.name + (t.hero ? ' queda incapacitado.' : ' cae derrotado.'), t.hero ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-primary-bright)');
@@ -1706,7 +1720,7 @@ class Component extends DCLogic {
       target = {
         name: sel.name, rank: sel.rank + (sel.boss ? ' · Fase ' + sel.phase : ''), hpText: sel.hp + ' / ' + sel.maxHp, hpPct: pct(sel.hp, sel.maxHp),
         stats: 'ATQ ' + (sel.atk || sel.mag) + ' · DEF ' + sel.def + ' · VEL ' + sel.spd,
-        intent: it ? it.long : '—', affix: (sel.back ? 'Retaguardia. ' : '') + (sel.affix ? AFFIXES[sel.affix].name + ': ' + AFFIXES[sel.affix].desc : ''), states: states(sel), post: sel.broken ? 'ROTO' : sel.post + ' / ' + sel.maxPost,
+        intent: it ? it.long : '—', affix: (sel.back ? 'Retaguardia. ' : '') + (sel.trait ? sel.trait + ' ' : '') + (sel.affix ? AFFIXES[sel.affix].name + ': ' + AFFIXES[sel.affix].desc : ''), states: states(sel), post: sel.broken ? 'ROTO' : sel.post + ' / ' + sel.maxPost,
         elems: ELEMS.map(function (e) {
           var m = sel.elem[e] === undefined ? 1 : sel.elem[e];
           var t = !known[e] ? '?' : m === 0 ? '×0' : '×' + m;

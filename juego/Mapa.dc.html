@@ -37,7 +37,13 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp-res{margin-left:auto}
 .mp-main{grid-area:main;position:relative;min-width:0;min-height:0}
 .mp-stage{position:absolute;inset:4px;container-type:size;display:flex;overflow:auto;scrollbar-width:none}
-.mp-map{position:relative;flex:none;margin:auto;width:min(100cqw,100cqh * 1.97);aspect-ratio:24 / 14}
+.mp-map{position:relative;flex:none;margin:auto;width:calc(min(100cqw,100cqh * 1.97) * var(--cw,1));aspect-ratio:var(--cols,24) / var(--rows,14)}
+.mp-stage{cursor:grab}
+.mp-mini{position:absolute;left:8px;bottom:8px;z-index:5;width:clamp(104px,14vw,190px);padding:0;border:2px solid var(--md-sys-color-outline);border-radius:var(--md-sys-shape-corner-small);overflow:hidden;background:var(--md-sys-color-surface);cursor:pointer;line-height:0}
+.mp-main:has(.mp-mini) .mp-toast{left:calc(clamp(104px,14vw,190px) + 20px)}
+.mp-mini img,.mp-mini svg{width:100%;display:block}
+.mp-mini svg{position:absolute;inset:0;height:100%}
+.mp-mini i{position:absolute;border:1.5px solid var(--md-sys-color-primary-bright);box-sizing:border-box;pointer-events:none}
 .mp-toast{position:absolute;left:14px;right:14px;bottom:14px;z-index:6;pointer-events:none;display:flex;align-items:center;gap:8px;padding:2px 2px 2px 12px;border-radius: var(--md-sys-shape-corner-medium);background:var(--md-sys-color-on-surface);color:var(--md-sys-color-on-primary);border:2px solid var(--md-sys-color-outline);font-weight:700;font-size: var(--md-sys-typescale-body-medium-size);line-height:1.3;max-width:640px;margin:0 auto}
 .mp-toast span{flex:1;padding:6px 0}
 .mp .mp-toast button{pointer-events:auto;flex:none;width:48px;height:48px;border:0;border-radius: var(--md-sys-shape-corner-full);background:transparent;color:var(--md-sys-color-on-primary);font-weight:800}
@@ -70,7 +76,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp-res{order:3;margin-left:0}
 .mp-res{font-size: var(--md-sys-typescale-body-medium-size);gap:4px 10px;width:100%;justify-content:space-between}
 .mp-stage{inset:0;overflow:auto}
-.mp-map{width:max(100cqw,100cqh * 24 / 14);margin:auto 0}
+.mp-map{width:calc(max(100cqw,100cqh * 24 / 14) * var(--cw,1));margin:auto 0}
 .mp-stage{scrollbar-width:auto}
 .mp-toast{left:8px;right:8px;bottom:8px;font-size: var(--md-sys-typescale-body-medium-size)}
 .mp-panel{border-top:2px solid var(--md-sys-color-outline)}
@@ -177,7 +183,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mp-grow{display:block;flex:none;position:sticky;top:-10px;z-index:3;min-height:48px;margin:-10px 0 -6px;border:0;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-weight:800}
 .mp .mp-head .mp-res{width:auto;margin-left:0;flex:1 1 100%}
 .mp .mp-head{gap:2px 10px;padding:4px 10px}
-.mp .mp-map{width:max(100cqw,100cqh * 24 / 14,960px)}
+.mp .mp-map{width:calc(max(100cqw,100cqh * 24 / 14,960px) * var(--cw,1))}
 .mp .mp-empty{display:none!important}
 .mp .mp-grid:not(.big){grid-template-rows:auto minmax(0,1fr) fit-content(42%) auto auto}
 .mp .mp-filters{margin:-4px 0}
@@ -206,7 +212,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mn-chips{gap:4px}
 }
 @media (max-width:839px), (max-height:500px) and (orientation:landscape){
-.mp .mp-map{width:max(100cqw,calc(max(100cqw,100cqh * 24 / 14,960px) * var(--mz,1)))}
+.mp .mp-map{width:calc(max(100cqw,calc(max(100cqw,100cqh * 24 / 14,960px) * var(--mz,1))) * var(--cw,1))}
 .mp .mp-stage{touch-action:pan-x pan-y}
 /* La salida de las ventanas largas queda siempre a la vista. */
 .mp [role="dialog"] [data-esc]{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 0 0 8px rgba(10,12,20,.9)}
@@ -404,10 +410,13 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </sc-if>
 <button class="mp-fab" data-key="e" aria-label="Terminar el día" onClick="{{endDay}}">Fin del día</button>
 <button class="mp-center" aria-label="Centrar en mi héroe" onClick="{{recenter}}">◎</button>
+<sc-if value="{{mini}}" hint-placeholder-val="{{false}}">
+<button class="mp-mini" aria-label="Minimapa: toca para mirar otra zona" onClick="{{mini.go}}"><img src="{{map}}" alt=""><svg sc-camel-view-box="{{fogBox}}" preserveAspectRatio="none" aria-hidden="true"><path sc-camel-d="{{fog}}" fill="#10131f" opacity=".94"></path><sc-for list="{{mini.marks}}" as="m" hint-placeholder-count="0"><circle sc-camel-cx="{{m.x}}" sc-camel-cy="{{m.y}}" r=".8" fill="#fff"></circle></sc-for><circle sc-camel-cx="{{mini.hx}}" sc-camel-cy="{{mini.hy}}" r="1" fill="#ffd36a" stroke="#000" stroke-width=".3"></circle></svg><i></i></button>
+</sc-if>
 <div class="mp-stage">
 <div class="mp-map" style="outline: 2px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small); overflow: hidden">
 <img src="{{map}}" alt="Mapa de la región" style="position: absolute; inset: 0; width: 100%; height: 100%">
-<svg viewBox="0 0 24 14" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path sc-camel-d="{{fog}}" fill="#10131f" opacity=".94" stroke="#10131f" stroke-width=".12"></path></svg>
+<svg sc-camel-view-box="{{fogBox}}" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path sc-camel-d="{{fog}}" fill="#10131f" opacity=".94" stroke="#10131f" stroke-width=".12"></path></svg>
 <sc-for list="{{dots}}" as="d" hint-placeholder-count="0">
 <span style="position: absolute; left: {{d.left}}; top: {{d.top}}; width: 1.4%; aspect-ratio: 1; border-radius: 50%; background: {{d.bg}}; box-shadow: 0 0 0 2px rgba(0,0,0,.5)"></span>
 </sc-for>
@@ -419,7 +428,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </span>
 </sc-for>
 <sc-if value="{{cursor}}" hint-placeholder-val="{{false}}">
-<span style="position: absolute; left: {{cursor.left}}; top: {{cursor.top}}; width: 4.166%; height: 7.143%; box-sizing: border-box; border: 3px solid var(--md-sys-color-primary-bright); border-radius: var(--md-sys-shape-corner-small)"></span>
+<span style="position: absolute; left: {{cursor.left}}; top: {{cursor.top}}; width: {{cursor.width}}; height: {{cursor.height}}; box-sizing: border-box; border: 3px solid var(--md-sys-color-primary-bright); border-radius: var(--md-sys-shape-corner-small)"></span>
 </sc-if>
 <span class="mp-hero" style="position: absolute; left: {{hero.left}}; top: {{hero.top}}; width: {{hero.width}}; aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; overflow: hidden; border: 3px solid var(--md-sys-color-primary-bright); background: var(--md-sys-color-surface-container-highest); box-shadow: 0 3px 8px rgba(0,0,0,.6)">
 <img src="{{hero.face.img}}" alt="Tu grupo" style="position: absolute; max-width: none; width: {{hero.face.iw}}; left: {{hero.face.il}}; top: {{hero.face.it}}">
@@ -737,7 +746,7 @@ function heroStats(p) {
   };
 }
 var PICS = {"mapa":"/_blob/ca95568ad594aba308c6d33fb081b3c0","mapa2":"/_blob/1be1feaf3708ea0b65ae827c2d73b701","mapa3":"/_blob/a4883874b00bae092802934e0a6bfbd5","mapa4":"/_blob/320900a99309d16354585f172c052805","pueblo":"/_blob/ac0bea859f80c484d0406bfb78522d2f","castillo":"/_blob/96526efe919801e758a7c5c22bcfe09d","porton":"/_blob/bde833c563fb134b2b45b541034de809","aserradero":"/_blob/15e443a4e4fe746f445460bc75a07631","mina_oro":"/_blob/357172e8a964b9435a00ce93251308c9","mina_cristal":"/_blob/453a914e8fdf81de7d24af0271fee1a1","cofre":"/_blob/a2ca27a73f6f5bb20acace67099b9be4","oro":"/_blob/041ad2b56994654cdeb635e3c15b9b33","madera":"/_blob/06b2b0b896486aa6e9ac25e07c7ce59d","cristales":"/_blob/fe464115b2ee4852109ace48551baa87","jaula":"/_blob/339916007f53f1a9e27a51d030b1434a","campamento":"/_blob/0d971920fa2861f068a66677badaa12e","entrenamiento":"/_blob/820d9677c8837ec4fee22e95dda90101","obelisco":"/_blob/98c4be5c509c0e17aa1aa5af0957a74d","altar":"/_blob/4881db333c701e138dbc105dc24d4923","mercader":"/_blob/81cf5097f17ef8ed95050cae3df02dbc","cripta":"/_blob/5407a893840dedbce31165c56b73384f","bandera":"/_blob/d05fe1918d5a76f24785ae6ffaf5ace3","bram":"/_blob/e58e3fd2751cbab35bca0419753e9d5c","kael":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7","mira":"/_blob/33b9b2f49234824b1f4d273ec10929b1","sable":"/_blob/5019a88c9d9ab9e3721b8704d084d54a","aldric":"/_blob/e80fae9bbf81458de72a42501242197a","morwen":"/_blob/8bd51a1b049ce912df4634f64cb9c69f","lyra":"/_blob/02bba62ef2f9089035fcb15bbb4d41df","nyx":"/_blob/4bbec787eb9b751c0844db650fc3e712","goblin":"/_blob/9a51703a6c71216ea1e6cf700a5851cb","spider":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5","skeleton":"/_blob/dd8823a8d119e02b087635735cbaf5e8","shaman":"/_blob/6bcd3dc79765447197bebc3e7c41e34c","ogre":"/_blob/183c083eec54a767d6162b42667d03a3","wyvern":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7","knight":"/_blob/565977ef17028fa5e23e760ea68e56a4","troll":"/_blob/2fb797cce4d967b6ded0703c0848f105","witch":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9","hydra":"/_blob/71b04054671d6e45686334f36e9c6729","vampire":"/_blob/56a8e906362c73082e6ddd29287c1ebb","lich":"/_blob/22a6c1e16e7948139aec65de21146d0b","golem":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d","dragon":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e","abyss":"/_blob/3d0222963944e208c357eb092547c2dd","king":"/_blob/515fc3d200be815ecfc51d3846ac1cc1","necro":"/_blob/df6205969ae3cbf2613e642117347cfc"};
-var LAYERS = {"bram":[{"src":"/_blob/107dfbb843814697cc8d67f47b9ba64d"},{"src":"/_blob/e58e3fd2751cbab35bca0419753e9d5c"},{"src":"/_blob/13b88ff1f8106195ebcbfec0348b33c9"}],"kael":[{"src":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7"},{"src":"/_blob/845099546c931c2531d30ab68e315846"}],"mira":[{"src":"/_blob/33b9b2f49234824b1f4d273ec10929b1"},{"src":"/_blob/50a3db97ac8cc506a3bf518c7f8d8736"}],"sable":[{"src":"/_blob/5019a88c9d9ab9e3721b8704d084d54a"},{"src":"/_blob/15dc715c49a32df223d64b7c7240773c"}],"aldric":[{"src":"/_blob/e80fae9bbf81458de72a42501242197a"},{"src":"/_blob/40ea9da7f3984bacb5203011d8c915cd"}],"morwen":[{"src":"/_blob/8bd51a1b049ce912df4634f64cb9c69f"},{"src":"/_blob/b5f64f944e7548dc13cdd109caa441f2"}],"lyra":[{"src":"/_blob/02bba62ef2f9089035fcb15bbb4d41df"},{"src":"/_blob/2e800f1deabe91d001deadc0328a6491"}],"nyx":[{"src":"/_blob/4bbec787eb9b751c0844db650fc3e712"},{"src":"/_blob/4fba00e570c3798586643c986bdb10d9"}],"goblin":[{"src":"/_blob/9a51703a6c71216ea1e6cf700a5851cb"},{"src":"/_blob/c0e50c3276ff77df851ea70239b74875"}],"spider":[{"src":"/_blob/8c82e900eabbdc0d908695b0a98808e8"},{"src":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5"},{"src":"/_blob/f139448c43b63fbe5db87b7464d81f4f"}],"skeleton":[{"src":"/_blob/dd8823a8d119e02b087635735cbaf5e8"},{"src":"/_blob/a9c3dd89f646558125a97625c4df54a3"}],"shaman":[{"src":"/_blob/6bcd3dc79765447197bebc3e7c41e34c"},{"src":"/_blob/0055e8799b299587c7fea1f32cc7155e"}],"ogre":[{"src":"/_blob/183c083eec54a767d6162b42667d03a3"},{"src":"/_blob/1e76c2a61f5e2432165d01916fab31ab"}],"wyvern":[{"src":"/_blob/4f047c19a580ce3756e526cc1b222f71"},{"src":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7"},{"src":"/_blob/96c83754125b42ecdaac1a880df1c524"}],"knight":[{"src":"/_blob/2a5f815db355c3d1dccd3e280fcfb0b4"},{"src":"/_blob/565977ef17028fa5e23e760ea68e56a4"},{"src":"/_blob/c5e6463f922ff523c31998d18cc13a53"}],"troll":[{"src":"/_blob/2fb797cce4d967b6ded0703c0848f105"},{"src":"/_blob/d4b50c5151d62ba7d06b35a66f019a53"}],"witch":[{"src":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9"},{"src":"/_blob/e32fbe09df3a9568e37b240e80339405"}],"hydra":[{"src":"/_blob/7fdc330aa9e11d4dad386619943046a3"},{"src":"/_blob/71b04054671d6e45686334f36e9c6729"},{"src":"/_blob/986cc08f75d7f35f3cea15668b65dee2"}],"vampire":[{"src":"/_blob/56a8e906362c73082e6ddd29287c1ebb"},{"src":"/_blob/aafee55ad7dd01355ab5de7e33a74b8c"}],"lich":[{"src":"/_blob/22a6c1e16e7948139aec65de21146d0b"},{"src":"/_blob/17988a8e48985c7db7ef128735be8e75"}],"golem":[{"src":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d"},{"src":"/_blob/90be61e57ae5abaa7e6183ffe50e9de0"}],"dragon":[{"src":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e"},{"src":"/_blob/e684cbd030ca2236d317aef8a495ee9c"}],"abyss":[{"src":"/_blob/d854004e2e4afcc092eca5987dc15c3e"},{"src":"/_blob/3d0222963944e208c357eb092547c2dd"},{"src":"/_blob/18139a8bbc2ffe34e89968689c069761"}],"king":[{"src":"/_blob/515fc3d200be815ecfc51d3846ac1cc1"},{"src":"/_blob/f09325ee5681169289b0c72837a6da69"}],"necro":[{"src":"/_blob/df6205969ae3cbf2613e642117347cfc"},{"src":"/_blob/e81b1dd8ace750c4bd067fb92040d04b"}]};
+var LAYERS = {"drowned":[{"src":"/_blob/9fccfead6f63fe180e48661a217cb75e"},{"src":"/_blob/ebac43a1958b11e33b79a611b6a77d1c"}],"wisp":[{"src":"/_blob/f134ae26605848a8122a4eeb0cc766e0"},{"src":"/_blob/08a04efb647b270967422e6da209ce5d"}],"leech":[{"src":"/_blob/7156512e4ab30dfb120a03f622402787"},{"src":"/_blob/c06718c67884d78238b1467157175354"}],"bram":[{"src":"/_blob/107dfbb843814697cc8d67f47b9ba64d"},{"src":"/_blob/e58e3fd2751cbab35bca0419753e9d5c"},{"src":"/_blob/13b88ff1f8106195ebcbfec0348b33c9"}],"kael":[{"src":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7"},{"src":"/_blob/845099546c931c2531d30ab68e315846"}],"mira":[{"src":"/_blob/33b9b2f49234824b1f4d273ec10929b1"},{"src":"/_blob/50a3db97ac8cc506a3bf518c7f8d8736"}],"sable":[{"src":"/_blob/5019a88c9d9ab9e3721b8704d084d54a"},{"src":"/_blob/15dc715c49a32df223d64b7c7240773c"}],"aldric":[{"src":"/_blob/e80fae9bbf81458de72a42501242197a"},{"src":"/_blob/40ea9da7f3984bacb5203011d8c915cd"}],"morwen":[{"src":"/_blob/8bd51a1b049ce912df4634f64cb9c69f"},{"src":"/_blob/b5f64f944e7548dc13cdd109caa441f2"}],"lyra":[{"src":"/_blob/02bba62ef2f9089035fcb15bbb4d41df"},{"src":"/_blob/2e800f1deabe91d001deadc0328a6491"}],"nyx":[{"src":"/_blob/4bbec787eb9b751c0844db650fc3e712"},{"src":"/_blob/4fba00e570c3798586643c986bdb10d9"}],"goblin":[{"src":"/_blob/9a51703a6c71216ea1e6cf700a5851cb"},{"src":"/_blob/c0e50c3276ff77df851ea70239b74875"}],"spider":[{"src":"/_blob/8c82e900eabbdc0d908695b0a98808e8"},{"src":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5"},{"src":"/_blob/f139448c43b63fbe5db87b7464d81f4f"}],"skeleton":[{"src":"/_blob/dd8823a8d119e02b087635735cbaf5e8"},{"src":"/_blob/a9c3dd89f646558125a97625c4df54a3"}],"shaman":[{"src":"/_blob/6bcd3dc79765447197bebc3e7c41e34c"},{"src":"/_blob/0055e8799b299587c7fea1f32cc7155e"}],"ogre":[{"src":"/_blob/183c083eec54a767d6162b42667d03a3"},{"src":"/_blob/1e76c2a61f5e2432165d01916fab31ab"}],"wyvern":[{"src":"/_blob/4f047c19a580ce3756e526cc1b222f71"},{"src":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7"},{"src":"/_blob/96c83754125b42ecdaac1a880df1c524"}],"knight":[{"src":"/_blob/2a5f815db355c3d1dccd3e280fcfb0b4"},{"src":"/_blob/565977ef17028fa5e23e760ea68e56a4"},{"src":"/_blob/c5e6463f922ff523c31998d18cc13a53"}],"troll":[{"src":"/_blob/2fb797cce4d967b6ded0703c0848f105"},{"src":"/_blob/d4b50c5151d62ba7d06b35a66f019a53"}],"witch":[{"src":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9"},{"src":"/_blob/e32fbe09df3a9568e37b240e80339405"}],"hydra":[{"src":"/_blob/7fdc330aa9e11d4dad386619943046a3"},{"src":"/_blob/71b04054671d6e45686334f36e9c6729"},{"src":"/_blob/986cc08f75d7f35f3cea15668b65dee2"}],"vampire":[{"src":"/_blob/56a8e906362c73082e6ddd29287c1ebb"},{"src":"/_blob/aafee55ad7dd01355ab5de7e33a74b8c"}],"lich":[{"src":"/_blob/22a6c1e16e7948139aec65de21146d0b"},{"src":"/_blob/17988a8e48985c7db7ef128735be8e75"}],"golem":[{"src":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d"},{"src":"/_blob/90be61e57ae5abaa7e6183ffe50e9de0"}],"dragon":[{"src":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e"},{"src":"/_blob/e684cbd030ca2236d317aef8a495ee9c"}],"abyss":[{"src":"/_blob/d854004e2e4afcc092eca5987dc15c3e"},{"src":"/_blob/3d0222963944e208c357eb092547c2dd"},{"src":"/_blob/18139a8bbc2ffe34e89968689c069761"}],"king":[{"src":"/_blob/515fc3d200be815ecfc51d3846ac1cc1"},{"src":"/_blob/f09325ee5681169289b0c72837a6da69"}],"necro":[{"src":"/_blob/df6205969ae3cbf2613e642117347cfc"},{"src":"/_blob/e81b1dd8ace750c4bd067fb92040d04b"}]};
 var GEARART = {"bram_mandoble":"/_blob/3c9fa17718c0a3d2cc4cba5b92453866","lyra_daga":"/_blob/43eb0fd2c8ec69e6eb479d95331d48da","lyra_orbe":"/_blob/a8fb3bcdbdd71fdc51dcba4ef3d0d381","lyra_sombrero":"/_blob/385ec9ed3b18b927d36aabbbe54f2189","lyra_varita":"/_blob/cee327ec559b1d4fdf24d12ff9de4e49","nyx_capucha":"/_blob/ab69c11f8afa78706ae076d692860a9a","nyx_casco":"/_blob/13572eb63e138a8d79fb0044fe2daacb","nyx_daga":"/_blob/a64a10ace936e550e732f8629b910907","war_casco":"/_blob/6231d38266943cdd040e400f135eb7a7","war_escudo":"/_blob/7f14f4a5439227195c26164e3ed25596","war_yelmo":"/_blob/3b9ba2c6e7a592b15a98e46fc656e8b9","war_malla":"/_blob/c2c3928b20b50a2ceff12592a38eb5c0","war_malla_top":"/_blob/6b94898d89f46731361bd3101d25ee23","war_pantalon":"/_blob/a436c4b0ddf71d6e657341864e1fce01","war_grebas":"/_blob/f3b2dcc72a2af86e063122d9475e2e96","war_botas":"/_blob/2ec0c3f1a6493d744be9b421b4694274","war_botas_viento":"/_blob/332cc2d346feaff35132fa2fc030b83d","nyx_peto":"/_blob/88bd4edc958062aa495d9a4de1802aed","nyx_pantalon":"/_blob/943d13503c826b621e46378ab16de711","nyx_botas":"/_blob/c383ef456979502f63192174949eb07b","nyx_botas_viento":"/_blob/794f87c73c54141c40db32f54bbc2073","lyra_luna":"/_blob/fa096adc9bd5b1a25e2220dd77a01be8","lyra_luna_top":"/_blob/a0d47c2fa2719663da6bd01a427a4780","war_guantes":"/_blob/80a2fe9ceb43f71cdbd2cced34520d06","lyra_guantes":"/_blob/bd40ee8f18280881af29cef440b99419","nyx_guantes":"/_blob/4a30bf68f44e33f3b6912a3178b6e1fb","war_guantes_certeros":"/_blob/b73d345f75cb50d0918b145964e27cb5","lyra_guantes_certeros":"/_blob/34b36bf29ba6dbeb2f61eb8177ac1f1b","nyx_guantes_certeros":"/_blob/a7e2949b9b0ebb6a4bab32a7b4efba02"};
 var ITEMPICS = {"espada":"/_blob/ae81532ae5e476fa18391dcccda3525a","mandoble":"/_blob/28343d406efb3bc5865a23fbcd8cee4e","daga":"/_blob/744fbd54d75db8d6138bd5c8a0d52ba1","arco":"/_blob/cd8b3ebbafd7e4820db0e152da97b9d1","baculo":"/_blob/f59dfd202b8c8dcee3dc4d01bf564b50","varita":"/_blob/81f64827996bab177e0cb2ed52e474c1","escudo":"/_blob/c6262fbe73d78de6aaec49029bf6f356","orbe":"/_blob/99c243ec52c6710d9b13982374698918","carcaj":"/_blob/6e6f5c4567b344a9f8f36127274f7847","casco":"/_blob/c365843948a96cd72b42f63ae3057025","capucha":"/_blob/8be5a55192a89a2f038b676489a96cb0","sombrero":"/_blob/98fcac1d81bc03e7f065abf22e956cfb","armadura":"/_blob/cbac2626072afdb67e1da6be7c87e447","tunica":"/_blob/3cac16530ab016e1413b5164335829f9","pantalon":"/_blob/e3219df2e610a7b0e9eaff87eb6ea1f9","botas":"/_blob/6a027b5d0f578abc88a56aad643f2107","guantes":"/_blob/bff76bf3fca05aaa045960ecb19332aa","anillo":"/_blob/89b3d19cf8e93e06282f44b439ccb481","anillo2":"/_blob/32b59f7d1b4fe00cc3d001ccc44359d6","amuleto":"/_blob/561dbd5165d835a6bbc83f0b7fb4e8ee","pocion":"/_blob/0fedc4ebd4d4fbcdc6e4c4e0d8e187c2","eter":"/_blob/63e25f906426dd89dabb49c9be36415d","tonico":"/_blob/620e0b57fdf33e3e915aa76b03d54625","panacea":"/_blob/73b4a7f5d8f0b70987fa8c0d708642fa","pluma":"/_blob/93655b2bbb0bd31eb9edb507fcc21ea2","bomba":"/_blob/e4eb5c3dff61678559cd1528785a1e64","libro":"/_blob/94ccd2f6645ed7733e41fd5a27702834","grimorio":"/_blob/e22df182a3e11b3c6dfa41da2735b6a4","sello":"/_blob/1dd28e0ce4f3d89504dd1977cc532a71","estandarte":"/_blob/d822073282b2a84fe05f0fb2ac48c5ba","mochila":"/_blob/4c413ac4de16fa0579e45948635fe962"};
 /* ===================== OBJETOS (compartido por el mapa y la pantalla de héroe) ===================== */
@@ -1060,6 +1069,10 @@ function loadGame() {
   try {
     var c = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!(c && c.party && c.party.length && c.pos && c.bag && c.seen)) return null;
+    // La Frontera de Bruma creció: quien estaba allí vuelve a la entrada, con lo conseguido intacto.
+    if (c.region === 2 && c.mapa2 !== 2) { c.pos = [2, 9]; c.seen = {}; for (var i = 1; i <= 5; i++) for (var j = 7; j <= 11; j++) c.seen[i + ',' + j] = true; }
+    if (c.mapa2 !== 2 && c.maps) delete c.maps[2];
+    c.mapa2 = 2;
     // Partidas anteriores: reserva vacía y habilidades que ya no son de la clase.
   c.reserve = c.reserve || [];
     // Plumas compradas antes de la corrección.
@@ -1180,6 +1193,8 @@ function questItems(c) {
 var START = [3, 9];
 var TOWN = [3, 4];
 var MP_DAY = 40;
+// Las regiones grandes dan más movimiento por día.
+function mpDay(c) { return regionOf(c).mov || MP_DAY; }
 var COST = { '.': 3, '=': 2, 'T': 5, 'G': 2 };
 var HERO = {
   bram: { name: 'Bram', cls: 'Guerrero', desc: 'Resistente. Aturde, provoca y protege. La opción más segura.', crop: [55, 14, 100] },
@@ -1193,8 +1208,8 @@ var HERO = {
   };
 // Quién aparece en la jaula, la taberna y el campamento según el héroe inicial.
 var RECRUITS = { bram: ['nyx', 'lyra', 'kael'], lyra: ['bram', 'nyx', 'kael'], nyx: ['bram', 'lyra', 'kael'] };
-var FOE_NAME = { goblin: 'Goblin', spider: 'Araña gigante', skeleton: 'Esqueleto', shaman: 'Chamán', ogre: 'Ogro', wyvern: 'Guiverno', knight: 'Caballero oscuro', necro: 'Nigromante', troll: 'Troll del pantano', witch: 'Bruja del pantano', hydra: 'Hidra del pantano', golem: 'Gólem de hielo', vampire: 'Vampiro', lich: 'Liche', dragon: 'Dragón de ceniza', king: 'Rey Inmortal', abyss: 'Caballero del Abismo' };
-var FOE_XP = { goblin: 40, spider: 58, skeleton: 33, shaman: 63, ogre: 135, wyvern: 100, knight: 155, necro: 103, troll: 150, witch: 80, hydra: 420, golem: 220, vampire: 210, lich: 200, dragon: 320, king: 600, abyss: 400 };
+var FOE_NAME = { drowned: 'Ahogado', wisp: 'Fuego fatuo', leech: 'Sanguijuela gigante', goblin: 'Goblin', spider: 'Araña gigante', skeleton: 'Esqueleto', shaman: 'Chamán', ogre: 'Ogro', wyvern: 'Guiverno', knight: 'Caballero oscuro', necro: 'Nigromante', troll: 'Troll del pantano', witch: 'Bruja del pantano', hydra: 'Hidra del pantano', golem: 'Gólem de hielo', vampire: 'Vampiro', lich: 'Liche', dragon: 'Dragón de ceniza', king: 'Rey Inmortal', abyss: 'Caballero del Abismo' };
+var FOE_XP = { drowned: 82, wisp: 55, leech: 85, goblin: 40, spider: 58, skeleton: 33, shaman: 63, ogre: 135, wyvern: 100, knight: 155, necro: 103, troll: 150, witch: 80, hydra: 420, golem: 220, vampire: 210, lich: 200, dragon: 320, king: 600, abyss: 400 };
 var SLOTS_FOE = [[], [[62, 12]], [[52, 30], [68, 7]], [[48, 34], [62, 7], [83, 30]], [[47, 36], [54, 5], [68, 4], [83, 34]]];
 
 // g: guardianes { f: enemigos, s: escala, sc: escenario, lv y n: recomendado }
@@ -1263,7 +1278,7 @@ var LEVELS = {
 function levelOf(c) { return LEVELS[c.diff] ? c.diff : 'normal'; }
 function newCampaign(first) {
   return {
-    day: 1, bag: [], books: [], mp: MP_DAY, gold: 200, wood: 0, crystal: 0, pos: START.slice(), seen: {}, done: {}, owned: {}, node: {}, log: [], items: { potion: 2, ether: 1, feather: 1 },
+    day: 1, mapa2: 2, bag: [], books: [], mp: MP_DAY, gold: 200, wood: 0, crystal: 0, pos: START.slice(), seen: {}, done: {}, owned: {}, node: {}, log: [], items: { potion: 2, ether: 1, feather: 1 },
     seal: false, won: false, first: first, party: [makeHero(first, 1)], bless: 0, blessDay: 0, restDay: 0, patrolStep: 0, patrolCool: 0, fights: 0
   };
 }
@@ -1440,6 +1455,7 @@ function prepFor(c, node) {
   var big = g.f.filter(function (t) { return CHARGERS.indexOf(t) >= 0; })[0];
   var cuts = c.party.some(function (h) { return h.skills.some(function (k) { return CUTTERS.indexOf(k) >= 0; }); });
   if (big) out.push(FOE_NAME[big] + ' prepara golpes cargados: ' + (cuts ? 'interrúmpelos.' : 'equipa una habilidad que interrumpa, o defiende cuando lo anuncie.'));
+  if (g.f.indexOf('drowned') >= 0) out.push('Los ahogados se levantan: remátalos con fuego.');
   var healer = g.f.filter(function (t) { return HEALERS.indexOf(t) >= 0; })[0];
   if (healer) out.push(FOE_NAME[healer] + ' cura o invoca: abátelo primero.');
   return out;
@@ -1541,7 +1557,7 @@ function travelText(c, path, guard) {
   if (s && !guardOf(c, nodeAt(c, s[0], s[1])) && COST[GRID[s[1]][s[0]]] > c.mp) return 'Sin movimiento: terminar el día';
   var verb = guard ? 'Ir a atacar' : 'Viajar';
   if (path.cost <= c.mp) return verb + ' · usa ' + path.cost + ' de ' + c.mp + ' de movimiento';
-  var days = 1 + Math.ceil((path.cost - c.mp) / MP_DAY);
+  var days = 1 + Math.ceil((path.cost - c.mp) / mpDay(c));
   return (guard ? 'Acercarte' : 'Avanzar') + ' · llegas en ' + days + ' días';
 }
 function objectives(c) {
@@ -1789,7 +1805,7 @@ var QUESTS = {
     ask: '—Sin la maroma mi barca es una mesa que flota. La corriente se la llevó aguas arriba, hacia las ruinas del norte.',
     goal: 'Recuperar la maroma de la barca, al norte, junto al agua.', found: 'La maroma está enredada en un tronco, entera. Pesa como tres hombres mojados.',
     back: '—Esa es. Ahora la gente puede volver a cruzar sin preguntarle nada al río.', after: '—He cruzado a once personas esta mañana. Dos hasta me han pagado.',
-    node: { id: 'q_cuerda', t: 'encargo', x: 11, y: 1, name: 'Maroma enredada', zone: 4, about: 'Una soga gruesa asoma entre los troncos.' },
+    node: { id: 'q_cuerda', t: 'encargo', x: 15, y: 1, name: 'Maroma enredada', zone: 4, about: 'Una soga gruesa asoma entre los troncos.' },
     rewards: [{ label: 'Entregar la maroma', text: '500 de oro y 6 de madera', gold: 500, wood: 6 }]
   },
   huertas: {
@@ -1797,7 +1813,7 @@ var QUESTS = {
     ask: '—Algo se lleva la cosecha de noche y deja huesos en los surcos. No son de gallina. No quiero saber de qué son.',
     goal: 'Acabar con lo que ronda las huertas, al sur del paso.', found: 'Los surcos quedan quietos. Bajo la tierra removida hay semillas que aún sirven.',
     back: '—Silencio. Echaba de menos oír solo grillos.', after: '—He vuelto a sembrar. Despacio, pero he vuelto.',
-    node: { id: 'q_huertas', t: 'enemigo', x: 5, y: 10, name: 'Huertas removidas', zone: 4, about: 'Surcos abiertos y algo que se mueve entre ellos.', g: { f: ['witch', 'skeleton', 'skeleton'], s: 3.5, sc: 'tactic', lv: 7, n: 3 } },
+    node: { id: 'q_huertas', t: 'enemigo', x: 5, y: 18, name: 'Huertas removidas', zone: 4, about: 'Surcos abiertos y algo que se mueve entre ellos.', g: { f: ['witch', 'skeleton', 'skeleton'], s: 3.5, sc: 'tactic', lv: 7, n: 3 } },
     rewards: [{ label: 'Dar la noticia', text: '600 de oro y una pieza de equipo', gold: 600, tier: 4 }]
   },
   planchas: {
@@ -1914,13 +1930,50 @@ class Component extends DCLogic {
   center() {
     var st = document.querySelector('.mp-stage'), map = st && st.firstElementChild, c = this.c;
     if (!c || !map) return;
+    // El mapa crece con la cuadrícula: la casilla mide lo mismo en todas las regiones.
+    var cols = GRID[0].length, rows = GRID.length;
+    st.style.setProperty('--cols', cols); st.style.setProperty('--rows', rows); st.style.setProperty('--cw', cols / 24);
+    this.drag(st);
     var key = (c.region || 1) + ':' + c.pos.join(',') + ':' + st.clientWidth + ':' + (this.focus || '');
     if (st.dataset.k === key) return;
     st.dataset.k = key;
     var at = this.focus || c.pos;
-    st.scrollLeft = (at[0] + 0.5) / 24 * map.clientWidth - st.clientWidth / 2;
-    st.scrollTop = (at[1] + 0.5) / 14 * map.clientHeight - st.clientHeight / 2;
+    st.scrollLeft = (at[0] + 0.5) / cols * map.clientWidth - st.clientWidth / 2;
+    st.scrollTop = (at[1] + 0.5) / rows * map.clientHeight - st.clientHeight / 2;
+    this.frame();
 }
+  // Arrastrar con el ratón mueve la cámara; en pantallas táctiles ya lo hace el dedo.
+  drag(st) {
+    var self = this;
+    if (st.dataset.drag) return;
+    st.dataset.drag = '1';
+    var from = null, moved = false;
+    st.addEventListener('pointerdown', function (e) { moved = false; from = e.pointerType === 'mouse' && e.button === 0 ? [e.clientX, e.clientY, st.scrollLeft, st.scrollTop] : null; });
+    window.addEventListener('pointerup', function () { from = null; });
+    st.addEventListener('pointermove', function (e) {
+      if (!from) return;
+      if (Math.abs(e.clientX - from[0]) + Math.abs(e.clientY - from[1]) > 6) moved = true;
+      if (moved) { st.scrollLeft = from[2] - (e.clientX - from[0]); st.scrollTop = from[3] - (e.clientY - from[1]); }
+    });
+    st.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    st.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    st.addEventListener('scroll', function () { self.frame(); });
+  }
+  // El recuadro del minimapa marca lo que se está viendo.
+  frame() {
+    var st = document.querySelector('.mp-stage'), box = document.querySelector('.mp-mini i'), map = st && st.firstElementChild;
+    if (!box || !map || !map.clientWidth) return;
+    box.style.left = Math.max(0, st.scrollLeft / map.clientWidth * 100) + '%';
+    box.style.top = Math.max(0, st.scrollTop / map.clientHeight * 100) + '%';
+    box.style.width = Math.min(100, st.clientWidth / map.clientWidth * 100) + '%';
+    box.style.height = Math.min(100, st.clientHeight / map.clientHeight * 100) + '%';
+  }
+  jump(ev) {
+    var st = document.querySelector('.mp-stage'), map = st && st.firstElementChild, r = ev.currentTarget.getBoundingClientRect();
+    if (!map || (!ev.clientX && !ev.clientY)) return;
+    st.scrollLeft = (ev.clientX - r.left) / r.width * map.clientWidth - st.clientWidth / 2;
+    st.scrollTop = (ev.clientY - r.top) / r.height * map.clientHeight - st.clientHeight / 2;
+  }
   stop() { if (this.timer) clearTimeout(this.timer); this.timer = null; this.walking = false; this.alert = null; }
   // Aviso breve y, después, la pantalla de combate.
   engage(n, title) {
@@ -2001,7 +2054,7 @@ class Component extends DCLogic {
   endDay() {
     if (this.walking) return;
     var c = this.c, inc = income(c);
-    c.day++; c.mp = MP_DAY; c.gold += inc.gold; c.wood += inc.wood; c.crystal += inc.crystal; heal(c, 0.25);
+    c.day++; c.mp = mpDay(c); c.gold += inc.gold; c.wood += inc.wood; c.crystal += inc.crystal; heal(c, 0.25);
     this.msg = 'Día ' + c.day + '. Ingresos: +' + inc.gold + ' oro' + (inc.wood ? ', +' + inc.wood + ' madera' : '') + (inc.crystal ? ', +' + inc.crystal + ' cristales' : '') + '.';
     note(c, this.msg);
     // La patrulla avanza; si alcanza al grupo, ataca.
@@ -2145,7 +2198,8 @@ class Component extends DCLogic {
     var pc = function (v, total) { return (v / total * 100).toFixed(3) + '%'; };
     var seen = function (x, y) { return !!c.seen[x + ',' + y]; };
     var fog = '';
-    for (var y = 0; y < 14; y++) for (var x = 0; x < 24; x++) if (!seen(x, y)) fog += 'M' + x + ' ' + y + 'h1v1h-1z';
+    var COLS = GRID[0].length, ROWS = GRID.length;
+    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) if (!seen(x, y)) fog += 'M' + x + ' ' + y + 'h1v1h-1z';
     var icons = [], places = [];
     NODES.forEach(function (n) {
       if (!nodeActive(c, n)) return;
@@ -2155,11 +2209,11 @@ class Component extends DCLogic {
       var guard = guardOf(c, n), big = n.t === 'castillo' ? 2 : n.t === 'pueblo' || n.t === 'porton' || n.t === 'cripta' ? 1.5 : 1.15;
       var img = n.t === 'enemigo' ? PICS[n.g.f[0]] : n.t === 'porton' && gateOpen(c) ? PICS.bandera : n.t === 'encargo' ? QUEST_MARK : PICS[n.t];
       if (n.t === 'enemigo') big = 1.6;
-      icons.push({ key: n.id, layers: n.t === 'enemigo' ? LAYERS[n.g.f[0]] : [{ src: img }], aspect: n.t === 'enemigo' ? '5 / 6' : '1 / 1', alt: n.name, left: pc(p[0] + 0.5 - big / 2, 24), top: pc(p[1] + 1 - big * (n.t === 'enemigo' ? 1.15 : 1), 14), width: pc(big, 24), flag: !!c.owned[n.id], flagImg: PICS.bandera, danger: !!guard && n.t !== 'enemigo' });
+      icons.push({ key: n.id, layers: n.t === 'enemigo' ? LAYERS[n.g.f[0]] : [{ src: img }], aspect: n.t === 'enemigo' ? '5 / 6' : '1 / 1', alt: n.name, left: pc(p[0] + 0.5 - big / 2, COLS), top: pc(p[1] + 1 - big * (n.t === 'enemigo' ? 1.15 : 1), ROWS), width: pc(big, COLS), flag: !!c.owned[n.id], flagImg: PICS.bandera, danger: !!guard && n.t !== 'enemigo' });
       places.push({ n: n, p: p, guard: guard, big: big, tall: big * (n.t === 'enemigo' ? 1.2 : 1) });
   });
     var path = this.sel ? findPath(c, this.sel[0], this.sel[1]) : null, used = 0;
-    var dots = path ? path.steps.map(function (s) { used += COST[GRID[s[1]][s[0]]]; return { left: pc(s[0] + 0.33, 24), top: pc(s[1] + 0.33, 14), bg: used <= c.mp ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-error)' }; }) : [];
+    var dots = path ? path.steps.map(function (s) { used += COST[GRID[s[1]][s[0]]]; return { left: pc(s[0] + 0.33, COLS), top: pc(s[1] + 0.33, ROWS), bg: used <= c.mp ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-error)' }; }) : [];
     var at = this.sel || c.pos, here = c.pos[0] === at[0] && c.pos[1] === at[1];
     var node = nodeAt(c, at[0], at[1]);
     if (node && !(seen(at[0], at[1]) || node.t === 'castillo' || node.t === 'porton' || node.t === 'pueblo')) node = null;
@@ -2233,7 +2287,7 @@ class Component extends DCLogic {
     for (var i = c.party.length; i < 4; i++) empty.push({ n: i });
   return {
       picking: false, playing: true, fighting: false,
-      day: c.day, gold: c.gold, wood: c.wood, crystal: c.crystal, mpText: c.mp + ' / ' + MP_DAY, mpPct: (c.mp / MP_DAY * 100) + '%',
+      day: c.day, gold: c.gold, wood: c.wood, crystal: c.crystal, mpText: c.mp + ' / ' + mpDay(c), mpPct: Math.min(100, c.mp / mpDay(c) * 100) + '%',
       endDay: function () { if (prefs.askEnd && c.mp >= 2 && !self.walking) { self.askingEnd = c; self.refresh(); } else self.endDay(); },
       askingEnd: this.askingEnd === c, movesLeft: c.mp,
       keepDay: function () { self.askingEnd = null; self.refresh(); },
@@ -2241,13 +2295,15 @@ class Component extends DCLogic {
       savedText: this.saved === false ? '⚠ No se pudo guardar' : '✓ Guardado', savedColor: this.saved === false ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-on-surface-variant)',
       openBag: function () { openSheet(c.party[0].id); },
       map: PICS[regionOf(c).map], regionName: regionOf(c).name, fog: fog || 'M0 0', icons: icons, dots: dots,
-      hero: { face: this.face(c.party[0].id), left: pc(c.pos[0] - 0.15, 24), top: pc(c.pos[1] - 0.3, 14), width: pc(1.3, 24) },
-      cursor: this.sel ? { left: pc(this.sel[0], 24), top: pc(this.sel[1], 14) } : null,
+      hero: { face: this.face(c.party[0].id), left: pc(c.pos[0] - 0.15, COLS), top: pc(c.pos[1] - 0.3, ROWS), width: pc(1.3, COLS) },
+      cursor: this.sel ? { left: pc(this.sel[0], COLS), top: pc(this.sel[1], ROWS), width: pc(1, COLS), height: pc(1, ROWS) } : null,
+      fogBox: '0 0 ' + COLS + ' ' + ROWS,
+      mini: COLS > 24 ? { go: function (ev) { self.jump(ev); }, hx: c.pos[0] + 0.5, hy: c.pos[1] + 0.5, marks: places.filter(function (p) { return p.n.t === 'pueblo' || p.n.t === 'castillo' || p.n.t === 'porton'; }).map(function (p) { return { x: p.p[0] + 0.5, y: p.p[1] + 0.5 }; }) } : false,
       clickMap: function (ev) {
         var r = ev.currentTarget.getBoundingClientRect();
         if (ev.clientX === 0 && ev.clientY === 0) return;
-        var fx = (ev.clientX - r.left) / r.width * 24, fy = (ev.clientY - r.top) / r.height * 14;
-        var tx = Math.min(23, Math.max(0, Math.floor(fx))), ty = Math.min(13, Math.max(0, Math.floor(fy)));
+        var fx = (ev.clientX - r.left) / r.width * COLS, fy = (ev.clientY - r.top) / r.height * ROWS;
+        var tx = Math.min(COLS - 1, Math.max(0, Math.floor(fx))), ty = Math.min(ROWS - 1, Math.max(0, Math.floor(fy)));
         // Tocar cualquier parte de un dibujo cuenta como tocar su casilla.
         if (!places.some(function (p) { return p.p[0] === tx && p.p[1] === ty; })) {
           var hit = places.filter(function (p) { return Math.abs(fx - p.p[0] - 0.5) <= p.big * 0.42 && fy <= p.p[1] + 1 && fy >= p.p[1] + 1 - p.tall; }).pop();
@@ -2562,47 +2618,62 @@ function readerVals(game) {
 }
 /* ===================== REGIÓN 2: FRONTERA DE BRUMA ===================== */
 var GRID2 = [
-  '^^^^^^^^^^^^^^^^^^^^^^^^',
-  '^..TT...~~~.....^..TT..^',
-  '^..TT..~~~...TT.^......^',
-  '^..=....~~...TT.^..~~..^',
-  '^..=========....^..~~..^',
-  '^..=.......=....^......^',
-  '^===.TT....======G=====^',
-  '^..=.TT..~~=....^.~~...^',
-  '^..=....~~~=.TT.^.~~...^',
-  '^..======..=.TT.^..=...^',
-  '^.~~....=..=....^......^',
-  '^.~~.TT.========^..TT..^',
-  '^....TT.....~~..^..TT..^',
-  '^^^^^^^^^^^^^^^^^^^^^^^^'
+  '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+  '^......~~~^.....TT....TT^.TT.....^',
+  '^......~~~^.....TT....TT^.TT.....^',
+  '^.TT..T...^.=========...^...====.^',
+  '^...........=..TT...=.~~^...=....^',
+  '^...=========.......=.~~^.~~=....^',
+  '^...=.......=.......=.~~^.~~=.TT.^',
+  '^^^.=...TTT.=.~~~~..=...^.~~=.TT.^',
+  '^...=...TTT.=.~~~~..=...^...=....^',
+  '^====.......============G=======.^',
+  '^...=.......=......=....^...=....^',
+  '^...=.~~~~..=..~~~.=....^...=.~~.^',
+  '^TT.=.~~~~..=..~~~.=.~~~^...=.~~.^',
+  '^TT.=.......=..~~~.=.~~~^...=.~~.^',
+  '^...=========....^.=....^...=TT..^',
+  '^...........=....^.=..TT^...=....^',
+  '^.....TT....==========TT^...====.^',
+  '^~~...TT..~~..........TT^.TT.....^',
+  '^~~.......~~..TTT.......^.TT.....^',
+  '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'
 ];
 if (typeof module !== 'undefined') module.exports = { GRID2: GRID2 };
 else {
   var NODES2 = [
-    { id: 'r2_aldea', t: 'pueblo', x: 3, y: 4, name: 'Paso Viejo', zone: 4, fixed: true },
-    { id: 'r2_oro', t: 'oro', x: 6, y: 9, name: 'Alijo de contrabandistas', zone: 4, gold: 400 },
+    { id: 'r2_aldea', t: 'pueblo', x: 4, y: 6, name: 'Paso Viejo', zone: 4, fixed: true },
+    { id: 'r2_oro', t: 'oro', x: 8, y: 15, name: 'Alijo de contrabandistas', zone: 4, gold: 400 },
     { id: 'r2_cofre1', t: 'cofre', x: 1, y: 2, name: 'Cofre en las ruinas', zone: 4 },
-    { id: 'r2_entr', t: 'entrenamiento', x: 6, y: 2, name: 'Círculo de veteranos', zone: 4 },
-    { id: 'r2_vado', t: 'enemigo', x: 7, y: 4, name: 'Centinelas ahogados', zone: 4, g: { f: ['skeleton', 'witch', 'skeleton'], s: 3.99, sc: 'tactic', lv: 7, n: 3 } },
-    { id: 'r2_mina', t: 'mina_oro', x: 8, y: 9, name: 'Mina anegada', zone: 4, mine: { gold: 350 }, g: { f: ['spider', 'troll'], s: 3.99, sc: 'normal', lv: 7, n: 3 } },
-    { id: 'r2_aserr', t: 'aserradero', x: 3, y: 12, name: 'Aserradero hundido', zone: 4, mine: { wood: 4 }, g: { f: ['spider', 'witch'], s: 4.08, sc: 'normal', lv: 7, n: 3 } },
-    { id: 'r2_obel', t: 'obelisco', x: 14, y: 2, name: 'Baliza de la Bruma', zone: 4 },
-    { id: 'r2_merc', t: 'mercader', x: 15, y: 4, name: 'Barquero mercader', zone: 4 },
-    { id: 'r2_cofre2', t: 'cofre', x: 9, y: 12, name: 'Cofre del pantano', zone: 4 },
-    { id: 'r2_cristal', t: 'mina_cristal', x: 12, y: 9, name: 'Gruta de cristal', zone: 4, mine: { crystal: 3 }, g: { f: ['wyvern', 'witch'], s: 4.18, sc: 'elite', lv: 8, n: 4 } },
-    { id: 'r2_altar', t: 'altar', x: 14, y: 12, name: 'Altar de la Bruma', zone: 4 },
-    { id: 'r2_cripta', t: 'cripta', x: 15, y: 11, name: 'Ruinas ahogadas', zone: 4, g: { f: ['knight', 'necro', 'skeleton'], s: 4.37, sc: 'tactic', lv: 9, n: 4 } },
-    { id: 'r2_paso', t: 'enemigo', x: 15, y: 6, name: 'Guardianes del portón', zone: 4, g: { f: ['troll', 'knight'], s: 4.37, sc: 'elite', lv: 9, n: 4 } },
-    { id: 'r2_porton', t: 'porton', x: 17, y: 6, name: 'Portón de la Bruma', zone: 4, fixed: true },
-    { id: 'r2_oro2', t: 'oro', x: 21, y: 2, name: 'Cofres del bastión', zone: 4, gold: 900 },
-    { id: 'r2_cris', t: 'cristales', x: 21, y: 11, name: 'Veta profunda', zone: 4, crystal: 6 },
-    { id: 'r2_fort', t: 'castillo', x: 21, y: 6, name: 'Bastión de la Bruma', zone: 4, fixed: true, g: { f: ['troll', 'hydra', 'witch'], s: 3.6, sc: 'boss', lv: 10, n: 4, affix: ['troll'], noFlee: false } },
-    { id: 'r2_patrulla', t: 'enemigo', x: 11, y: 8, name: 'Guiverno al acecho', zone: 4, route: [[11, 8], [11, 9], [11, 10], [11, 9], [11, 8], [11, 7], [11, 6], [11, 7]], g: { f: ['wyvern'], s: 3.80, sc: 'normal', lv: 8, n: 3 } }
+    { id: 'r2_entr', t: 'entrenamiento', x: 8, y: 3, name: 'Círculo de veteranos', zone: 4 },
+    { id: 'r2_vado', t: 'enemigo', x: 9, y: 5, name: 'Centinelas ahogados', zone: 4, g: { f: ['drowned', 'witch', 'skeleton'], s: 3.99, sc: 'tactic', lv: 7, n: 3 } },
+    { id: 'r2_mina', t: 'mina_oro', x: 10, y: 12, name: 'Mina anegada', zone: 4, mine: { gold: 350 }, g: { f: ['spider', 'troll'], s: 3.99, sc: 'normal', lv: 7, n: 3 } },
+    { id: 'r2_aserr', t: 'aserradero', x: 3, y: 17, name: 'Aserradero hundido', zone: 4, mine: { wood: 4 }, g: { f: ['leech', 'witch'], s: 4.08, sc: 'normal', lv: 7, n: 3 } },
+    { id: 'r2_obel', t: 'obelisco', x: 18, y: 2, name: 'Baliza de la Bruma', zone: 4 },
+    { id: 'r2_merc', t: 'mercader', x: 21, y: 6, name: 'Barquero mercader', zone: 4 },
+    { id: 'r2_cofre2', t: 'cofre', x: 13, y: 18, name: 'Cofre del pantano', zone: 4 },
+    { id: 'r2_cristal', t: 'mina_cristal', x: 16, y: 9, name: 'Gruta de cristal', zone: 4, mine: { crystal: 3 }, g: { f: ['wyvern', 'witch'], s: 4.18, sc: 'elite', lv: 8, n: 4 } },
+    { id: 'r2_altar', t: 'altar', x: 18, y: 17, name: 'Altar de la Bruma', zone: 4 },
+    { id: 'r2_cripta', t: 'cripta', x: 21, y: 15, name: 'Ruinas ahogadas', zone: 4, g: { f: ['knight', 'necro', 'drowned'], s: 4.37, sc: 'tactic', lv: 9, n: 4 } },
+    { id: 'r2_paso', t: 'enemigo', x: 22, y: 9, name: 'Guardianes del portón', zone: 4, g: { f: ['troll', 'knight'], s: 4.37, sc: 'elite', lv: 9, n: 4 } },
+    { id: 'r2_porton', t: 'porton', x: 24, y: 9, name: 'Portón de la Bruma', zone: 4, fixed: true },
+    { id: 'r2_oro2', t: 'oro', x: 31, y: 2, name: 'Cofres del bastión', zone: 4, gold: 900 },
+    { id: 'r2_cris', t: 'cristales', x: 31, y: 17, name: 'Veta profunda', zone: 4, crystal: 6 },
+    { id: 'r2_fort', t: 'castillo', x: 30, y: 9, name: 'Bastión de la Bruma', zone: 4, fixed: true, g: { f: ['troll', 'hydra', 'witch'], s: 3.6, sc: 'boss', lv: 10, n: 4, affix: ['troll'], noFlee: false } },
+    { id: 'r2_patrulla', t: 'enemigo', x: 11, y: 8, name: 'Guiverno al acecho', zone: 4, route: [[11, 8], [11, 9], [11, 10], [11, 9], [11, 8], [11, 7], [11, 6], [11, 7]], g: { f: ['wyvern'], s: 3.80, sc: 'normal', lv: 8, n: 3 } },
+    { id: 'r2_ahogados', t: 'enemigo', x: 12, y: 12, name: 'La guardia sumergida', zone: 4, g: { f: ['drowned', 'drowned'], s: 4.7, sc: 'tactic', lv: 7, n: 3 } },
+    { id: 'r2_sang', t: 'enemigo', x: 19, y: 12, name: 'Charca de las sanguijuelas', zone: 4, g: { f: ['leech', 'leech'], s: 5.0, sc: 'normal', lv: 8, n: 3 } },
+    { id: 'r2_fuegos', t: 'enemigo', x: 20, y: 4, name: 'Luces que mienten', zone: 4, g: { f: ['wisp', 'witch', 'wisp'], s: 4.3, sc: 'elite', lv: 8, n: 4 } },
+    { id: 'r2_marisma', t: 'enemigo', x: 28, y: 13, name: 'Fosa del bastión', zone: 4, g: { f: ['drowned', 'leech', 'wisp'], s: 4.9, sc: 'elite', lv: 10, n: 4 } },
+    { id: 'r2_mad', t: 'madera', x: 2, y: 15, name: 'Barcas rotas', zone: 4, wood: 6 },
+    { id: 'r2_cris2', t: 'cristales', x: 9, y: 18, name: 'Cristales en el limo', zone: 4, crystal: 3 },
+    { id: 'r2_oro3', t: 'oro', x: 21, y: 1, name: 'Peaje olvidado', zone: 4, gold: 500 },
+    { id: 'r2_cofre3', t: 'cofre', x: 2, y: 1, name: 'Cofre del farero', zone: 4 },
+    { id: 'r2_cofre4', t: 'cofre', x: 26, y: 12, name: 'Cofre de la aduana', zone: 4 }
 ];
   var REGIONS = {
     1: { name: 'Las tierras de Brisaluz', GRID: GRID, NODES: NODES, START: START, TOWN: TOWN, map: 'mapa', seal: 'seal' },
-    2: { name: 'Frontera de Bruma', GRID: GRID2, NODES: NODES2, START: [2, 6], TOWN: [3, 4], map: 'mapa2', seal: 'seal2' }
+    2: { name: 'Frontera de Bruma', GRID: GRID2, NODES: NODES2, START: [2, 9], TOWN: [4, 6], map: 'mapa2', seal: 'seal2', mov: 56 }
   };
   var ALL_NODES = NODES.concat(NODES2);
 }

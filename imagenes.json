@@ -346,5 +346,11 @@
  "fc91a1097bbf00d7acf732d81dfad580": "equipo/escudo/mira__escudo_hierro.svg",
  "d0b9876660c78aaf5191f4c90049c439": "equipo/escudo/mira__escudo_torre.svg",
  "192ad0c9eb53da5fe9b2b752488f60ac": "equipo/escudo/bram__sin.svg",
- "9fe63e329d8dbd2b548a833b5448bf01": "equipo/escudo/aldric__sin.svg"
+ "9fe63e329d8dbd2b548a833b5448bf01": "equipo/escudo/aldric__sin.svg",
+ "9fccfead6f63fe180e48661a217cb75e": "personajes/ahogado/cuerpo.svg",
+ "ebac43a1958b11e33b79a611b6a77d1c": "personajes/ahogado/arma.svg",
+ "f134ae26605848a8122a4eeb0cc766e0": "personajes/fuego-fatuo/cuerpo.svg",
+ "08a04efb647b270967422e6da209ce5d": "personajes/fuego-fatuo/arma.svg",
+ "7156512e4ab30dfb120a03f622402787": "personajes/sanguijuela/cuerpo.svg",
+ "c06718c67884d78238b1467157175354": "personajes/sanguijuela/arma.svg"
 }

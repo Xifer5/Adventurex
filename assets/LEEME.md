@@ -53,3 +53,8 @@ Deja el archivo nuevo aquí con el mismo nombre (SVG o PNG) y pide que se actual
 ## Héroes nuevos
 - `personajes/mira-cleriga/`, `sable-picaro/`, `aldric-paladin/`, `morwen-nigromante/` y `kael-barbaro/` (cuerpo y arma). `kael-guerrero/` es el dibujo anterior y ya no se usa.
 - Compañeros: `personajes/lobo/` y `personajes/esqueleto-aliado/`.
+
+## Marisma (región 2)
+
+- `personajes/ahogado/`, `fuego-fatuo/` y `sanguijuela/` (cuerpo y arma).
+- `mapa/region2.svg` se dibuja a partir de la cuadrícula: `node herramientas/mapa.js 2`. Si lo editas a mano, no vuelvas a ejecutarlo.

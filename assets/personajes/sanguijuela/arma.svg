@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 200 240"><defs><linearGradient id="b" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8a4a5a"/><stop offset="1" stop-color="#3a1c2c"/></linearGradient><linearGradient id="v" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#d88a8a"/><stop offset="1" stop-color="#8a3a4a"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fbf5e0"/><stop offset="1" stop-color="#c2b694"/></linearGradient></defs>
+<path d="M80 96Q46 82 30 108Q18 136 40 158Q62 172 86 150Q96 120 80 96Z" fill="url(#b)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="42" cy="130" rx="24" ry="27" fill="url(#v)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="40" cy="132" rx="14" ry="17" fill="#23101c" />
+<path d="M30 118l8 4-4 8ZM46 114l2 10 8-4ZM54 134l-10 2 6 8ZM42 150l0-10 8 4ZM26 140l10-2-4 10Z" fill="url(#d)" stroke="#1b1424" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"/>
+<ellipse cx="56" cy="102" rx="5" ry="5" fill="#ffe36a" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="74" cy="104" rx="4" ry="4" fill="#ffe36a" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M28 160v12M36 166v7" fill="none" stroke="#c9788a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
