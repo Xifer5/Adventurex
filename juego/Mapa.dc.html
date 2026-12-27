@@ -746,7 +746,7 @@ function heroStats(p) {
   };
 }
 var PICS = {"mapa":"/_blob/ca95568ad594aba308c6d33fb081b3c0","mapa2":"/_blob/1be1feaf3708ea0b65ae827c2d73b701","mapa3":"/_blob/a4883874b00bae092802934e0a6bfbd5","mapa4":"/_blob/320900a99309d16354585f172c052805","pueblo":"/_blob/ac0bea859f80c484d0406bfb78522d2f","castillo":"/_blob/96526efe919801e758a7c5c22bcfe09d","porton":"/_blob/bde833c563fb134b2b45b541034de809","aserradero":"/_blob/15e443a4e4fe746f445460bc75a07631","mina_oro":"/_blob/357172e8a964b9435a00ce93251308c9","mina_cristal":"/_blob/453a914e8fdf81de7d24af0271fee1a1","cofre":"/_blob/a2ca27a73f6f5bb20acace67099b9be4","oro":"/_blob/041ad2b56994654cdeb635e3c15b9b33","madera":"/_blob/06b2b0b896486aa6e9ac25e07c7ce59d","cristales":"/_blob/fe464115b2ee4852109ace48551baa87","jaula":"/_blob/339916007f53f1a9e27a51d030b1434a","campamento":"/_blob/0d971920fa2861f068a66677badaa12e","entrenamiento":"/_blob/820d9677c8837ec4fee22e95dda90101","obelisco":"/_blob/98c4be5c509c0e17aa1aa5af0957a74d","altar":"/_blob/4881db333c701e138dbc105dc24d4923","mercader":"/_blob/81cf5097f17ef8ed95050cae3df02dbc","cripta":"/_blob/5407a893840dedbce31165c56b73384f","bandera":"/_blob/d05fe1918d5a76f24785ae6ffaf5ace3","bram":"/_blob/e58e3fd2751cbab35bca0419753e9d5c","kael":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7","mira":"/_blob/33b9b2f49234824b1f4d273ec10929b1","sable":"/_blob/5019a88c9d9ab9e3721b8704d084d54a","aldric":"/_blob/e80fae9bbf81458de72a42501242197a","morwen":"/_blob/8bd51a1b049ce912df4634f64cb9c69f","lyra":"/_blob/02bba62ef2f9089035fcb15bbb4d41df","nyx":"/_blob/4bbec787eb9b751c0844db650fc3e712","goblin":"/_blob/9a51703a6c71216ea1e6cf700a5851cb","spider":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5","skeleton":"/_blob/dd8823a8d119e02b087635735cbaf5e8","shaman":"/_blob/6bcd3dc79765447197bebc3e7c41e34c","ogre":"/_blob/183c083eec54a767d6162b42667d03a3","wyvern":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7","knight":"/_blob/565977ef17028fa5e23e760ea68e56a4","troll":"/_blob/2fb797cce4d967b6ded0703c0848f105","witch":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9","hydra":"/_blob/71b04054671d6e45686334f36e9c6729","vampire":"/_blob/56a8e906362c73082e6ddd29287c1ebb","lich":"/_blob/22a6c1e16e7948139aec65de21146d0b","golem":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d","dragon":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e","abyss":"/_blob/3d0222963944e208c357eb092547c2dd","king":"/_blob/515fc3d200be815ecfc51d3846ac1cc1","necro":"/_blob/df6205969ae3cbf2613e642117347cfc"};
-var LAYERS = {"frostwolf":[{"src":"/_blob/d680bff83f10ea75b28a4c1b4cad9d13"},{"src":"/_blob/c0523d9a82ebbebda1434af96b762e77"}],"yeti":[{"src":"/_blob/284b6da312b188db2fa9f83f61a6748c"},{"src":"/_blob/59374afd1a4eeb3c13f2cd98d19e3706"}],"hollow":[{"src":"/_blob/df8f9e77552c98df934f726e6a7d6408"},{"src":"/_blob/c5bf25d2765ff55c68fb5ec3a9fd0b39"}],"drowned":[{"src":"/_blob/9fccfead6f63fe180e48661a217cb75e"},{"src":"/_blob/ebac43a1958b11e33b79a611b6a77d1c"}],"wisp":[{"src":"/_blob/f134ae26605848a8122a4eeb0cc766e0"},{"src":"/_blob/08a04efb647b270967422e6da209ce5d"}],"leech":[{"src":"/_blob/7156512e4ab30dfb120a03f622402787"},{"src":"/_blob/c06718c67884d78238b1467157175354"}],"bram":[{"src":"/_blob/107dfbb843814697cc8d67f47b9ba64d"},{"src":"/_blob/e58e3fd2751cbab35bca0419753e9d5c"},{"src":"/_blob/13b88ff1f8106195ebcbfec0348b33c9"}],"kael":[{"src":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7"},{"src":"/_blob/845099546c931c2531d30ab68e315846"}],"mira":[{"src":"/_blob/33b9b2f49234824b1f4d273ec10929b1"},{"src":"/_blob/50a3db97ac8cc506a3bf518c7f8d8736"}],"sable":[{"src":"/_blob/5019a88c9d9ab9e3721b8704d084d54a"},{"src":"/_blob/15dc715c49a32df223d64b7c7240773c"}],"aldric":[{"src":"/_blob/e80fae9bbf81458de72a42501242197a"},{"src":"/_blob/40ea9da7f3984bacb5203011d8c915cd"}],"morwen":[{"src":"/_blob/8bd51a1b049ce912df4634f64cb9c69f"},{"src":"/_blob/b5f64f944e7548dc13cdd109caa441f2"}],"lyra":[{"src":"/_blob/02bba62ef2f9089035fcb15bbb4d41df"},{"src":"/_blob/2e800f1deabe91d001deadc0328a6491"}],"nyx":[{"src":"/_blob/4bbec787eb9b751c0844db650fc3e712"},{"src":"/_blob/4fba00e570c3798586643c986bdb10d9"}],"goblin":[{"src":"/_blob/9a51703a6c71216ea1e6cf700a5851cb"},{"src":"/_blob/c0e50c3276ff77df851ea70239b74875"}],"spider":[{"src":"/_blob/8c82e900eabbdc0d908695b0a98808e8"},{"src":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5"},{"src":"/_blob/f139448c43b63fbe5db87b7464d81f4f"}],"skeleton":[{"src":"/_blob/dd8823a8d119e02b087635735cbaf5e8"},{"src":"/_blob/a9c3dd89f646558125a97625c4df54a3"}],"shaman":[{"src":"/_blob/6bcd3dc79765447197bebc3e7c41e34c"},{"src":"/_blob/0055e8799b299587c7fea1f32cc7155e"}],"ogre":[{"src":"/_blob/183c083eec54a767d6162b42667d03a3"},{"src":"/_blob/1e76c2a61f5e2432165d01916fab31ab"}],"wyvern":[{"src":"/_blob/4f047c19a580ce3756e526cc1b222f71"},{"src":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7"},{"src":"/_blob/96c83754125b42ecdaac1a880df1c524"}],"knight":[{"src":"/_blob/2a5f815db355c3d1dccd3e280fcfb0b4"},{"src":"/_blob/565977ef17028fa5e23e760ea68e56a4"},{"src":"/_blob/c5e6463f922ff523c31998d18cc13a53"}],"troll":[{"src":"/_blob/2fb797cce4d967b6ded0703c0848f105"},{"src":"/_blob/d4b50c5151d62ba7d06b35a66f019a53"}],"witch":[{"src":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9"},{"src":"/_blob/e32fbe09df3a9568e37b240e80339405"}],"hydra":[{"src":"/_blob/7fdc330aa9e11d4dad386619943046a3"},{"src":"/_blob/71b04054671d6e45686334f36e9c6729"},{"src":"/_blob/986cc08f75d7f35f3cea15668b65dee2"}],"vampire":[{"src":"/_blob/56a8e906362c73082e6ddd29287c1ebb"},{"src":"/_blob/aafee55ad7dd01355ab5de7e33a74b8c"}],"lich":[{"src":"/_blob/22a6c1e16e7948139aec65de21146d0b"},{"src":"/_blob/17988a8e48985c7db7ef128735be8e75"}],"golem":[{"src":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d"},{"src":"/_blob/90be61e57ae5abaa7e6183ffe50e9de0"}],"dragon":[{"src":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e"},{"src":"/_blob/e684cbd030ca2236d317aef8a495ee9c"}],"abyss":[{"src":"/_blob/d854004e2e4afcc092eca5987dc15c3e"},{"src":"/_blob/3d0222963944e208c357eb092547c2dd"},{"src":"/_blob/18139a8bbc2ffe34e89968689c069761"}],"king":[{"src":"/_blob/515fc3d200be815ecfc51d3846ac1cc1"},{"src":"/_blob/f09325ee5681169289b0c72837a6da69"}],"necro":[{"src":"/_blob/df6205969ae3cbf2613e642117347cfc"},{"src":"/_blob/e81b1dd8ace750c4bd067fb92040d04b"}]};
+var LAYERS = {"herald":[{"src":"/_blob/767d49a91d746db08a20c260e6c3e638"},{"src":"/_blob/d679c20980a3e26505264ae889079983"}],"gargoyle":[{"src":"/_blob/c27c04ac21bbe1fd2ede9d89ad847f2f"},{"src":"/_blob/5a7e8855fdc889b65ddf4eb52a84869b"}],"armor":[{"src":"/_blob/328c15afa5974dd42baea128ebe7db0c"},{"src":"/_blob/e7e67a08b8f951c561fb82712a8b6045"}],"frostwolf":[{"src":"/_blob/d680bff83f10ea75b28a4c1b4cad9d13"},{"src":"/_blob/c0523d9a82ebbebda1434af96b762e77"}],"yeti":[{"src":"/_blob/284b6da312b188db2fa9f83f61a6748c"},{"src":"/_blob/59374afd1a4eeb3c13f2cd98d19e3706"}],"hollow":[{"src":"/_blob/df8f9e77552c98df934f726e6a7d6408"},{"src":"/_blob/c5bf25d2765ff55c68fb5ec3a9fd0b39"}],"drowned":[{"src":"/_blob/9fccfead6f63fe180e48661a217cb75e"},{"src":"/_blob/ebac43a1958b11e33b79a611b6a77d1c"}],"wisp":[{"src":"/_blob/f134ae26605848a8122a4eeb0cc766e0"},{"src":"/_blob/08a04efb647b270967422e6da209ce5d"}],"leech":[{"src":"/_blob/7156512e4ab30dfb120a03f622402787"},{"src":"/_blob/c06718c67884d78238b1467157175354"}],"bram":[{"src":"/_blob/107dfbb843814697cc8d67f47b9ba64d"},{"src":"/_blob/e58e3fd2751cbab35bca0419753e9d5c"},{"src":"/_blob/13b88ff1f8106195ebcbfec0348b33c9"}],"kael":[{"src":"/_blob/d0888252b1ca3a4085b4bab04d4d27d7"},{"src":"/_blob/845099546c931c2531d30ab68e315846"}],"mira":[{"src":"/_blob/33b9b2f49234824b1f4d273ec10929b1"},{"src":"/_blob/50a3db97ac8cc506a3bf518c7f8d8736"}],"sable":[{"src":"/_blob/5019a88c9d9ab9e3721b8704d084d54a"},{"src":"/_blob/15dc715c49a32df223d64b7c7240773c"}],"aldric":[{"src":"/_blob/e80fae9bbf81458de72a42501242197a"},{"src":"/_blob/40ea9da7f3984bacb5203011d8c915cd"}],"morwen":[{"src":"/_blob/8bd51a1b049ce912df4634f64cb9c69f"},{"src":"/_blob/b5f64f944e7548dc13cdd109caa441f2"}],"lyra":[{"src":"/_blob/02bba62ef2f9089035fcb15bbb4d41df"},{"src":"/_blob/2e800f1deabe91d001deadc0328a6491"}],"nyx":[{"src":"/_blob/4bbec787eb9b751c0844db650fc3e712"},{"src":"/_blob/4fba00e570c3798586643c986bdb10d9"}],"goblin":[{"src":"/_blob/9a51703a6c71216ea1e6cf700a5851cb"},{"src":"/_blob/c0e50c3276ff77df851ea70239b74875"}],"spider":[{"src":"/_blob/8c82e900eabbdc0d908695b0a98808e8"},{"src":"/_blob/53b1a5127c6fc324f6085455e0a5f0d5"},{"src":"/_blob/f139448c43b63fbe5db87b7464d81f4f"}],"skeleton":[{"src":"/_blob/dd8823a8d119e02b087635735cbaf5e8"},{"src":"/_blob/a9c3dd89f646558125a97625c4df54a3"}],"shaman":[{"src":"/_blob/6bcd3dc79765447197bebc3e7c41e34c"},{"src":"/_blob/0055e8799b299587c7fea1f32cc7155e"}],"ogre":[{"src":"/_blob/183c083eec54a767d6162b42667d03a3"},{"src":"/_blob/1e76c2a61f5e2432165d01916fab31ab"}],"wyvern":[{"src":"/_blob/4f047c19a580ce3756e526cc1b222f71"},{"src":"/_blob/f3a4f8a91e46cc189aa0bf7d3fbbcab7"},{"src":"/_blob/96c83754125b42ecdaac1a880df1c524"}],"knight":[{"src":"/_blob/2a5f815db355c3d1dccd3e280fcfb0b4"},{"src":"/_blob/565977ef17028fa5e23e760ea68e56a4"},{"src":"/_blob/c5e6463f922ff523c31998d18cc13a53"}],"troll":[{"src":"/_blob/2fb797cce4d967b6ded0703c0848f105"},{"src":"/_blob/d4b50c5151d62ba7d06b35a66f019a53"}],"witch":[{"src":"/_blob/edf6c7bebd017ed9aef50f86f6ddc2e9"},{"src":"/_blob/e32fbe09df3a9568e37b240e80339405"}],"hydra":[{"src":"/_blob/7fdc330aa9e11d4dad386619943046a3"},{"src":"/_blob/71b04054671d6e45686334f36e9c6729"},{"src":"/_blob/986cc08f75d7f35f3cea15668b65dee2"}],"vampire":[{"src":"/_blob/56a8e906362c73082e6ddd29287c1ebb"},{"src":"/_blob/aafee55ad7dd01355ab5de7e33a74b8c"}],"lich":[{"src":"/_blob/22a6c1e16e7948139aec65de21146d0b"},{"src":"/_blob/17988a8e48985c7db7ef128735be8e75"}],"golem":[{"src":"/_blob/8d80a1a53739bcfde351f40dec1f5c4d"},{"src":"/_blob/90be61e57ae5abaa7e6183ffe50e9de0"}],"dragon":[{"src":"/_blob/98c3f3b0bec18ba81b8dfb80db94cd1e"},{"src":"/_blob/e684cbd030ca2236d317aef8a495ee9c"}],"abyss":[{"src":"/_blob/d854004e2e4afcc092eca5987dc15c3e"},{"src":"/_blob/3d0222963944e208c357eb092547c2dd"},{"src":"/_blob/18139a8bbc2ffe34e89968689c069761"}],"king":[{"src":"/_blob/515fc3d200be815ecfc51d3846ac1cc1"},{"src":"/_blob/f09325ee5681169289b0c72837a6da69"}],"necro":[{"src":"/_blob/df6205969ae3cbf2613e642117347cfc"},{"src":"/_blob/e81b1dd8ace750c4bd067fb92040d04b"}]};
 var GEARART = {"bram_mandoble":"/_blob/3c9fa17718c0a3d2cc4cba5b92453866","lyra_daga":"/_blob/43eb0fd2c8ec69e6eb479d95331d48da","lyra_orbe":"/_blob/a8fb3bcdbdd71fdc51dcba4ef3d0d381","lyra_sombrero":"/_blob/385ec9ed3b18b927d36aabbbe54f2189","lyra_varita":"/_blob/cee327ec559b1d4fdf24d12ff9de4e49","nyx_capucha":"/_blob/ab69c11f8afa78706ae076d692860a9a","nyx_casco":"/_blob/13572eb63e138a8d79fb0044fe2daacb","nyx_daga":"/_blob/a64a10ace936e550e732f8629b910907","war_casco":"/_blob/6231d38266943cdd040e400f135eb7a7","war_escudo":"/_blob/7f14f4a5439227195c26164e3ed25596","war_yelmo":"/_blob/3b9ba2c6e7a592b15a98e46fc656e8b9","war_malla":"/_blob/c2c3928b20b50a2ceff12592a38eb5c0","war_malla_top":"/_blob/6b94898d89f46731361bd3101d25ee23","war_pantalon":"/_blob/a436c4b0ddf71d6e657341864e1fce01","war_grebas":"/_blob/f3b2dcc72a2af86e063122d9475e2e96","war_botas":"/_blob/2ec0c3f1a6493d744be9b421b4694274","war_botas_viento":"/_blob/332cc2d346feaff35132fa2fc030b83d","nyx_peto":"/_blob/88bd4edc958062aa495d9a4de1802aed","nyx_pantalon":"/_blob/943d13503c826b621e46378ab16de711","nyx_botas":"/_blob/c383ef456979502f63192174949eb07b","nyx_botas_viento":"/_blob/794f87c73c54141c40db32f54bbc2073","lyra_luna":"/_blob/fa096adc9bd5b1a25e2220dd77a01be8","lyra_luna_top":"/_blob/a0d47c2fa2719663da6bd01a427a4780","war_guantes":"/_blob/80a2fe9ceb43f71cdbd2cced34520d06","lyra_guantes":"/_blob/bd40ee8f18280881af29cef440b99419","nyx_guantes":"/_blob/4a30bf68f44e33f3b6912a3178b6e1fb","war_guantes_certeros":"/_blob/b73d345f75cb50d0918b145964e27cb5","lyra_guantes_certeros":"/_blob/34b36bf29ba6dbeb2f61eb8177ac1f1b","nyx_guantes_certeros":"/_blob/a7e2949b9b0ebb6a4bab32a7b4efba02"};
 var ITEMPICS = {"espada":"/_blob/ae81532ae5e476fa18391dcccda3525a","mandoble":"/_blob/28343d406efb3bc5865a23fbcd8cee4e","daga":"/_blob/744fbd54d75db8d6138bd5c8a0d52ba1","arco":"/_blob/cd8b3ebbafd7e4820db0e152da97b9d1","baculo":"/_blob/f59dfd202b8c8dcee3dc4d01bf564b50","varita":"/_blob/81f64827996bab177e0cb2ed52e474c1","escudo":"/_blob/c6262fbe73d78de6aaec49029bf6f356","orbe":"/_blob/99c243ec52c6710d9b13982374698918","carcaj":"/_blob/6e6f5c4567b344a9f8f36127274f7847","casco":"/_blob/c365843948a96cd72b42f63ae3057025","capucha":"/_blob/8be5a55192a89a2f038b676489a96cb0","sombrero":"/_blob/98fcac1d81bc03e7f065abf22e956cfb","armadura":"/_blob/cbac2626072afdb67e1da6be7c87e447","tunica":"/_blob/3cac16530ab016e1413b5164335829f9","pantalon":"/_blob/e3219df2e610a7b0e9eaff87eb6ea1f9","botas":"/_blob/6a027b5d0f578abc88a56aad643f2107","guantes":"/_blob/bff76bf3fca05aaa045960ecb19332aa","anillo":"/_blob/89b3d19cf8e93e06282f44b439ccb481","anillo2":"/_blob/32b59f7d1b4fe00cc3d001ccc44359d6","amuleto":"/_blob/561dbd5165d835a6bbc83f0b7fb4e8ee","pocion":"/_blob/0fedc4ebd4d4fbcdc6e4c4e0d8e187c2","eter":"/_blob/63e25f906426dd89dabb49c9be36415d","tonico":"/_blob/620e0b57fdf33e3e915aa76b03d54625","panacea":"/_blob/73b4a7f5d8f0b70987fa8c0d708642fa","pluma":"/_blob/93655b2bbb0bd31eb9edb507fcc21ea2","bomba":"/_blob/e4eb5c3dff61678559cd1528785a1e64","libro":"/_blob/94ccd2f6645ed7733e41fd5a27702834","grimorio":"/_blob/e22df182a3e11b3c6dfa41da2735b6a4","sello":"/_blob/1dd28e0ce4f3d89504dd1977cc532a71","estandarte":"/_blob/d822073282b2a84fe05f0fb2ac48c5ba","mochila":"/_blob/4c413ac4de16fa0579e45948635fe962"};
 /* ===================== OBJETOS (compartido por el mapa y la pantalla de héroe) ===================== */
@@ -1077,6 +1077,10 @@ function loadGame() {
     if (c.region === 3 && c.mapa3 !== 2) { c.pos = [2, 11]; c.seen = {}; for (var k = 1; k <= 5; k++) for (var m = 9; m <= 13; m++) c.seen[k + ',' + m] = true; }
     if (c.mapa3 !== 2 && c.maps) delete c.maps[3];
     c.mapa3 = 2;
+    // Y con la Fortaleza.
+    if (c.region === 4 && c.mapa4 !== 2) { c.pos = [2, 13]; c.seen = {}; for (var p = 1; p <= 5; p++) for (var q = 11; q <= 15; q++) c.seen[p + ',' + q] = true; }
+    if (c.mapa4 !== 2 && c.maps) delete c.maps[4];
+    c.mapa4 = 2;
     // Partidas anteriores: reserva vacía y habilidades que ya no son de la clase.
   c.reserve = c.reserve || [];
     // Plumas compradas antes de la corrección.
@@ -1212,8 +1216,8 @@ var HERO = {
   };
 // Quién aparece en la jaula, la taberna y el campamento según el héroe inicial.
 var RECRUITS = { bram: ['nyx', 'lyra', 'kael'], lyra: ['bram', 'nyx', 'kael'], nyx: ['bram', 'lyra', 'kael'] };
-var FOE_NAME = { drowned: 'Ahogado', frostwolf: 'Lobo de escarcha', yeti: 'Yeti', hollow: 'Cortesano hueco', wisp: 'Fuego fatuo', leech: 'Sanguijuela gigante', goblin: 'Goblin', spider: 'Araña gigante', skeleton: 'Esqueleto', shaman: 'Chamán', ogre: 'Ogro', wyvern: 'Guiverno', knight: 'Caballero oscuro', necro: 'Nigromante', troll: 'Troll del pantano', witch: 'Bruja del pantano', hydra: 'Hidra del pantano', golem: 'Gólem de hielo', vampire: 'Vampiro', lich: 'Liche', dragon: 'Dragón de ceniza', king: 'Rey Inmortal', abyss: 'Caballero del Abismo' };
-var FOE_XP = { frostwolf: 75, yeti: 175, hollow: 110, drowned: 82, wisp: 55, leech: 85, goblin: 40, spider: 58, skeleton: 33, shaman: 63, ogre: 135, wyvern: 100, knight: 155, necro: 103, troll: 150, witch: 80, hydra: 420, golem: 220, vampire: 210, lich: 200, dragon: 320, king: 600, abyss: 400 };
+var FOE_NAME = { drowned: 'Ahogado', herald: 'Heraldo del rey', gargoyle: 'Gárgola', armor: 'Armadura sin dueño', frostwolf: 'Lobo de escarcha', yeti: 'Yeti', hollow: 'Cortesano hueco', wisp: 'Fuego fatuo', leech: 'Sanguijuela gigante', goblin: 'Goblin', spider: 'Araña gigante', skeleton: 'Esqueleto', shaman: 'Chamán', ogre: 'Ogro', wyvern: 'Guiverno', knight: 'Caballero oscuro', necro: 'Nigromante', troll: 'Troll del pantano', witch: 'Bruja del pantano', hydra: 'Hidra del pantano', golem: 'Gólem de hielo', vampire: 'Vampiro', lich: 'Liche', dragon: 'Dragón de ceniza', king: 'Rey Inmortal', abyss: 'Caballero del Abismo' };
+var FOE_XP = { herald: 165, gargoyle: 140, armor: 190, frostwolf: 75, yeti: 175, hollow: 110, drowned: 82, wisp: 55, leech: 85, goblin: 40, spider: 58, skeleton: 33, shaman: 63, ogre: 135, wyvern: 100, knight: 155, necro: 103, troll: 150, witch: 80, hydra: 420, golem: 220, vampire: 210, lich: 200, dragon: 320, king: 600, abyss: 400 };
 var SLOTS_FOE = [[], [[62, 12]], [[52, 30], [68, 7]], [[48, 34], [62, 7], [83, 30]], [[47, 36], [54, 5], [68, 4], [83, 34]]];
 
 // g: guardianes { f: enemigos, s: escala, sc: escenario, lv y n: recomendado }
@@ -1282,7 +1286,7 @@ var LEVELS = {
 function levelOf(c) { return LEVELS[c.diff] ? c.diff : 'normal'; }
 function newCampaign(first) {
   return {
-    day: 1, mapa2: 2, mapa3: 2, bag: [], books: [], mp: MP_DAY, gold: 200, wood: 0, crystal: 0, pos: START.slice(), seen: {}, done: {}, owned: {}, node: {}, log: [], items: { potion: 2, ether: 1, feather: 1 },
+    day: 1, mapa2: 2, mapa3: 2, mapa4: 2, bag: [], books: [], mp: MP_DAY, gold: 200, wood: 0, crystal: 0, pos: START.slice(), seen: {}, done: {}, owned: {}, node: {}, log: [], items: { potion: 2, ether: 1, feather: 1 },
     seal: false, won: false, first: first, party: [makeHero(first, 1)], bless: 0, blessDay: 0, restDay: 0, patrolStep: 0, patrolCool: 0, fights: 0
   };
 }
@@ -1441,7 +1445,7 @@ function plazaNode(c) {
 }
 // Las forjas de cada región: [clave, lo que da, oro, madera, aldea].
 var FORGES = { 1: ['forja', '+4 ataque y magia', 250, 5, 'aldea'], 2: ['r2_forja', '+8 ataque, magia y defensa', 1200, 8, 'r2_aldea'], 3: ['r3_forja', '+10 ataque, magia y defensa', 1800, 10, 'r3_aldea'], 4: ['r4_forja', '+14 ataque, magia y defensa', 2500, 12, 'r4_aldea'] };
-var CHARGERS = ['yeti', 'ogre', 'wyvern', 'knight', 'troll', 'golem', 'lich', 'dragon', 'hydra', 'king', 'abyss'];
+var CHARGERS = ['herald', 'gargoyle', 'yeti', 'ogre', 'wyvern', 'knight', 'troll', 'golem', 'lich', 'dragon', 'hydra', 'king', 'abyss'];
 var HEALERS = ['necro', 'lich'];
 var CUTTERS = ['bolt', 'disrupt', 'venomblade', 'holy', 'arcarrow', 'chain', 'stormarrow'];
 function missingForge(c) { var f = FORGES[c.region || 1]; return f && !c.node[f[0]] ? f : null; }
@@ -1461,6 +1465,7 @@ function prepFor(c, node) {
   if (big) out.push(FOE_NAME[big] + ' prepara golpes cargados: ' + (cuts ? 'interrúmpelos.' : 'equipa una habilidad que interrumpa, o defiende cuando lo anuncie.'));
   if (g.f.indexOf('drowned') >= 0) out.push('Los ahogados se levantan: remátalos con fuego.');
   if (g.f.filter(function (t) { return t === 'frostwolf'; }).length > 1) out.push('Los lobos se refuerzan entre sí: abate uno pronto.');
+  if (g.f.indexOf('armor') >= 0 && g.f.length > 1) out.push('La armadura protege a los demás: derríbala primero.');
   var healer = g.f.filter(function (t) { return HEALERS.indexOf(t) >= 0; })[0];
   if (healer) out.push(FOE_NAME[healer] + ' cura o invoca: abátelo primero.');
   return out;
@@ -1845,7 +1850,7 @@ var QUESTS = {
     ask: '—El carro de vendas no ha llegado. Lo vieron parado en el camino del sur, rodeado de gente que ya no responde a su nombre.',
     goal: 'Recuperar el carro de medicinas, al sur del bastión.', found: 'Las cajas siguen cerradas. Faltan los caballos y sobra silencio.',
     back: '—Está todo. ¿A quién atendemos con lo que sobra?', after: '—Hoy no he tenido que elegir a quién vendar primero.',
-    node: { id: 'q_medicinas', t: 'enemigo', x: 6, y: 8, name: 'Carro detenido', zone: 6, about: 'Un carro de vendas vigilado por guardias que no parpadean.', g: { f: ['knight', 'necro'], s: 7.4, sc: 'ash', lv: 15, n: 3 } },
+    node: { id: 'q_medicinas', t: 'enemigo', x: 12, y: 21, name: 'Carro detenido', zone: 6, about: 'Un carro de vendas vigilado por guardias que no parpadean.', g: { f: ['knight', 'necro'], s: 7.4, sc: 'ash', lv: 15, n: 3 } },
     rewards: [
       { label: 'Para los soldados del portón', text: 'Os dan 1500 de oro y una pieza de equipo', gold: 1500, tier: 6, say: 'Los soldados vuelven a la muralla antes de que se seque el vendaje.' },
       { label: 'Para las familias del camino', text: 'Os dan 3 plumas de fénix y 3 elixires', items: { feather: 3, elixir: 3 }, say: 'Las familias no tienen monedas. Vacían sus alforjas y os dan lo que guardaban para sí.' }
@@ -1856,7 +1861,7 @@ var QUESTS = {
     ask: '—Mi compañía escribió antes de cruzar el portón. La saca se quedó arriba, en el puesto viejo. Yo ya no tengo piernas para esa cuesta.',
     goal: 'Traer la saca de cartas del puesto viejo, al norte.', found: 'La saca está colgada de un clavo, como si alguien pensara volver a por ella.',
     back: '—Treinta y una cartas. Conozco cada letra.', after: '—He entregado casi todas. Algunas puertas no se abren; vuelvo al día siguiente.',
-    node: { id: 'q_cartas', t: 'encargo', x: 14, y: 1, name: 'Puesto abandonado', zone: 6, about: 'Una saca cuelga junto a la puerta.' },
+    node: { id: 'q_cartas', t: 'encargo', x: 27, y: 1, name: 'Puesto abandonado', zone: 6, about: 'Una saca cuelga junto a la puerta.' },
     rewards: [{ label: 'Entregar la saca', text: '1500 de oro y 8 cristales', gold: 1500, crystal: 8 }]
   }
 };
@@ -2743,44 +2748,67 @@ var NODES3 = [
 REGIONS[3] = { name: 'Cumbres de Escarcha', GRID: GRID3, NODES: NODES3, START: [2, 11], TOWN: [5, 17], map: 'mapa3', seal: 'seal3', mov: 64 };
 ALL_NODES = ALL_NODES.concat(NODES3);
 var GRID4 = [
-  '^^^^^^^^^^^^^^^^^^^^^^^^',
-  '^..TT....~~....^^..TT..^',
-  '^..TT.=====....^^......^',
-  '^.....=~~.=...^^^..~~..^',
-  '^^~~..=...=====^^..~~..^',
-  '^.....=.TT....=^^......^',
-  '^===========..=.G======^',
-  '^..=.TT....=..=^^..~~~.^',
-  '^..=....~~.=..=^^.~~~..^',
-  '^..=====~~.=..=^^......^',
-  '^.TT...=...====^^..TT..^',
-  '^.TT...=====...^^..TT..^',
-  '^....^....~~...^^......^',
-  '^^^^^^^^^^^^^^^^^^^^^^^^'
+  '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+  '^..............^..............TT....^.TT.......^',
+  '^.........~~~~.^..............TT....^.TT.......^',
+  '^.TT......~~~~.^.=============......^.....====.^',
+  '^.TT...........^.=...........=......^.....=....^',
+  '^................=.TT........=......^.....=....^',
+  '^.....============........TT.=..~~~.^.....=....^',
+  '^.....=..........=........TT.=..~~~.^.~~~.=.TT.^',
+  '^.....=..........=...~~~~~...=......^.~~~.=.TT.^',
+  '^^^...=.TTT..TT..=...~~~~~...=.^....^.~~~.=....^',
+  '^^^...=.TTT..TT..=...~~~~~...=.^....^.....=....^',
+  '^.....=..........=...........=.^....^.....=....^',
+  '^.....=..........=...........=......^.....=....^',
+  '^===================================G=========.^',
+  '^.....=..........=.........=........^.....=....^',
+  '^.....=..........=.........=........^.....=....^',
+  '^..TT.=...~~~~...=.........=........^.....=.~~.^',
+  '^..TT.=...~~~~...=..~~~~...=...~~~..^.....=.~~.^',
+  '^..TT.=...~~~~...=..~~~~...=...~~~..^.~~~.=.~~.^',
+  '^.....=..TT......=..~~~~...=...~~~..^.~~~.=....^',
+  '^.....=..........=......^..=........^.~~~.=..TT^',
+  '^.....============......^..=........^.....=..TT^',
+  '^................=......^..=.....TT.^.....=....^',
+  '^............TT..=.........=.....TT.^.....=....^',
+  '^.~~.........TT..===============....^.....====.^',
+  '^.~~................................^.TTT......^',
+  '^....................TTT............^.TTT......^',
+  '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'
 ];
 /* ===================== REGIÓN 4: FORTALEZA DEL MAL ===================== */
 var NODES4 = [
-  { id: 'r4_aldea', t: 'pueblo', x: 6, y: 4, name: 'Último Bastión', zone: 6, fixed: true },
-  { id: 'r4_oro', t: 'oro', x: 1, y: 9, name: 'Ofrendas abandonadas', zone: 6, gold: 1200 },
-  { id: 'r4_cofre1', t: 'cofre', x: 1, y: 2, name: 'Cofre calcinado', zone: 6 },
-  { id: 'r4_entr', t: 'entrenamiento', x: 2, y: 1, name: 'Patio de los juramentados', zone: 6 },
-  { id: 'r4_paso', t: 'enemigo', x: 9, y: 6, name: 'Vanguardia de ceniza', zone: 6, g: { f: ['golem', 'lich'], s: 8.1, sc: 'ash', lv: 15, n: 3 } },
-  { id: 'r4_mina', t: 'mina_oro', x: 8, y: 2, name: 'Mina de obsidiana', zone: 6, mine: { gold: 600 }, g: { f: ['golem', 'golem'], s: 9.07, sc: 'ash', lv: 16, n: 3 } },
-  { id: 'r4_aserr', t: 'aserradero', x: 4, y: 12, name: 'Bosque quemado', zone: 6, mine: { wood: 6 }, g: { f: ['troll', 'troll', 'witch'], s: 8.86, sc: 'ash', lv: 16, n: 4 } },
-  { id: 'r4_merc', t: 'mercader', x: 12, y: 1, name: 'El que comercia en sombras', zone: 6 },
-  { id: 'r4_cofre2', t: 'cofre', x: 8, y: 12, name: 'Cofre entre huesos', zone: 6 },
-  { id: 'r4_cristal', t: 'mina_cristal', x: 10, y: 9, name: 'Grieta de cristal', zone: 6, mine: { crystal: 5 }, g: { f: ['hydra', 'witch'], s: 6.63, sc: 'ash', lv: 17, n: 4 } },
-  { id: 'r4_altar', t: 'altar', x: 13, y: 5, name: 'Altar de la última luz', zone: 6 },
-  { id: 'r4_nido', t: 'cripta', x: 13, y: 2, name: 'Nido del Dragón', zone: 6, about: 'La guarida del dragón. Vaciarla es la primera llave del Portón Negro.', g: { f: ['dragon'], s: 9.29, sc: 'ash', lv: 18, n: 4 } },
-  { id: 'r4_abismo', t: 'enemigo', x: 13, y: 11, name: 'Campeón del Abismo', zone: 6, g: { f: ['abyss'], s: 6.4, sc: 'ash', lv: 19, n: 4 } },
-  { id: 'r4_guard', t: 'enemigo', x: 14, y: 6, name: 'Guardia Negra', zone: 6, g: { f: ['knight', 'vampire', 'knight'], s: 9.29, sc: 'ash', lv: 18, n: 4 } },
-  { id: 'r4_porton', t: 'porton', x: 16, y: 6, name: 'Portón Negro', zone: 6, fixed: true, about: 'Pide vaciar el Nido del Dragón. Las luces de Cuervo y Escarcha harán el resto.' },
-  { id: 'r4_oro2', t: 'oro', x: 20, y: 2, name: 'Tributo de la corte', zone: 6, gold: 2000 },
-  { id: 'r4_cris', t: 'cristales', x: 20, y: 11, name: 'Lágrimas de obsidiana', zone: 6, crystal: 10 },
-  { id: 'r4_fort', t: 'castillo', x: 21, y: 6, name: 'Ciudadela Final', zone: 6, fixed: true, about: 'El trono del rey Aldren.', g: { f: ['lich', 'king', 'knight'], s: 6.6, sc: 'ash', lv: 20, n: 4, noFlee: false } },
-  { id: 'r4_patrulla', t: 'enemigo', x: 11, y: 7, name: 'Dragón en vuelo', zone: 6, route: [[11, 7], [11, 8], [11, 9], [11, 10], [11, 9], [11, 8], [11, 7], [11, 6], [11, 5], [11, 6]], g: { f: ['dragon'], s: 7.56, sc: 'ash', lv: 17, n: 4 } }
+  { id: 'r4_aldea', t: 'pueblo', x: 6, y: 8, name: 'Último Bastión', zone: 6, fixed: true },
+  { id: 'r4_oro', t: 'oro', x: 3, y: 22, name: 'Ofrendas abandonadas', zone: 6, gold: 1200 },
+  { id: 'r4_cofre1', t: 'cofre', x: 1, y: 1, name: 'Cofre calcinado', zone: 6 },
+  { id: 'r4_entr', t: 'entrenamiento', x: 8, y: 2, name: 'Patio de los juramentados', zone: 6 },
+  { id: 'r4_paso', t: 'enemigo', x: 12, y: 13, name: 'Vanguardia de ceniza', zone: 6, g: { f: ['golem', 'lich'], s: 8.1, sc: 'ash', lv: 15, n: 3 } },
+  { id: 'r4_mina', t: 'mina_oro', x: 22, y: 3, name: 'Mina de obsidiana', zone: 6, mine: { gold: 600 }, g: { f: ['golem', 'gargoyle'], s: 9.07, sc: 'ash', lv: 16, n: 3 } },
+  { id: 'r4_aserr', t: 'aserradero', x: 5, y: 25, name: 'Bosque quemado', zone: 6, mine: { wood: 6 }, g: { f: ['troll', 'troll', 'witch'], s: 8.86, sc: 'ash', lv: 16, n: 4 } },
+  { id: 'r4_merc', t: 'mercader', x: 30, y: 9, name: 'El que comercia en sombras', zone: 6 },
+  { id: 'r4_cofre2', t: 'cofre', x: 18, y: 26, name: 'Cofre entre huesos', zone: 6 },
+  { id: 'r4_cristal', t: 'mina_cristal', x: 26, y: 16, name: 'Grieta de cristal', zone: 6, mine: { crystal: 5 }, g: { f: ['hydra', 'witch'], s: 6.63, sc: 'ash', lv: 17, n: 4 } },
+  { id: 'r4_altar', t: 'altar', x: 30, y: 21, name: 'Altar de la última luz', zone: 6 },
+  { id: 'r4_nido', t: 'cripta', x: 33, y: 2, name: 'Nido del Dragón', zone: 6, about: 'La guarida del dragón. Vaciarla es la primera llave del Portón Negro.', g: { f: ['dragon'], s: 9.29, sc: 'ash', lv: 18, n: 4 } },
+  { id: 'r4_abismo', t: 'enemigo', x: 31, y: 24, name: 'Campeón del Abismo', zone: 6, g: { f: ['abyss'], s: 6.4, sc: 'ash', lv: 19, n: 4 } },
+  { id: 'r4_guard', t: 'enemigo', x: 34, y: 13, name: 'Guardia Negra', zone: 6, g: { f: ['armor', 'vampire', 'knight'], s: 9.29, sc: 'ash', lv: 18, n: 4 } },
+  { id: 'r4_porton', t: 'porton', x: 36, y: 13, name: 'Portón Negro', zone: 6, fixed: true, about: 'Pide vaciar el Nido del Dragón. Las luces de Cuervo y Escarcha harán el resto.' },
+  { id: 'r4_oro2', t: 'oro', x: 45, y: 3, name: 'Tributo de la corte', zone: 6, gold: 2000 },
+  { id: 'r4_cris', t: 'cristales', x: 45, y: 24, name: 'Lágrimas de obsidiana', zone: 6, crystal: 10 },
+  { id: 'r4_fort', t: 'castillo', x: 45, y: 13, name: 'Ciudadela Final', zone: 6, fixed: true, about: 'El trono del rey Aldren.', g: { f: ['lich', 'king', 'knight'], s: 6.6, sc: 'ash', lv: 20, n: 4, noFlee: false } },
+  { id: 'r4_patrulla', t: 'enemigo', x: 29, y: 8, name: 'Dragón en vuelo', zone: 6, route: [[29, 8], [29, 9], [29, 10], [29, 11], [29, 12], [29, 11], [29, 10], [29, 9], [29, 8], [29, 7]], g: { f: ['dragon'], s: 7.56, sc: 'ash', lv: 17, n: 4 } },
+  { id: 'r4_heraldos', t: 'enemigo', x: 22, y: 13, name: 'Pregón del rey', zone: 6, g: { f: ['herald', 'knight', 'gargoyle'], s: 8.0, sc: 'ash', lv: 16, n: 4 } },
+  { id: 'r4_estatuas', t: 'enemigo', x: 17, y: 16, name: 'El corredor de estatuas', zone: 6, g: { f: ['gargoyle', 'gargoyle'], s: 8.4, sc: 'ash', lv: 16, n: 4 } },
+  { id: 'r4_salon', t: 'enemigo', x: 42, y: 8, name: 'Salón de los juramentos', zone: 6, g: { f: ['armor', 'lich', 'herald'], s: 7.6, sc: 'ash', lv: 19, n: 4 } },
+  { id: 'r4_vigilia', t: 'enemigo', x: 42, y: 19, name: 'La última vigilia', zone: 6, g: { f: ['armor', 'gargoyle', 'vampire'], s: 8.2, sc: 'ash', lv: 19, n: 4 } },
+  { id: 'r4_mad', t: 'madera', x: 9, y: 23, name: 'Vigas rescatadas', zone: 6, wood: 10 },
+  { id: 'r4_cris2', t: 'cristales', x: 34, y: 25, name: 'Geoda ardiente', zone: 6, crystal: 6 },
+  { id: 'r4_oro3', t: 'oro', x: 41, y: 1, name: 'Arcas de la guardia', zone: 6, gold: 1800 },
+  { id: 'r4_cofre3', t: 'cofre', x: 34, y: 1, name: 'Cofre del nido', zone: 6 },
+  { id: 'r4_cofre4', t: 'cofre', x: 40, y: 23, name: 'Cofre de la cripta real', zone: 6 }
 ];
-REGIONS[4] = { name: 'Fortaleza de Aldren', GRID: GRID4, NODES: NODES4, START: [2, 6], TOWN: [6, 4], map: 'mapa4', seal: 'seal4' };
+REGIONS[4] = { name: 'Fortaleza de Aldren', GRID: GRID4, NODES: NODES4, START: [2, 13], TOWN: [6, 8], map: 'mapa4', seal: 'seal4', mov: 72 };
 ALL_NODES = ALL_NODES.concat(NODES4);
 // Los lugares de los encargos viven en su región; solo se ven mientras están activos.
 Object.keys(QUESTS).forEach(function (k) { var q = QUESTS[k].node; q.q = k; REGIONS[QUESTS[k].region].NODES.push(q); });

@@ -58,3 +58,13 @@ Deja el archivo nuevo aquí con el mismo nombre (SVG o PNG) y pide que se actual
 
 - `personajes/ahogado/`, `fuego-fatuo/` y `sanguijuela/` (cuerpo y arma).
 - `mapa/region2.svg` se dibuja a partir de la cuadrícula: `node herramientas/mapa.js 2`. Si lo editas a mano, no vuelvas a ejecutarlo.
+
+## Cumbres (enemigos nuevos)
+
+- `personajes/lobo-escarcha/`, `yeti/` y `cortesano-hueco/` (cuerpo y arma).
+- `mapa/region3.svg`: `node herramientas/mapa.js 3`.
+
+## Fortaleza (enemigos nuevos)
+
+- `personajes/heraldo/`, `gargola/` y `armadura-sin-dueno/` (cuerpo y arma).
+- `mapa/region4.svg`: `node herramientas/mapa.js 4`.

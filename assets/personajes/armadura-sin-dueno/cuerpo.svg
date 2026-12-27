@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 200 240"><defs><linearGradient id="m" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#9aa4b4"/><stop offset="1" stop-color="#424c60"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5a6478"/><stop offset="1" stop-color="#1e2436"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#f0d890"/><stop offset="1" stop-color="#a8823a"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#e4ecf4"/><stop offset="1" stop-color="#7a8698"/></linearGradient></defs>
+<ellipse cx="108" cy="228" rx="56" ry="7" fill="#000" opacity=".2"/>
+<ellipse cx="108" cy="212" rx="34" ry="8" fill="#7fe0ee" opacity=".35"/>
+<path d="M82 168L74 214H100L104 176Z" fill="url(#d)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M118 174L122 214H148L138 166Z" fill="url(#d)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M66 92Q106 72 148 92L136 162Q106 180 78 162Z" fill="url(#m)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M80 162H136L142 184Q108 196 74 184Z" fill="url(#d)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M106 92V166M86 112q20 12 42 0" fill="none" stroke="#1e2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="106" cy="128" rx="9" ry="9" fill="#7fe0ee" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="106" cy="128" rx="3" ry="3" fill="#fff" />
+<ellipse cx="62" cy="100" rx="22" ry="20" fill="url(#m)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="150" cy="100" rx="22" ry="20" fill="url(#m)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M46 96q16-12 32 0M134 96q16-12 32 0" fill="none" stroke="#e0b84a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M146 112Q168 130 164 164L148 172Q142 162 148 154Q150 134 138 124Z" fill="url(#d)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M84 36Q86 12 108 12Q132 14 132 40L128 66Q108 74 88 66Z" fill="url(#m)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M90 40H126V48H90Z" fill="#0c1420" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="100" cy="44" rx="3" ry="2.5" fill="#9ff5ff" />
+<ellipse cx="116" cy="44" rx="3" ry="2.5" fill="#9ff5ff" />
+<path d="M108 14Q112 -2 140 4Q128 10 132 22Q120 12 108 14Z" fill="url(#g)" stroke="#1b1424" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="96" cy="80" rx="3" ry="3" fill="#9ff5ff" />
+<ellipse cx="120" cy="78" rx="2.5" ry="2.5" fill="#9ff5ff" />
+</svg>

@@ -358,5 +358,11 @@
  "284b6da312b188db2fa9f83f61a6748c": "personajes/yeti/cuerpo.svg",
  "59374afd1a4eeb3c13f2cd98d19e3706": "personajes/yeti/arma.svg",
  "df8f9e77552c98df934f726e6a7d6408": "personajes/cortesano-hueco/cuerpo.svg",
- "c5bf25d2765ff55c68fb5ec3a9fd0b39": "personajes/cortesano-hueco/arma.svg"
+ "c5bf25d2765ff55c68fb5ec3a9fd0b39": "personajes/cortesano-hueco/arma.svg",
+ "767d49a91d746db08a20c260e6c3e638": "personajes/heraldo/cuerpo.svg",
+ "d679c20980a3e26505264ae889079983": "personajes/heraldo/arma.svg",
+ "c27c04ac21bbe1fd2ede9d89ad847f2f": "personajes/gargola/cuerpo.svg",
+ "5a7e8855fdc889b65ddf4eb52a84869b": "personajes/gargola/arma.svg",
+ "328c15afa5974dd42baea128ebe7db0c": "personajes/armadura-sin-dueno/cuerpo.svg",
+ "e7e67a08b8f951c561fb82712a8b6045": "personajes/armadura-sin-dueno/arma.svg"
 }

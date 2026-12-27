@@ -15,6 +15,7 @@ const gx = Math.max(...G.map(r => r.indexOf('G'))), east = x => gx >= 0 && x >= 
 const T = {
   2: { ground: [['#4f6b58', '#486251'], ['#625a6e', '#5a5366']], tuft: ['#8fae8a', '#8fae8a'], dots: [['#ffe36a', '#e9e4ff'], ['#e0713a']], water: ['#3d6a63', '#3d6a63'], wave: ['#bfe4f7', '#bfe4f7'], tree: ['#284a44', '#3d3652'], rock: ['#7c7488', '#6d5a50'] },
   3: { ground: [['#dbe7f0', '#d0dfea'], ['#5e4c50', '#544347']], far: ['#bccbdc', '#b0c0d3'], tuft: ['#f4fbff', '#8a6a60'], dots: [['#ffffff'], ['#ff9a3a']], water: ['#7fb6d9', '#d9642a'], wave: ['#bfe4f7', '#ffd23e'], tree: ['#3f6a6e', '#3a2a2e'], rock: ['#7c7488', '#6d5a50'] },
+  4: { ground: [['#4e4446', '#463d40'], ['#3c2a30', '#34242a']], tuft: ['#8a6a5a', '#8a6a5a'], dots: [['#ff9a3a'], ['#ff9a3a']], water: ['#d9521f', '#d9521f'], wave: ['#ffd23e', '#ffd23e'], tree: ['#2a1e22', '#2a1e22'], rock: ['#4a343a', '#3c2a30'], cap: '#ff7a2a' },
 }[n];
 const side = x => (east(x) ? 1 : 0);
 const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W * S}" height="${H * S}" viewBox="0 0 ${W * S} ${H * S}">`];
@@ -62,7 +63,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = X + 24 + rnd() * 10, top = Y - 11 + rnd() * 15, base = Y + 50;
     out.push(`<path d="M${X - 8} ${base}L${p.toFixed(1)} ${top.toFixed(1)}L${X + 58} ${base}Z" fill="${T.rock[side(x)]}" ${line} stroke-width="2.5"/>`);
     out.push(`<path d="M${p.toFixed(1)} ${top.toFixed(1)}L${X + 58} ${base}H${(p + 4).toFixed(1)}Z" fill="#000" opacity=".2"/>`);
-    out.push(`<path d="M${(p - 11).toFixed(1)} ${(top + 17).toFixed(1)}L${p.toFixed(1)} ${top.toFixed(1)}L${(p + 11).toFixed(1)} ${(top + 17).toFixed(1)}l-7-4-5 6-5-5Z" fill="#f1eef8" ${line} stroke-width="1.5"/>`);
+    out.push(`<path d="M${(p - 11).toFixed(1)} ${(top + 17).toFixed(1)}L${p.toFixed(1)} ${top.toFixed(1)}L${(p + 11).toFixed(1)} ${(top + 17).toFixed(1)}l-7-4-5 6-5-5Z" fill="${T.cap || '#f1eef8'}" ${line} stroke-width="1.5"/>`);
   }
 }
 out.push('</svg>');
@@ -76,8 +77,9 @@ while (open.length) {
   for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]])
     if (at(a, b) && !'^~'.includes(at(a, b)) && !seen.has(a + ',' + b)) { seen.add(a + ',' + b); open.push([a, b]); }
 }
+const ZONES = { 1: [1, 2, 3], 2: [4], 3: [5], 4: [6] };
 const places = [...src.matchAll(new RegExp(`id: '(r${n}_\\w+)'[^\\n]*?x: (\\d+), y: (\\d+)`, 'g'))].map(m => [m[1], m[2] + ',' + m[3]]);
-for (const m of src.matchAll(new RegExp(`(\\w+): \\{ region: ${n},[\\s\\S]*?x: (\\d+), y: (\\d+)`, 'g'))) places.push(['q_' + m[1], m[2] + ',' + m[3]]);
+for (const m of src.matchAll(/id: '(q_\w+)'[^\n]*?x: (\d+), y: (\d+)[^\n]*?zone: (\d+)/g)) if (ZONES[n].includes(+m[4])) places.push([m[1], m[2] + ',' + m[3]]);
 const bad = places.filter(p => !seen.has(p[1])), dup = places.filter((p, i) => places.findIndex(q => q[1] === p[1]) !== i);
 console.log(`region${n}.svg ${W}×${H} · ${places.length} lugares`, bad.length ? 'SIN ACCESO: ' + bad.join(' ') : '· todos alcanzables', dup.length ? 'REPETIDOS: ' + dup.join(' ') : '');
 if (bad.length || dup.length) process.exitCode = 1;
