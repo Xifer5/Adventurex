@@ -425,3 +425,193 @@ El guion se generaba con `guion.build.js`: si lo vuelves a generar, pasa antes e
 - Aveline tiene una conversación distinta si ya se decidió sobre el conde.
 - Notas de autor convertidas en escena; ajustes de Tomas, Ada, los cinco cuencos y la despedida «Solo respeto».
 - «Fortaleza del Mal» pasa a «Fortaleza de Aldren».
+
+
+# Revisión del 27 de diciembre (claridad y coherencia)
+
+Otra vez: si regeneras el guion, pasa antes estos cambios a tu fuente.
+
+## Escena 1
+
+- Antes: —Porque tengo un adelanto. Porque el camino es estrecho. Porque no tengo más gente. Elige la respuesta que te convenza.
+- Ahora: —Porque te pago un adelanto, porque el camino es estrecho y porque no tengo más gente. Quédate con la razón que te convenza.
+
+- Antes: ¿Qué les pasó a los primeros? / ¿Y por qué debería ir yo? / Primero nos dices qué llevamos
+- Ahora: ¿Qué les pasó a los primeros? / ¿Y por qué debería ir yo? / Primero dime qué voy a llevar
+
+- Antes: —Antes el recaudador nos devolvía los barriles.
+- Ahora: —Y el recaudador nos devolvía los barriles vacíos. Ahora, ni eso.
+
+## Escena 2
+
+- Antes: El cabecilla viene hacia ti. ¿Qué haces primero?
+- Ahora: Un goblin más grande que los demás, su cabecilla, viene hacia ti. ¿Qué haces primero?
+
+## Escena 2b
+
+- Antes: —El hombre del cuervo. Tiene a los nuestros en las minas. Si entregamos barriles, devuelve familias. Si no entregamos… devuelve manos.
+- Ahora: [¿Quién os armó?] —El hombre del cuervo. Tiene a los nuestros en las minas. Si entregamos barriles, devuelve familias. Si no entregamos… devuelve manos.  ·  [¿Qué abre esa llave?] —Las cadenas de los nuestros, en las minas. Se la quité al hombre del cuervo. Si le entregamos barriles, devuelve familias. Si no… devuelve manos.
+
+- Antes: —¿Por qué abandonasteis las minas?
+- Ahora: —¿Cómo acabasteis así?
+
+- Antes: —Golpes dentro de la montaña. Primero pensamos que alguien quería salir. Luego escuchamos las órdenes. Estaba llamando a los soldados.
+- Ahora: —Vivíamos bajo la montaña. Oímos golpes dentro y pensamos que alguien quería salir. Luego, órdenes: algo llamaba a sus soldados. Huimos, y el hombre del cuervo nos estaba esperando.
+
+## Escena 3
+
+- Antes: ¿Qué le prometéis a Hesta?
+- Ahora: ¿Qué le prometes a Hesta?
+
+- Antes: Volveremos con noticias / Abriremos el camino / Haremos cuanto podamos
+- Ahora: Volveré con noticias / Abriré el camino / Haré cuanto pueda
+
+## Escena 21
+
+- Antes: Más tarde, Hesta busca a {P} entre los demás. «Volveremos con noticias», le dijisteis. Ella no lo ha olvidado.
+- Ahora: Más tarde, Hesta busca a {P} entre los demás. «Volveré con noticias», le dijiste. Ella no lo ha olvidado.
+
+- Antes: Más tarde, Hesta busca a {P} entre los demás. Le prometisteis abrir el camino, y su hijo acaba de recorrerlo.
+- Ahora: Más tarde, Hesta busca a {P} entre los demás. Le prometiste abrir el camino, y su hijo acaba de recorrerlo.
+
+- Antes: Más tarde, Hesta busca a {P} entre los demás. «Haremos cuanto podamos», le dijisteis. No sabía que alcanzaba para tanto.
+- Ahora: Más tarde, Hesta busca a {P} entre los demás. «Haré cuanto pueda», le dijiste. No sabía que alcanzaba para tanto.
+
+## Escena 4
+
+- Antes: El santuario del camino está vacío. Los barriles enviados por Brisaluz tienen precintos del tesoro provincial, pero han sido vendidos a mercaderes privados. En un libro se repite una firma: administración Veyr.
+- Ahora: El santuario del camino está vacío. Los barriles enviados por Brisaluz tienen precintos del tesoro provincial, pero han sido vendidos a mercaderes privados. En un libro se repite una firma: administración del conde Veyr.
+
+- Antes: —Bien. Pero si prometéis, volved. Los humanos habláis muy fácil.
+- Ahora: [Vamos con vosotros] —Entonces andad deprisa. Por mi madre no espero a nadie.  ·  [Traeremos la llave del hombre que os retiene] —Bien. Pero si prometéis, volved. Los humanos habláis muy fácil.
+
+## Escena 6
+
+- Antes: Ya prisionero, Darel explica que no conocía el origen del mandato. Recibía oro del conde y órdenes con el sello real. Pensó que ayudar a restaurar la monarquía le daría tierras.
+- Ahora: Darel explica que no conocía el origen del mandato. Recibía oro del conde y órdenes con el sello real. Pensó que ayudar a restaurar la monarquía le daría tierras.
+
+- Antes: —No esperaba que los obeliscos importaran de verdad.
+- Ahora: [Vendías el aceite que los protegía] —No esperaba que los obeliscos importaran de verdad.  ·  [Tus prisioneros mantenían esos caminos] —Alguien tenía que trabajar. No me pregunté quién.
+
+## Escena 7
+
+- Antes: Nadie responde. Quien cocina jura que las raciones son iguales, aunque una es visiblemente más pequeña.
+- Ahora: Nadie responde. Quien cocina cambia de tema y jura que las raciones son iguales, aunque una es visiblemente más pequeña.
+
+## Escena 9
+
+- Antes: El archivo contiene un paquete de cartas devueltas. La primera está escrita por Mara, esposa de Garran. La última, por Ada, descendiente de Mara muchas generaciones después, que murió hace veintidós años.
+- Ahora: El archivo contiene un paquete de cartas devueltas. La primera está escrita por Mara, esposa de Garran, el capitán del castillo. La última, por Ada, descendiente de Mara muchas generaciones después, que murió hace veintidós años.
+
+## Escena 11
+
+- Antes: —Sí. Las dos cosas pueden ser ciertas.
+- Ahora: [Ayudadnos ahora] —Sí. Os ayudaré ahora, y después responderé por ellos.  ·  [Tendréis que responder por ellos] —Sí. Responderé. Y antes os ayudaré: las dos cosas pueden ser ciertas.
+
+## Escena 12
+
+- Antes: (nuevo)
+- Ahora: Antes de seguir, hace falta un acuerdo. {P} propone una regla para el camino que queda.
+
+## Escena 14
+
+- Antes: Veyr recibe a los héroes bajo retratos donde su rostro cambia de peinado pero nunca de edad.
+- Ahora: La compañía acepta la invitación. Veyr recibe a los héroes bajo retratos donde su rostro cambia de peinado pero nunca de edad.
+
+- Antes: —Tengo mensajeros. Habéis cambiado la vida de bastantes personas. Algunas trabajan para mí.
+- Ahora: [Lo llamáis comercio] —Lo llamo comercio porque alguien paga y alguien come.  ·  [¿Cómo conocéis nuestros nombres?] —Tengo mensajeros. Habéis cambiado la vida de bastantes personas. Algunas trabajan para mí.
+
+## Escena 15
+
+- Antes: —Habríamos salvado a parte de ellos. Los demás habrían muerto aquella misma noche.
+- Ahora: —Si hubiéramos retirado el vínculo, habríamos salvado a parte de ellos. Los demás habrían muerto aquella misma noche.
+
+## Escena 16
+
+- Antes: En el registro aparecen Piedrahonda y sus habitantes, y también los transportistas desaparecidos.
+- Ahora: En el registro aparecen los habitantes de Piedrahonda, una aldea arrasada,, y también los transportistas desaparecidos.
+
+## Escena 18
+
+- Antes: (nuevo)
+- Ahora: El obelisco de Escarcha está en el laboratorio de Maeroth, y el médico ha luchado para que siga apagado.
+
+- Antes: —Vos se lo habéis negado a demasiados para olvidarlo.
+- Ahora: —Vuestros pacientes ni siquiera pudieron oír esa respuesta.
+
+- Antes: —Si llegáis hasta él, no se la deis como un arma.
+- Ahora: —Si llegáis hasta el rey, no se la deis como un arma.
+
+## Escena 19
+
+- Antes: (sin respuesta)
+- Ahora: [Hoy casi la rompimos] —Entonces mañana la cuidamos mejor.  ·  [Hoy nos sirvió] —Pues que siga en pie.  ·  [Necesitamos otra] —Pensemos otra por el camino.
+
+## Escena 21
+
+- Antes: (sin respuesta)
+- Ahora: [Para dar tiempo a los que huyen] —Tiempo, entonces. Haremos que cada hora cuente.  ·  [Para cortar la convocatoria] —Cortar la llamada. Decidme dónde hacen falta los anclajes.  ·  [Para que este sea el último pueblo que tenga que hacerlo] —Que sea el último. Eso sí merece quedarse.
+
+## Escena 23
+
+- Antes: Con las notas de Maeroth, los sanadores montan el dispositivo de separación: un aro de cobre y cristal que suelta a cada persona del vínculo sin cortarle el pulso. Antes de cruzar, el grupo decide quién lo llevará.
+- Ahora: Con las notas de Maeroth, los sanadores montan el dispositivo de separación: un aro de cobre y cristal que suelta a cada persona del vínculo sin cortarle el pulso. Antes de cruzar, {P} pide algo al grupo.
+
+## Escena 24
+
+- Antes: (sin respuesta)
+- Ahora: [¿Quieres venir con nosotros?] —No puedo. Todavía no he llevado las flores.  ·  [¿Puedes enseñarnos dónde está el hospital?] —Al final de la calle, donde nadie hace ruido.
+
+## Escena 26
+
+- Antes: —No las he soltado. Esa es la razón de que existan.
+- Ahora: [Venimos por la Corona] —La Corona es lo que los sostiene. Si os la lleváis, ¿qué será de ellos?  ·  [Venimos por las personas que no podéis soltar] —No las he soltado. Esa es la razón de que existan.
+
+## Escena 27
+
+- Antes: {P} se acerca al trono como quien acepta. A un paso de la Corona, el rey lee la intención y su mano se cierra.
+- Ahora: {P} se acerca al trono como quien acepta. A un paso de la Corona, el rey lee la intención y deja de sonreír.
+
+## Escena 31
+
+- Antes: • Veyr, si vive, afronta un juicio con testigos. Las víctimas no comparten una sola opinión sobre su pena.
+- Ahora: • Veyr afronta un juicio con testigos. Las víctimas no comparten una sola opinión sobre su pena.
+
+## Escena 32
+
+- Antes: —Entonces no habrías tenido que escribirme al descubrirlo.
+- Ahora: —Entonces no habrías tenido una excusa para escribirme.
+
+## Escena 17b
+
+- Antes: (nuevo)
+- Ahora: La sentencia se cumple allí mismo. El vínculo de Veyr se apaga con él.
+
+## Junto al fuego · La orden de retirada
+
+- Antes: —Había una barca. Teníamos sitio para seis. En la orilla quedaban once. Me ordenaron retirarme antes de que cayera el puente.
+- Ahora: —Fue en el paso de Orsa. Al otro lado del puente quedaban cuarenta. Tocaron repliegue antes de que cayera, y me fui.
+
+- Antes: —¿Cuántos sacaste?
+- Ahora: —¿Cuántos volvieron?
+
+- Antes: —Seis.
+- Ahora: —Nueve.
+
+- Antes: Espera que alguien le diga que hizo bien. Nadie se apresura a hacerlo.
+- Ahora: Espera que alguien le diga que no pudo hacer más. Nadie se apresura a hacerlo.
+
+## Prólogo
+
+- Antes: Ante su sombra fueron levantados tres obeliscos:
+- Ahora: Frente a él fueron levantados tres obeliscos:
+
+## Junto al fuego · pareja
+
+- Antes: ambos cumplen la hora del relevo y dejan comida al que entra de guardia.
+- Ahora: Ambos cumplen la hora del relevo y dejan comida al que entra de guardia.
+
+## Elecciones que son acciones
+
+- Antes: toda elección salía como frase dicha por el héroe.
+- Ahora: las frases salen con guion; las acciones se narran («Nyx abre la carta y la lee.») o se omiten cuando el texto siguiente ya las cuenta. Se marcan con `act` en cada elección del guion.
