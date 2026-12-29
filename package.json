@@ -1,0 +1,13 @@
+{
+  "name": "las-luces-de-valdren",
+  "private": true,
+  "scripts": {
+    "juego": "node servidor.js",
+    "comprobar": "node herramientas/comprobar.js",
+    "pruebas": "node herramientas/pruebas.js",
+    "test": "node herramientas/comprobar.js && node herramientas/pruebas.js"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

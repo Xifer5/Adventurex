@@ -1,6 +1,6 @@
 // Simula los combates del mapa con el motor real del juego.
 // Uso: node herramientas/simular.js [carpeta del juego] [combates por lugar]
-// Con SIN_FORJA=1 simula a un jugador que no gasta en forjas ni en equipo raro.
+// SIN_FORJA=1 quita las forjas y SIN_EQUIPO=1 el equipo raro, por separado. HERO=lyra cambia de protagonista.
 // DIFF=dificil cambia la dificultad; REAL=1 usa el nivel que de verdad alcanza el jugador.
 // El primer guardia de la Fortaleza se simula a nivel 17, el mínimo para bajar hasta él.
 const fs = require('fs');
@@ -30,10 +30,10 @@ function realLevel(zone, boss) {
 }
 const style = id => ({ war: 'war', bar: 'war', rog: 'war', pal: 'war', arc: 'arc', mage: 'mage', cle: 'mage', nec: 'mage' })[W.kindOf(id)];
 function makeParty(node) {
-  const z = node.zone, lv = process.env.REAL ? realLevel(z, node.t === 'castillo') : (node.g.lv || 1) + (node.id === 'r4_paso' ? 2 : 0), ids = ['bram', 'lyra', 'nyx', 'mira'].slice(0, Math.max(1, node.g.n || 4));
+  const z = node.zone, lv = process.env.REAL ? realLevel(z, node.t === 'castillo') : (node.g.lv || 1) + (node.id === 'r4_paso' ? 2 : 0), hero = process.env.HERO || 'bram', ids = [hero].concat(['bram', 'lyra', 'nyx', 'mira'].filter(x => x !== hero)).slice(0, Math.max(1, node.g.n || 4));
   return ids.map(id => {
     const h = W.makeHero(id, lv), k = style(id);
-    const set = z >= 4 && lv >= 9 && !process.env.SIN_FORJA ? RARE[k] : z >= 3 ? BASIC[k] : {};
+    const set = z >= 4 && lv >= 9 && !process.env.SIN_EQUIPO ? RARE[k] : z >= 3 ? BASIC[k] : {};
     for (const [slot, base] of Object.entries(set)) h.eq[slot] = W.rollItem(base, Math.max(1, z - 1), rnd);
     if (FORGE[z] && !process.env.SIN_FORJA) h.bonus = { atk: FORGE[z], mag: FORGE[z], def: z >= 4 ? FORGE[z] / 2 : 0 };
     if (lv >= 8) { const sp = W.SPECS[W.kindOf(id)][0]; h.spec = sp.key; h.skills[3] = sp.skill; }
@@ -72,7 +72,7 @@ function choose(g) {
 }
 
 function fight(node) {
-  const c = { party: makeParty(node), items: { potion: 4, ether: 2, tonic: 2, feather: 1 }, diff: DIFF, fights: 9, choices: {}, first: 'bram' };
+  const c = { party: makeParty(node), items: { potion: 4, ether: 2, tonic: 2, feather: 1 }, diff: DIFF, fights: 9, choices: {}, first: process.env.HERO || 'bram' };
   const g = new M.Engine('normal', DIFF, {}, W.battleFor(c, node));
   let turns = 0; g.advance();
   while (g.phase !== 'over' && turns < 600) {

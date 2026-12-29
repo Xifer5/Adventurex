@@ -116,6 +116,8 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mn-label{text-align:left;color:var(--md-sys-color-on-surface-variant);font-weight:800;font-size:var(--md-sys-typescale-body-medium-size)}
 .mn-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .mp .mn-chip{min-height:48px;padding:0 16px;border-radius: var(--md-sys-shape-corner-small);border:1px solid;font-weight:800;font-size:var(--md-sys-typescale-body-medium-size)}
+.mp .mn-row .mn-chip{background:var(--md-sys-color-surface-container-high);border-color:var(--md-sys-color-outline);color:var(--md-sys-color-on-surface)}
+.mp .mn-row .mn-chip:disabled{opacity:.38}
 .mn-note{color:var(--md-sys-color-on-surface-variant);font-size:var(--md-sys-typescale-body-medium-size)}
 .mn-row{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px;border-radius: var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container)}
 .mn-text{flex:1;display:flex;flex-direction:column}
@@ -177,7 +179,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mp-end{display:none}
 .mp .mp-fab,.mp .mp-center{display:flex;position:absolute;right:8px;z-index:7;align-items:center;justify-content:center;border:2px solid var(--md-sys-color-primary);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary-bright);font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .mp .mp-fab{top:8px;min-height:48px;padding:0 16px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-body-medium-size)}
-.mp .mp-goal{right:auto;left:8px;top:48px;max-width:calc(100% - 140px)}
+.mp .mp-goal{right:auto;left:8px;top:64px;max-width:calc(100% - 140px)}
 .mp .mp-goal{flex-direction:column;align-items:flex-start;gap:0}
 .mp .mp-center{top:64px;width:48px;height:48px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-title-large-size)}
 .mp .mp-grow{display:block;flex:none;position:sticky;top:-10px;z-index:3;min-height:48px;margin:-10px 0 -6px;border:0;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-weight:800}
@@ -284,6 +286,12 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .tw-quest h4{margin:0;font-family:Cinzel,serif;font-size:var(--md-sys-typescale-body-large-size);color:var(--md-sys-color-primary)}
 .tw-quest p{margin:0;line-height:1.4;font-size:var(--md-sys-typescale-body-medium-size)}
 .mp .tw-quest .btn{min-height:48px;padding:6px 16px;white-space:normal}
+
+.mp .gl{display:flex;gap:8px;align-items:flex-start;width:100%;min-height:48px;padding:6px 2px;border:0;background:transparent;text-align:left;font:inherit}
+.gl-text{flex:1;min-width:0}
+.gl-text small{display:block;font-size:var(--md-sys-typescale-body-small-size);color:var(--md-sys-color-secondary)}
+.gl-tag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:var(--md-sys-shape-corner-full);border:1px solid var(--md-sys-color-outline);font-size:var(--md-sys-typescale-label-small-size);font-weight:800;color:var(--md-sys-color-on-surface-variant)}
+.gl-tag.req{border-color:var(--md-sys-color-primary);color:var(--md-sys-color-primary)}
 </style>
 </helmet>
 <div class="mp" style="background: var(--md-sys-color-surface)">
@@ -296,7 +304,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 17 · 26 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 18 · 28 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>
@@ -312,6 +320,10 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <button class="mn-btn" onClick="{{menu.intro}}"><span>Ver la introducción</span></button>
 <button class="mn-btn" onClick="{{menu.importSave}}"><span>Importar partida</span></button>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn" onClick="{{menu.exportSave}}"><span>Exportar partida</span></button></sc-if>
+<div class="mn-label">Ranuras</div>
+<sc-for list="{{menu.slots}}" as="s" hint-placeholder-count="3">
+<div class="mn-row"><div class="mn-text"><b>{{s.name}}</b><span>{{s.info}}</span></div><div class="mn-chips"><button class="mn-chip" aria-label="Guardar en {{s.name}}" onClick="{{s.save}}" disabled="{{s.noSave}}">Guardar</button><button class="mn-chip" aria-label="Cargar {{s.name}}" onClick="{{s.load}}" disabled="{{s.noLoad}}">Cargar</button></div></div>
+</sc-for>
 <sc-if value="{{menu.note}}" hint-placeholder-val="{{false}}"><div class="mn-note" role="status">{{menu.note}}</div></sc-if>
 <sc-if value="{{menu.canDelete}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-danger" onClick="{{menu.askDelete}}"><span>Borrar partida guardada</span></button></sc-if>
 <sc-if value="{{menu.asking}}" hint-placeholder-val="{{false}}"><div class="mn-note">Se perderá todo tu avance y no se puede recuperar.</div>
@@ -386,7 +398,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </sc-if>
 
 <sc-if value="{{sheeting}}" hint-placeholder-val="{{false}}">
-<dc-import name="Heroe" save="{{campaign}}" start="{{sheetHero}}" on-close="{{closeSheet}}" hint-size="100%,930px"></dc-import>
+<dc-import name="Heroe" save="{{campaign}}" start="{{sheetHero}}" view="{{sheetView}}" on-close="{{closeSheet}}" hint-size="100%,930px"></dc-import>
 </sc-if>
 
 <sc-if value="{{playing}}" hint-placeholder-val="{{true}}">
@@ -469,6 +481,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 </sc-if>
 <sc-if value="{{place.travel}}" hint-placeholder-val="{{false}}">
 <button onClick="{{travelGo}}" class="btn btn-filled" style="min-height: 48px">{{place.travel}}</button>
+<sc-if value="{{quick}}" hint-placeholder-val="{{false}}"><button onClick="{{quick.go}}" disabled="{{quick.off}}" class="btn btn-tonal" style="min-height: 48px">{{quick.label}}</button></sc-if>
 </sc-if>
 <sc-for list="{{actions}}" as="a" hint-placeholder-count="0">
 <button onClick="{{a.pick}}" disabled="{{a.off}}" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 5px 10px; text-align: left; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-high); font-size: var(--md-sys-typescale-body-medium-size)"><span style="font-weight: 700">{{a.label}}</span><span style="color: var(--md-sys-color-primary-bright); font-size: var(--md-sys-typescale-body-small-size); text-align: right">{{a.price}}</span></button>
@@ -499,7 +512,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <sc-if value="{{tabDiary}}" hint-placeholder-val="{{false}}">
 <div style="font-size: var(--md-sys-typescale-body-medium-size)"><div style="font-family: Cinzel, serif; font-weight: 800; color: var(--md-sys-color-primary); margin-bottom: 6px">Objetivos</div>
 <sc-for list="{{goals}}" as="g" hint-placeholder-count="5">
-<div style="display: flex; gap: 8px; padding: 2px 0; color: {{g.color}}"><span>{{g.mark}}</span><span>{{g.text}}</span></div>
+<button class="gl" onClick="{{g.go}}" style="color: {{g.color}}"><span>{{g.mark}}</span><span class="gl-text">{{g.text}}<span class="{{g.tagCls}}">{{g.tag}}</span><small>{{g.where}}</small></span></button>
 </sc-for>
 <sc-for list="{{errands}}" as="e" hint-placeholder-count="0">
 <div style="display: flex; gap: 8px; padding: 2px 0; color: {{e.color}}"><span>{{e.mark}}</span><span>{{e.text}}</span></div>
@@ -570,6 +583,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div style="color: var(--md-sys-color-on-surface-variant)">{{defeat.lost}}</div>
 <b>Antes de la revancha</b>
 <sc-for list="{{defeat.tips}}" as="t" hint-placeholder-count="2"><div style="font-size: var(--md-sys-typescale-body-medium-size)">▸ {{t.text}}</div></sc-for>
+<sc-if value="{{defeat.fix}}" hint-placeholder-val="{{false}}"><button onClick="{{defeat.fix.go}}" class="btn btn-tonal" style="align-self: center; min-height: 48px; padding: 0 24px">{{defeat.fix.label}}</button></sc-if>
 <button data-esc onClick="{{defeat.close}}" class="btn btn-filled" style="align-self: center; min-height: 48px; padding: 0 28px">Entendido</button>
 </div>
 </div>
@@ -1065,6 +1079,8 @@ function battleLook(h) {
 /* ---------- Partida guardada (en este navegador) ---------- */
 var SAVE_KEY = 'brisaluz.partida.v1';
 function saveGame(c) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
+var SLOTS = [1, 2, 3];
+function slotGame(i) { try { var c = JSON.parse(localStorage.getItem('brisaluz.ranura.' + i)); return c && c.party && c.party.length ? c : null; } catch (e) { return null; } }
 function loadGame() {
   try {
     var c = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -1202,12 +1218,18 @@ var START = [3, 9];
 var TOWN = [3, 4];
 var MP_DAY = 40;
 // Las regiones grandes dan más movimiento por día.
-function mpDay(c) { return regionOf(c).mov || MP_DAY; }
+// En cada región hay dos veredas y solo se puede seguir una: su ventaja dura toda la campaña.
+var SENDAS = {
+  mov: { name: 'Atalaya del vigía', about: 'Desde arriba se ven los atajos: +8 de movimiento al día en esta región.', act: 'Seguir la senda del vigía (+8 de movimiento al día)' },
+  oro: { name: 'Refugio de cazadores', about: 'Saben dónde está lo que vale: +15 % de oro en los combates de esta región y 2 Plumas de fénix.', act: 'Seguir la senda de los cazadores (+15 % de oro y 2 plumas)' }
+};
+function sendaOf(c) { return (c.senda || {})[c.region || 1]; }
+function mpDay(c) { return (regionOf(c).mov || MP_DAY) + (sendaOf(c) === 'mov' ? 8 : 0); }
 var COST = { '.': 3, '=': 2, 'T': 5, 'G': 2 };
 var HERO = {
-  bram: { name: 'Bram', cls: 'Guerrero', desc: 'Resistente. Aturde, provoca y protege. La opción más segura.', crop: [55, 14, 100] },
-  lyra: { name: 'Lyra', cls: 'Maga', desc: 'Frágil pero devastadora. Fuego, hielo, rayo y curación.', crop: [50, 6, 108] },
-  nyx: { name: 'Nyx', cls: 'Arquera', desc: 'Rápida. Precisa, envenena e interrumpe.', crop: [55, 30, 100] },
+  bram: { name: 'Bram', cls: 'Guerrero', desc: 'Resistente. Aturde, provoca y protege. Vela las guardias: el grupo recupera más cada noche.', crop: [55, 14, 100] },
+  lyra: { name: 'Lyra', cls: 'Maga', desc: 'Frágil pero devastadora. Fuego, hielo, rayo y curación. Ve más lejos al explorar.', crop: [50, 6, 108] },
+  nyx: { name: 'Nyx', cls: 'Arquera', desc: 'Rápida. Precisa, envenena e interrumpe. Saca un 10 % más de oro tras vencer.', crop: [55, 30, 100] },
   kael: { name: 'Kael', cls: 'Bárbaro', desc: 'Mercenario del norte. Su hacha no pide permiso.', crop: [55, 20, 100] },
   mira: { name: 'Miren', cls: 'Clériga', desc: 'Sana y levanta a los caídos.', crop: [52, 22, 100] },
   sable: { name: 'Silas', cls: 'Pícaro', desc: 'Veneno, humo y golpes de gracia.', crop: [55, 22, 100] },
@@ -1389,8 +1411,12 @@ function addXp(c, xp) {
   });
   return ups;
 }
+// Las propiedades pagan mientras la campaña avanza: cada victoria o encargo recarga los cobros.
+var COBROS = 3;
+function paydays(c) { return c.cobros === undefined ? COBROS : c.cobros; }
 function income(c) {
   var r = { gold: 100, wood: 0, crystal: 0 };
+  if (paydays(c) <= 0) { r.gold = goldGain(c, r.gold); r.dry = holdsProperty(c); return r; }
   ALL_NODES.forEach(function (n) { if (n.mine && c.owned[n.id]) { r.gold += n.mine.gold || 0; r.wood += n.mine.wood || 0; r.crystal += n.mine.crystal || 0; } });
   if (c.owned.castillo) r.gold += 500;
   if (c.owned.r2_fort) r.gold += 800;
@@ -1399,6 +1425,7 @@ function income(c) {
   r.gold = goldGain(c, r.gold);
   return r;
 }
+function holdsProperty(c) { return ALL_NODES.some(function (n) { return (n.mine || n.t === 'castillo') && c.owned[n.id]; }); }
 function recruit(c, slot) {
   var id = RECRUITS[c.first][slot];
   join(c, id);
@@ -1406,10 +1433,9 @@ function recruit(c, slot) {
 function rewardFor(n) {
   var xp = n.g.f.reduce(function (s, t) { return s + Math.round(FOE_XP[t] * n.g.s); }, 0);
   // En la frontera los enemigos pegan mucho más, pero no dan tanta más experiencia.
-  if (n.zone === 4) xp = Math.round(xp * 0.55);
-  if (n.zone === 5) xp = Math.round(xp * 0.5);
-  if (n.zone === 6) xp = Math.round(xp * 0.4);
-  return { xp: xp, gold: Math.round(xp * 0.8) };
+  var paid = Math.round(xp * ({ 4: 0.55, 5: 0.5, 6: 0.4 }[n.zone] || 1));
+  xp = Math.round(xp * ({ 4: 0.35, 5: 0.3, 6: 0.25 }[n.zone] || 1));
+  return { xp: xp, gold: Math.round(paid * 0.8) };
 }
 // Quién es quién en los combates del guion, y lo que dice al empezar, a media vida y al borde de caer.
 var NAMED = {
@@ -1447,7 +1473,25 @@ function plazaNode(c) {
 var FORGES = { 1: ['forja', '+4 ataque y magia', 250, 5, 'aldea'], 2: ['r2_forja', '+8 ataque, magia y defensa', 1200, 8, 'r2_aldea'], 3: ['r3_forja', '+10 ataque, magia y defensa', 1800, 10, 'r3_aldea'], 4: ['r4_forja', '+14 ataque, magia y defensa', 2500, 12, 'r4_aldea'] };
 var CHARGERS = ['herald', 'gargoyle', 'yeti', 'ogre', 'wyvern', 'knight', 'troll', 'golem', 'lich', 'dragon', 'hydra', 'king', 'abyss'];
 var HEALERS = ['necro', 'lich'];
-var CUTTERS = ['bolt', 'disrupt', 'venomblade', 'holy', 'arcarrow', 'chain', 'stormarrow'];
+var CUTTERS = ['disrupt', 'stunblow', 'venomblade', 'shieldbash', 'prison', 'stormarrow', 'arcarrow', 'holy', 'sp_bram3', 'ice', 'chain', 'bolt'];
+var CUT_NAMES = { disrupt: 'Flecha de interrupción', stunblow: 'Golpe aturdidor', venomblade: 'Hoja envenenada', shieldbash: 'Golpe de escudo', prison: 'Prisión de hielo', stormarrow: 'Flecha del trueno', arcarrow: 'Flecha arcana', holy: 'Martillo sagrado', sp_bram3: '★ Revés de escudo', ice: 'Lanza de hielo', chain: 'Cadena de relámpagos', bolt: 'Rayo' };
+function skillName(id) { return CUT_NAMES[id] || SKILL_NAMES[id] || id; }
+function cutterIn(list) { return CUTTERS.filter(function (k) { return (list || []).indexOf(k) >= 0; })[0]; }
+// El camino más corto hasta tener con qué cortar un golpe cargado: [texto, etiqueta del botón, acción].
+function interruptPlan(c) {
+  var i, h, k, known = function (x) { return (KNOWN[kindOf(x.id)] || []).concat(x.known || []); };
+  for (i = 0; i < c.party.length; i++) { h = c.party[i]; k = cutterIn(h.skills); if (k) return ['Corta el golpe cargado con «' + skillName(k) + '», de ' + HERO[h.id].name + '.']; }
+  for (i = 0; i < c.party.length; i++) { h = c.party[i]; k = cutterIn(known(h)); if (k) return [HERO[h.id].name + ' conoce «' + skillName(k) + '», pero no la lleva equipada.', 'Equipar en ' + HERO[h.id].name, { sheet: h.id }]; }
+  var res = c.reserve || [];
+  for (i = 0; i < res.length; i++) { h = res[i]; k = cutterIn(h.skills.concat(known(h))); if (k) return [HERO[h.id].name + ', en la reserva, puede interrumpir con «' + skillName(k) + '».', 'Cambiar el grupo', { roster: true }]; }
+  var books = Object.keys(BOOKS).filter(function (b) { return CUTTERS.indexOf(BOOKS[b].spell) >= 0; });
+  for (i = 0; i < c.party.length; i++) {
+    h = c.party[i];
+    var b = books.filter(function (x) { return (BOOKS[x].cls || []).indexOf(kindOf(h.id)) >= 0 && (c.books || []).indexOf(x) >= 0; })[0];
+    if (b) return ['Tienes «' + BOOKS[b].name + '» en la mochila: ' + HERO[h.id].name + ' puede aprenderlo.', 'Abrir la mochila', { sheet: h.id }];
+  }
+  return ['Nadie del grupo puede interrumpir todavía: defiende al objetivo cuando anuncie el golpe, o recluta a alguien que sí pueda.'];
+}
 function missingForge(c) { var f = FORGES[c.region || 1]; return f && !c.node[f[0]] ? f : null; }
 // Qué conviene hacer antes de este combate.
 function prepFor(c, node) {
@@ -1461,7 +1505,7 @@ function prepFor(c, node) {
   if (nospec.length) out.push('Sin camino elegido: ' + names(nospec) + ' (Grupo y especializaciones, en la aldea).');
   if (!c.items.potion) out.push('No llevas pociones.');
   var big = g.f.filter(function (t) { return CHARGERS.indexOf(t) >= 0; })[0];
-  var cuts = c.party.some(function (h) { return h.skills.some(function (k) { return CUTTERS.indexOf(k) >= 0; }); });
+  var cuts = c.party.some(function (h) { return !!cutterIn(h.skills); });
   if (big) out.push(FOE_NAME[big] + ' prepara golpes cargados: ' + (cuts ? 'interrúmpelos.' : 'equipa una habilidad que interrumpa, o defiende cuando lo anuncie.'));
   if (g.f.indexOf('drowned') >= 0) out.push('Los ahogados se levantan: remátalos con fuego.');
   if (g.f.filter(function (t) { return t === 'frostwolf'; }).length > 1) out.push('Los lobos se refuerzan entre sí: abate uno pronto.');
@@ -1501,6 +1545,7 @@ function spoilsOf(c, was, face) {
 }
 function applyBattle(c, n, res) {
   c.fights++; c.bless = 0; c.items = res.items;
+  if (res.result === 'win') c.cobros = COBROS;
   res.party.forEach(function (r) {
     var h = c.party.find(function (x) { return x.id === r.id; }), s = full(h);
     h.hp = r.hp > 0 ? Math.min(r.hp, s.maxHp) : res.result === 'win' ? Math.round(s.maxHp * 0.2) : 1;
@@ -1520,7 +1565,7 @@ function applyBattle(c, n, res) {
     c.defeat = { id: n.id, place: n.name, round: res.round || 0, interrupts: res.interrupts || 0, foes: (res.foes || []).filter(function (x) { return x.pct > 0; }), lost: lost };
     return { text: 'El grupo ha caído. Os rescatan en Aldea Brisaluz; pierdes ' + lost + ' de oro.' };
 }
-  var xp = rewardFor(n).xp, gold = goldGain(c, rewardFor(n).gold);
+  var xp = rewardFor(n).xp, gold = goldGain(c, rewardFor(n).gold * (c.first === 'nyx' ? 1.1 : 1) * (sendaOf(c) === 'oro' ? 1.15 : 1));
   c.done['g_' + n.id] = true; c.gold += gold;
   var lines = ['+' + xpGain(c, xp) + ' XP y +' + gold + ' de oro.'].concat(addXp(c, xp));
   if (n.t === 'nucleo') { c.coreDone = true; note(c, 'Victoria: ' + n.name + '.'); return { text: 'El vínculo ha terminado. ' + lines.join(' ') }; }
@@ -1562,6 +1607,14 @@ function stuck(c, to) {
   var s = path.steps[0];
   return !guardOf(c, nodeAt(c, s[0], s[1])) && COST[GRID[s[1]][s[0]]] > c.mp;
 }
+// Atajo: a un pueblo, o a una mina o castillo propios, por terreno ya asegurado y a coste fijo.
+var SHORTCUT = 8;
+function shortcut(c, to) {
+  var n = to && nodeAt(c, to[0], to[1]);
+  if (!n || guardOf(c, n) || !c.seen[to.join()] || !(isTown(c, n) || (n.mine && c.owned[n.id]))) return null;
+  var path = findPath(c, to[0], to[1]);
+  return path && path.cost > SHORTCUT ? n : null;
+}
 function travelText(c, path, guard) {
   var s = path.steps[0];
   if (s && !guardOf(c, nodeAt(c, s[0], s[1])) && COST[GRID[s[1]][s[0]]] > c.mp) return 'Sin movimiento: terminar el día';
@@ -1570,43 +1623,45 @@ function travelText(c, path, guard) {
   var days = 1 + Math.ceil((path.cost - c.mp) / mpDay(c));
   return (guard ? 'Acercarte' : 'Avanzar') + ' · llegas en ' + days + ' días';
 }
+// Cada objetivo: texto, hecho, tipo ('req' abre el paso, 'rec' prepara) y el lugar que lo resuelve.
+function firstOpen(c, ids) { return ids.filter(function (id) { return !c.owned[id]; })[0] || ids[0]; }
 function objectives(c) {
   if (c.region === 4) {
   return [
-      ['Vaciar el Nido del Dragón', !!c.done.g_r4_nido],
-      ['Tener encendidas las luces de Cuervo y Escarcha (' + obelisks(c) + '/2)', obelisks(c) === 2],
-      ['Alcanzar el nivel 19', partyLevel(c) >= 19],
-      ['Reforzar al grupo en la forja', !!c.node.r4_forja],
-      ['Derrotar al rey Aldren', !!c.owned.r4_fort]
+      ['Vaciar el Nido del Dragón', !!c.done.g_r4_nido, 'req', 'r4_nido'],
+      ['Tener encendidas las luces de Cuervo y Escarcha (' + obelisks(c) + '/2)', obelisks(c) === 2, 'req', null],
+      ['Alcanzar el nivel 19', partyLevel(c) >= 19, 'rec', 'r4_entr'],
+      ['Reforzar al grupo en la forja', !!c.node.r4_forja, 'rec', 'r4_aldea'],
+      ['Derrotar al rey Aldren', !!c.owned.r4_fort, 'req', 'r4_fort']
 ];
 }
   if (c.region === 3) {
   return [
-      ['Recuperar el sello de las bodegas de Veyr', !!c.done.g_r3_cripta],
-      ['Recuperar la llave del archivo de Maeroth', !!c.done.g_r3_torre],
-      ['Alcanzar el nivel 15', partyLevel(c) >= 15],
-      ['Reforzar al grupo en la forja', !!c.node.r3_forja],
-      ['Conquistar el Palacio de Veyr', !!c.owned.r3_fort]
+      ['Recuperar el sello de las bodegas de Veyr', !!c.done.g_r3_cripta, 'req', 'r3_cripta'],
+      ['Recuperar la llave del archivo de Maeroth', !!c.done.g_r3_torre, 'req', 'r3_torre'],
+      ['Alcanzar el nivel 15', partyLevel(c) >= 15, 'rec', 'r3_entr'],
+      ['Reforzar al grupo en la forja', !!c.node.r3_forja, 'rec', 'r3_aldea'],
+      ['Conquistar el Palacio de Veyr', !!c.owned.r3_fort, 'req', 'r3_fort']
 ];
 }
   if (c.region === 2) {
     var held = ['r2_mina', 'r2_aserr', 'r2_cristal'].filter(function (id) { return c.owned[id]; }).length;
   return [
-      ['Controlar 2 minas de la frontera (' + Math.min(held, 2) + '/2)', held >= 2],
-      ['Conseguir el sello de las ruinas ahogadas', !!c.seal2],
-      ['Alcanzar el nivel 10', partyLevel(c) >= 10],
-      ['Reforzar al grupo en la forja', !!c.node.r2_forja],
-      ['Conquistar el Bastión de la Bruma', !!c.owned.r2_fort]
+      ['Controlar 2 minas de la frontera (' + Math.min(held, 2) + '/2)', held >= 2, 'rec', firstOpen(c, ['r2_mina', 'r2_aserr', 'r2_cristal'])],
+      ['Conseguir el sello de las ruinas ahogadas', !!c.seal2, 'req', 'r2_cripta'],
+      ['Alcanzar el nivel 10', partyLevel(c) >= 10, 'rec', 'r2_entr'],
+      ['Reforzar al grupo en la forja', !!c.node.r2_forja, 'rec', 'r2_aldea'],
+      ['Conquistar el Bastión de la Bruma', !!c.owned.r2_fort, 'req', 'r2_fort']
 ];
 }
     var mines = ['aserr', 'mina1', 'mina2'].filter(function (id) { return c.owned[id]; }).length;
   return [
-    ['Reclutar un segundo héroe', everyone(c).length >= 2],
-    ['Controlar 2 minas (' + Math.min(mines, 2) + '/2)', mines >= 2],
-    ['Reunir un grupo de 4 (' + c.party.length + '/4)', c.party.length >= 4],
-    ['Conseguir el Sello en la Cripta', c.seal],
-    ['Reforzar al grupo en la forja', !!c.node.forja],
-      ['Conquistar el Castillo Cuervo', !!c.owned.castillo]
+    ['Reclutar un segundo héroe', everyone(c).length >= 2, 'rec', 'jaula'],
+    ['Controlar 2 minas (' + Math.min(mines, 2) + '/2)', mines >= 2, 'rec', firstOpen(c, ['aserr', 'mina1', 'mina2'])],
+    ['Reunir un grupo de 4 (' + c.party.length + '/4)', c.party.length >= 4, 'rec', c.party.length < 2 ? 'jaula' : 'camp'],
+    ['Conseguir el Sello en la Cripta', c.seal, 'req', 'cripta'],
+    ['Reforzar al grupo en la forja', !!c.node.forja, 'rec', 'aldea'],
+      ['Conquistar el Castillo Cuervo', !!c.owned.castillo, 'req', 'castillo']
 ];
 }
 // Acciones disponibles en el lugar donde está el grupo.
@@ -1617,6 +1672,8 @@ function actionsAt(c, n) {
   var can = function (cost) { return c.gold >= (cost.gold || 0) && c.wood >= (cost.wood || 0) && c.crystal >= (cost.crystal || 0); };
   var price = function (cost) { return [cost.gold && cost.gold + ' oro', cost.wood && cost.wood + ' madera', cost.crystal && cost.crystal + ' cristal'].filter(Boolean).join(' · ') || 'Gratis'; };
   var add = function (label, cost, run, off, cat) {
+    var cut = /^(Comprar|Poción|Éter|Pluma|Antídoto|Bomba)/.test(label) ? discount(c) : 0;
+    if (cut && cost.gold) cost = Object.assign({}, cost, { gold: Math.round(cost.gold * (1 - cut)) });
     out.push({ cat: cat || 'Servicios', label: label, price: price(cost), off: !!off || !can(cost), run: function () { c.gold -= cost.gold || 0; c.wood -= cost.wood || 0; c.crystal -= cost.crystal || 0; run(); } });
   };
   var boost = function (key, value) { everyone(c).forEach(function (h) { h.bonus[key] = (h.bonus[key] || 0) + value; }); };
@@ -1758,6 +1815,10 @@ function actionsAt(c, n) {
     once('tomo', 'Tomo de guerra: +6 ataque a todos', { gold: 600, crystal: 2 }, function () { boost('atk', 6); });
     buy('potion', 'Poción', 80);
 }
+  if (n.t === 'senda') {
+    if (!sendaOf(c)) add(SENDAS[n.senda].act, {}, function () { c.senda = c.senda || {}; c.senda[c.region || 1] = n.senda; if (n.senda === 'mov') c.mp += 8; else c.items.phoenix = (c.items.phoenix || 0) + 2; note(c, n.name + ': ' + SENDAS[n.senda].about); });
+    else add(sendaOf(c) === n.senda ? 'Ya seguís esta senda' : 'Elegisteis la otra vereda', {}, function () {}, true);
+  }
   if (n.t === 'cofre') {
     add('Abrir: quedarse ' + goldGain(c, 300) + ' de oro y lo que haya', {}, function () { c.gold += goldGain(c, 300); c.done[n.id] = true; note(c, gainLoot(c, n.id, n.zone)); });
     add('Abrir: estudiar el pergamino (+' + xpGain(c, 80) + ' XP) y lo que haya', {}, function () { c.done[n.id] = true; note(c, gainLoot(c, n.id, n.zone)); var u = addXp(c, 80); note(c, u.join('. ') || '+' + xpGain(c, 80) + ' XP.'); });
@@ -1869,6 +1930,15 @@ var PLAZA_NAME = { 1: 'Aldea Brisaluz', 2: 'Paso Viejo', 3: 'el Refugio del Puer
 var QUEST_TOWN = { 1: 'aldea', 2: 'r2_aldea', 3: 'r3_aldea', 4: 'r4_aldea' };
 var QUEST_MARK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#f2c14e" stroke="#2a2018" stroke-width="7"/><path d="M42 24h16l-4 34h-8Z" fill="#2a2018"/><circle cx="50" cy="72" r="8" fill="#2a2018"/></svg>');
 function questState(c, id) { return (c.q || {})[id]; }
+// Cada encargo cumplido en una región abarata un 5 % sus tiendas.
+function helped(c, region) { return Object.keys(QUESTS).filter(function (k) { return QUESTS[k].region === region && (c.q || {})[k] === 'fin'; }); }
+function discount(c) { return Math.min(0.15, helped(c, c.region || 1).length * 0.05); }
+function marks(c) {
+  var out = helped(c, c.region || 1).map(function (k) { return QUESTS[k].who + ' no olvida «' + QUESTS[k].title + '»: aquí os rebajan las compras.'; });
+  if (discount(c)) out.push('Rebaja actual en esta región: ' + Math.round(discount(c) * 100) + ' %.');
+  if (sendaOf(c)) out.push('Seguisteis el camino de ' + (sendaOf(c) === 'mov' ? 'la atalaya: andáis más cada día.' : 'los cazadores: el botín es mayor.'));
+  return out;
+}
 function setQuest(c, id, v) { c.q = c.q || {}; c.q[id] = v; }
 function acceptQuest(c, id) {
   var n = QUESTS[id].node;
@@ -1878,6 +1948,7 @@ function acceptQuest(c, id) {
 function finishQuest(c, id, i) {
   var q = QUESTS[id], r = q.rewards[i], got = [];
   setQuest(c, id, 'fin');
+  c.cobros = COBROS;
   if (r.gold) { var g = goldGain(c, r.gold); c.gold += g; got.push('+' + g + ' de oro'); }
   Object.keys(r.items || {}).forEach(function (k) { c.items[k] = (c.items[k] || 0) + r.items[k]; });
   if (r.gear) c.bag.push(r.gear);
@@ -2032,7 +2103,7 @@ class Component extends DCLogic {
       // Tocar a un guardián inicia el combate, aunque no quede movimiento para una casilla entera.
       if (guardOf(c, n)) { c.mp = Math.max(0, c.mp - cost); self.sel = s; self.engage(n); return; }
       if (cost > c.mp) { self.walking = false; self.msg = 'Sin movimiento. Termina el día para seguir.'; self.refresh(); return; }
-      steps.shift(); c.mp -= cost; c.pos = s.slice(); reveal(c, s[0], s[1], 3);
+      steps.shift(); c.mp -= cost; c.pos = s.slice(); reveal(c, s[0], s[1], c.first === 'lyra' ? 4 : 3);
       var got = arrive(c, n);
       if (got) { self.msg = got; note(c, n.name + ': ' + got); }
       self.refresh();
@@ -2064,8 +2135,9 @@ class Component extends DCLogic {
   endDay() {
     if (this.walking) return;
     var c = this.c, inc = income(c);
-    c.day++; c.mp = mpDay(c); c.gold += inc.gold; c.wood += inc.wood; c.crystal += inc.crystal; heal(c, 0.25);
-    this.msg = 'Día ' + c.day + '. Ingresos: +' + inc.gold + ' oro' + (inc.wood ? ', +' + inc.wood + ' madera' : '') + (inc.crystal ? ', +' + inc.crystal + ' cristales' : '') + '.';
+    c.day++; c.mp = mpDay(c); c.gold += inc.gold; c.wood += inc.wood; c.crystal += inc.crystal; heal(c, c.first === 'bram' ? 0.35 : 0.25);
+    if (holdsProperty(c)) c.cobros = Math.max(0, paydays(c) - 1);
+    this.msg = 'Día ' + c.day + '. Ingresos: +' + inc.gold + ' oro' + (inc.wood ? ', +' + inc.wood + ' madera' : '') + (inc.crystal ? ', +' + inc.crystal + ' cristales' : '') + '.' + (inc.dry ? ' Tus propiedades esperan noticias: gana un combate o cumple un encargo para que vuelvan a pagar.' : holdsProperty(c) && c.cobros === 0 ? ' Era el último cobro de tus propiedades hasta tu próxima victoria.' : '');
     note(c, this.msg);
     // La patrulla avanza; si alcanza al grupo, ataca.
     var pat = NODES.find(function (n) { return n.route; });
@@ -2079,13 +2151,20 @@ class Component extends DCLogic {
 }
   defeatVals(c) {
     var self = this, d = c.defeat, node = NODES.find(function (n) { return n.id === d.id; }), tips = prepFor(c, node);
-    if (!d.interrupts && node && node.g.f.some(function (t) { return CHARGERS.indexOf(t) >= 0; })) tips.unshift('No interrumpiste ningún golpe cargado.');
+    var fix = false;
+    if (node && node.g.f.some(function (t) { return CHARGERS.indexOf(t) >= 0; })) {
+      var plan = interruptPlan(c);
+      tips = tips.filter(function (t) { return t.indexOf('golpes cargados') < 0; });
+      tips.unshift((d.interrupts ? '' : 'No interrumpiste ningún golpe cargado. ') + plan[0]);
+      if (plan[2]) fix = { label: plan[1], go: function () { delete c.defeat; if (plan[2].roster) c.roster = true; else { self.sheetView = 'skills'; self.sheet = plan[2].sheet; } saveGame(c); self.refresh(); } };
+    }
     if (!tips.length) tips.push('Descansa en la posada, revisa el equipo y vuelve a intentarlo.');
     return {
       what: 'Caísteis en ' + d.place + (d.round ? ', en la ronda ' + d.round : '') + '.',
       foes: d.foes.length ? 'Quedaban en pie: ' + d.foes.map(function (x) { return x.name + ' (' + x.pct + ' % de vida)'; }).join(', ') + '.' : '',
       lost: 'Pierdes ' + d.lost + ' de oro. Estás en la aldea, con parte de la vida recuperada.',
       tips: tips.map(function (t) { return { text: t }; }),
+      fix: fix,
       close: function () { delete c.defeat; saveGame(c); self.refresh(); }
     };
   }
@@ -2172,6 +2251,12 @@ class Component extends DCLogic {
           };
           input.click();
         },
+        slots: SLOTS.map(function (i) {
+          var s = slotGame(i);
+          return { name: 'Ranura ' + i, info: s ? 'Día ' + s.day + ' · ' + s.party.map(function (h) { return HERO[h.id].name + ' nv ' + h.level; }).join(', ') : 'Vacía', noSave: !save, noLoad: !s,
+            save: function () { if (!save || (s && !window.confirm('La ranura ' + i + ' ya tiene una partida. ¿Sobrescribirla?'))) return; try { localStorage.setItem('brisaluz.ranura.' + i, JSON.stringify(loadGame())); self.fileNote = 'Guardado en la ranura ' + i + '.'; } catch (e) { self.fileNote = 'No se pudo guardar.'; } self.refresh(); },
+            load: function () { if (!s || (loadGame() && !window.confirm('La partida actual se reemplaza por la ranura ' + i + '. ¿Continuar?'))) return; self.c = null; self.scene = null; setRegion({}); saveGame(s); self.fileNote = 'Ranura ' + i + ' cargada. Vuelve y pulsa Continuar.'; self.refresh(); } };
+        }),
         canDelete: !!save && !this.askDelete, asking: !!this.askDelete,
         askDelete: function () { self.askDelete = true; self.refresh(); },
         cancelDelete: function () { self.askDelete = false; self.refresh(); },
@@ -2195,8 +2280,8 @@ class Component extends DCLogic {
   };
 }
     if (this.battle) return { picking: false, playing: false, fighting: true, battle: this.battle, onFinish: this.onFinishBound || (this.onFinishBound = function (res) { self.finish(res); }) };
-    var openSheet = function (id) { if (!self.walking) { self.sheet = id; self.msg = ''; self.refresh(); } };
-    if (this.sheet) return { picking: false, playing: false, fighting: false, sheeting: true, campaign: c, sheetHero: this.sheet, closeSheet: this.closeSheet || (this.closeSheet = function () { self.sheet = null; self.refresh(); }) };
+    var openSheet = function (id) { if (!self.walking) { self.sheetView = null; self.sheet = id; self.msg = ''; self.refresh(); } };
+    if (this.sheet) return { picking: false, playing: false, fighting: false, sheeting: true, campaign: c, sheetHero: this.sheet, sheetView: this.sheetView || null, closeSheet: this.closeSheet || (this.closeSheet = function () { self.sheet = null; self.refresh(); }) };
     var chapter = null;
     if (c.meet) chapter = { meet: true, kicker: c.party.some(function (h) { return h.id === c.meet; }) ? 'Se une al grupo' : 'Te espera en la reserva', title: HERO[c.meet].name + ', ' + HERO[c.meet].cls, lines: INTROS[c.meet].map(function (t) { return { text: t }; }), button: 'Bienvenida a la compañía' };
     var card = function (h, out) {
@@ -2217,7 +2302,7 @@ class Component extends DCLogic {
       if (!landmark && !seen(p[0], p[1])) return;
       if (n.route && !seen(p[0], p[1])) return;
       var guard = guardOf(c, n), big = n.t === 'castillo' ? 2 : n.t === 'pueblo' || n.t === 'porton' || n.t === 'cripta' ? 1.5 : 1.15;
-      var img = n.t === 'enemigo' ? PICS[n.g.f[0]] : n.t === 'porton' && gateOpen(c) ? PICS.bandera : n.t === 'encargo' ? QUEST_MARK : PICS[n.t];
+      var img = n.t === 'enemigo' ? PICS[n.g.f[0]] : n.t === 'porton' && gateOpen(c) ? PICS.bandera : n.t === 'encargo' ? QUEST_MARK : n.t === 'senda' ? PICS.bandera : PICS[n.t];
       if (n.t === 'enemigo') big = 1.6;
       icons.push({ key: n.id, layers: n.t === 'enemigo' ? LAYERS[n.g.f[0]] : [{ src: img }], aspect: n.t === 'enemigo' ? '5 / 6' : '1 / 1', alt: n.name, left: pc(p[0] + 0.5 - big / 2, COLS), top: pc(p[1] + 1 - big * (n.t === 'enemigo' ? 1.15 : 1), ROWS), width: pc(big, COLS), flag: !!c.owned[n.id], flagImg: PICS.bandera, danger: !!guard && n.t !== 'enemigo' });
       places.push({ n: n, p: p, guard: guard, big: big, tall: big * (n.t === 'enemigo' ? 1.2 : 1) });
@@ -2346,16 +2431,27 @@ class Component extends DCLogic {
       goal: (function () { var o = objectives(c).find(function (x) { return !x[1]; }); return o && !c.defeat ? { text: o[0], open: function () { self.tab = 'diario'; self.refresh(); } } : false; })(),
       levelUp: c.ups && c.ups.length && !this.battle && !this.alert && !(this.spoils && this.spoils.c === c) ? { heroes: c.ups.map(function (u) { return { name: u.name, level: 'Nivel ' + u.from + ' → ' + u.to, rows: u.rows, learned: u.learned || [] }; }), close: function () { delete c.ups; saveGame(c); self.refresh(); } } : false,
       alert: this.alert,
+      quick: shortcut(c, self.sel) ? { label: 'Atajo seguro · 8 de movimiento', off: c.mp < SHORTCUT || !!self.walking, go: function () {
+        var n = shortcut(c, self.sel); if (!n || self.walking || c.mp < SHORTCUT) return;
+        c.mp -= SHORTCUT; c.pos = self.sel.slice(); reveal(c, c.pos[0], c.pos[1], 3); self.msg = 'Atajo hasta ' + n.name + '.'; note(c, self.msg); self.focus = null; saveGame(c);
+        if (isTown(c, n)) self.enterTown(n.id);
+        self.refresh();
+      } } : false,
       travelGo: function () { self.focus = null; if (stuck(c, self.sel)) { if (prefs.askEnd && c.mp >= 2) { self.askingEnd = c; self.refresh(); } else self.endDay(); return; } self.travel(); },
       tabs: [['lugar', 'Lugar'], ['grupo', 'Grupo'], ['lugares', 'Lugares'], ['diario', 'Diario']].map(function (t, i) { return { id: t[0], key: String(i + 1), name: t[1], on: (self.tab || 'lugar') === t[0] ? 'true' : 'false', pick: function () { self.tab = t[0]; self.refresh(); } }; }),
       tabName: { lugar: 'Lugar', grupo: 'Grupo', lugares: 'Lugares', diario: 'Diario' }[this.tab || 'lugar'],
       tabPlace: (this.tab || 'lugar') === 'lugar', tabGroup: this.tab === 'grupo', tabList: this.tab === 'lugares', tabDiary: this.tab === 'diario',
       town: townView, canEnter: !!enterName && !this.town, enterName: enterName, enter: function () { self.enterTown(hereNode.id); self.refresh(); },
-      errands: Object.keys(QUESTS).filter(function (id) { return questState(c, id); }).map(function (id) { var q = QUESTS[id], st = questState(c, id); return { mark: st === 'fin' ? '✓' : st === 'lograda' ? '!' : '○', text: q.title + ' (' + q.who + '): ' + (st === 'fin' ? 'cumplido.' : st === 'lograda' ? ('vuelve a la plaza de ' + PLAZA_NAME[q.region] + '.').replace('de el ', 'del ') : q.goal + (q.region !== (c.region || 1) ? ' (' + PLAZA_NAME[q.region].replace('el ', '') + ')' : '')), color: st === 'fin' ? 'var(--md-sys-color-tertiary)' : st === 'lograda' ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-on-surface)' }; }),
+      errands: Object.keys(QUESTS).filter(function (id) { return questState(c, id); }).map(function (id) { var q = QUESTS[id], st = questState(c, id); return { mark: st === 'fin' ? '✓' : st === 'lograda' ? '!' : '○', text: 'Opcional · ' + q.title + ' (' + q.who + '): ' + (st === 'fin' ? 'cumplido.' : st === 'lograda' ? ('vuelve a la plaza de ' + PLAZA_NAME[q.region] + '.').replace('de el ', 'del ') : q.goal + (q.region !== (c.region || 1) ? ' (' + PLAZA_NAME[q.region].replace('el ', '') + ')' : '')), color: st === 'fin' ? 'var(--md-sys-color-tertiary)' : st === 'lograda' ? 'var(--md-sys-color-primary-bright)' : 'var(--md-sys-color-on-surface)' }; }),
       actions: acts, party: party, empty: empty, hasFilters: hasFilters, filters: filters,
       gridClass: this.big ? 'mp-grid big' : 'mp-grid', big: this.big ? 'true' : 'false', growText: this.big ? '▾ Ver el mapa' : '▴ Ampliar', grow: function () { self.big = !self.big; self.refresh(); },
       recenter: function () { var st = document.querySelector('.mp-stage'); if (st) st.dataset.k = ''; self.focus = null; self.center(); },
-      goals: objectives(c).map(function (o) { return { text: o[0], mark: o[1] ? '✓' : '○', color: o[1] ? 'var(--md-sys-color-tertiary)' : 'var(--md-sys-color-on-surface)' }; }),
+      goals: objectives(c).map(function (o) {
+        var n = o[3] && NODES.find(function (x) { return x.id === o[3]; });
+        return { text: o[0], mark: o[1] ? '✓' : '○', color: o[1] ? 'var(--md-sys-color-tertiary)' : 'var(--md-sys-color-on-surface)',
+          tag: o[2] === 'req' ? 'Obligatorio' : 'Recomendado', tagCls: 'gl-tag ' + o[2], where: n && !o[1] ? n.name + ' ›' : '',
+          go: function () { if (!n || self.walking) return; var p = nodePos(c, n); reveal(c, p[0], p[1], 1); self.sel = p.slice(); self.focus = p.slice(); self.msg = ''; self.tab = 'lugar'; self.refresh(); } };
+      }).concat(marks(c).map(function (t) { return { text: t, mark: '★', color: 'var(--md-sys-color-secondary)', tag: 'Huella', tagCls: 'gl-tag', where: '', go: function () {} }; })),
       known: places.map(function (p) { return { name: p.n.name + (p.guard ? ' ⚔' : c.owned[p.n.id] ? ' ⚑' : ''), pick: function () { if (!self.walking) { self.sel = p.p.slice(); self.focus = p.p.slice(); self.msg = ''; self.tab = 'lugar'; self.refresh(); } } }; }),
       log: c.log.map(function (l) { return { text: l }; }),
       canTravel: (c.region || 1) < 4, travelLabel: ['Viajar a la Frontera de Bruma', 'Subir a las Cumbres de Escarcha', 'Descender a la Fortaleza de Aldren'][(c.region || 1) - 1] || '', wonTitle: c.region === 4 ? 'Fin de la historia' : '¡Victoria!',
@@ -2656,7 +2752,7 @@ else {
     { id: 'r2_oro', t: 'oro', x: 8, y: 15, name: 'Alijo de contrabandistas', zone: 4, gold: 400 },
     { id: 'r2_cofre1', t: 'cofre', x: 1, y: 2, name: 'Cofre en las ruinas', zone: 4 },
     { id: 'r2_entr', t: 'entrenamiento', x: 8, y: 3, name: 'Círculo de veteranos', zone: 4 },
-    { id: 'r2_vado', t: 'enemigo', x: 9, y: 5, name: 'Centinelas ahogados', zone: 4, g: { f: ['drowned', 'witch', 'skeleton'], s: 3.99, sc: 'tactic', lv: 7, n: 3 } },
+    { id: 'r2_vado', t: 'enemigo', x: 9, y: 5, name: 'Centinelas ahogados', zone: 4, hp: { drowned: 0.8, witch: 0.8, skeleton: 0.8 }, g: { f: ['drowned', 'witch', 'skeleton'], s: 3.99, sc: 'tactic', lv: 7, n: 3 } },
     { id: 'r2_mina', t: 'mina_oro', x: 10, y: 12, name: 'Mina anegada', zone: 4, mine: { gold: 350 }, g: { f: ['spider', 'troll'], s: 3.99, sc: 'normal', lv: 7, n: 3 } },
     { id: 'r2_aserr', t: 'aserradero', x: 3, y: 17, name: 'Aserradero hundido', zone: 4, mine: { wood: 4 }, g: { f: ['leech', 'witch'], s: 4.08, sc: 'normal', lv: 7, n: 3 } },
     { id: 'r2_obel', t: 'obelisco', x: 18, y: 2, name: 'Baliza de la Bruma', zone: 4 },
@@ -2719,7 +2815,7 @@ var NODES3 = [
   { id: 'r3_oro', t: 'oro', x: 3, y: 18, name: 'Caravana perdida', zone: 5, gold: 700 },
   { id: 'r3_cofre1', t: 'cofre', x: 1, y: 1, name: 'Cofre helado', zone: 5 },
   { id: 'r3_entr', t: 'entrenamiento', x: 7, y: 3, name: 'Escuela de las cumbres', zone: 5 },
-  { id: 'r3_paso', t: 'enemigo', x: 10, y: 5, name: 'Vigías de hielo', zone: 5, g: { f: ['golem', 'witch'], s: 6.6, sc: 'frost', lv: 11, n: 3 } },
+  { id: 'r3_paso', t: 'enemigo', x: 10, y: 5, name: 'Vigías de hielo', zone: 5, hp: { golem: 0.85, witch: 0.85 }, g: { f: ['golem', 'witch'], s: 6.6, sc: 'frost', lv: 11, n: 3 } },
   { id: 'r3_mina', t: 'mina_oro', x: 20, y: 3, name: 'Mina helada', zone: 5, mine: { gold: 450 }, g: { f: ['golem', 'frostwolf'], s: 7.29, sc: 'frost', lv: 12, n: 3 } },
   { id: 'r3_aserr', t: 'aserradero', x: 3, y: 22, name: 'Aserradero alpino', zone: 5, mine: { wood: 5 }, g: { f: ['yeti', 'troll'], s: 7.13, sc: 'frost', lv: 12, n: 3 } },
   { id: 'r3_obel', t: 'obelisco', x: 18, y: 1, name: 'Obelisco de Escarcha', zone: 5 },
@@ -2735,7 +2831,7 @@ var NODES3 = [
   { id: 'r3_cris', t: 'cristales', x: 37, y: 21, name: 'Cristales de magma', zone: 5, crystal: 8 },
   { id: 'r3_fort', t: 'castillo', x: 36, y: 11, name: 'Palacio de Veyr', zone: 5, fixed: true, g: { f: ['golem', 'vampire', 'lich'], s: 7.2, sc: 'frost', lv: 15, n: 4, affix: ['golem'], noFlee: false } },
   { id: 'r3_patrulla', t: 'enemigo', x: 14, y: 9, name: 'Cortesano errante', zone: 5, route: [[14, 9], [14, 10], [14, 11], [14, 12], [14, 13], [14, 12], [14, 11], [14, 10]], g: { f: ['vampire'], s: 6.98, sc: 'frost', lv: 12, n: 3 } },
-  { id: 'r3_manada', t: 'enemigo', x: 10, y: 17, name: 'La manada blanca', zone: 5, g: { f: ['frostwolf', 'frostwolf', 'frostwolf'], s: 7.2, sc: 'frost', lv: 11, n: 3 } },
+  { id: 'r3_manada', t: 'enemigo', x: 10, y: 17, name: 'La manada blanca', zone: 5, hp: { frostwolf: 0.85 }, g: { f: ['frostwolf', 'frostwolf', 'frostwolf'], s: 7.2, sc: 'frost', lv: 11, n: 3 } },
   { id: 'r3_yetis', t: 'enemigo', x: 24, y: 7, name: 'Paso del alud', zone: 5, g: { f: ['yeti', 'frostwolf'], s: 7.7, sc: 'frost', lv: 12, n: 3 } },
   { id: 'r3_corte', t: 'enemigo', x: 22, y: 16, name: 'Recepción sin invitados', zone: 5, g: { f: ['hollow', 'knight', 'hollow'], s: 7.2, sc: 'tactic', lv: 13, n: 4 } },
   { id: 'r3_ventisca', t: 'enemigo', x: 35, y: 16, name: 'Jardín de los olvidados', zone: 5, g: { f: ['yeti', 'hollow', 'frostwolf'], s: 7.9, sc: 'frost', lv: 14, n: 4 } },
@@ -2783,22 +2879,22 @@ var NODES4 = [
   { id: 'r4_oro', t: 'oro', x: 3, y: 22, name: 'Ofrendas abandonadas', zone: 6, gold: 1200 },
   { id: 'r4_cofre1', t: 'cofre', x: 1, y: 1, name: 'Cofre calcinado', zone: 6 },
   { id: 'r4_entr', t: 'entrenamiento', x: 8, y: 2, name: 'Patio de los juramentados', zone: 6 },
-  { id: 'r4_paso', t: 'enemigo', x: 12, y: 13, name: 'Vanguardia de ceniza', zone: 6, g: { f: ['golem', 'lich'], s: 8.1, sc: 'ash', lv: 15, n: 3 } },
-  { id: 'r4_mina', t: 'mina_oro', x: 22, y: 3, name: 'Mina de obsidiana', zone: 6, mine: { gold: 600 }, g: { f: ['golem', 'gargoyle'], s: 9.07, sc: 'ash', lv: 16, n: 3 } },
+  { id: 'r4_paso', t: 'enemigo', x: 12, y: 13, name: 'Vanguardia de ceniza', zone: 6, hp: { golem: 0.85, lich: 0.85 }, g: { f: ['golem', 'lich'], s: 8.1, sc: 'ash', lv: 15, n: 3 } },
+  { id: 'r4_mina', t: 'mina_oro', x: 22, y: 3, name: 'Mina de obsidiana', zone: 6, mine: { gold: 600 }, hp: { golem: 0.8, gargoyle: 0.8 }, g: { f: ['golem', 'gargoyle'], s: 9.07, sc: 'ash', lv: 16, n: 3 } },
   { id: 'r4_aserr', t: 'aserradero', x: 5, y: 25, name: 'Bosque quemado', zone: 6, mine: { wood: 6 }, g: { f: ['troll', 'troll', 'witch'], s: 8.86, sc: 'ash', lv: 16, n: 4 } },
   { id: 'r4_merc', t: 'mercader', x: 30, y: 9, name: 'El que comercia en sombras', zone: 6 },
   { id: 'r4_cofre2', t: 'cofre', x: 18, y: 26, name: 'Cofre entre huesos', zone: 6 },
   { id: 'r4_cristal', t: 'mina_cristal', x: 26, y: 16, name: 'Grieta de cristal', zone: 6, mine: { crystal: 5 }, g: { f: ['hydra', 'witch'], s: 6.63, sc: 'ash', lv: 17, n: 4 } },
   { id: 'r4_altar', t: 'altar', x: 30, y: 21, name: 'Altar de la última luz', zone: 6 },
   { id: 'r4_nido', t: 'cripta', x: 33, y: 2, name: 'Nido del Dragón', zone: 6, about: 'La guarida del dragón. Vaciarla es la primera llave del Portón Negro.', g: { f: ['dragon'], s: 9.29, sc: 'ash', lv: 18, n: 4 } },
-  { id: 'r4_abismo', t: 'enemigo', x: 31, y: 24, name: 'Campeón del Abismo', zone: 6, g: { f: ['abyss'], s: 6.4, sc: 'ash', lv: 19, n: 4 } },
+  { id: 'r4_abismo', t: 'enemigo', x: 31, y: 24, name: 'Campeón del Abismo', zone: 6, hp: { abyss: 0.8 }, g: { f: ['abyss'], s: 6.4, sc: 'ash', lv: 19, n: 4 } },
   { id: 'r4_guard', t: 'enemigo', x: 34, y: 13, name: 'Guardia Negra', zone: 6, g: { f: ['armor', 'vampire', 'knight'], s: 9.29, sc: 'ash', lv: 18, n: 4 } },
   { id: 'r4_porton', t: 'porton', x: 36, y: 13, name: 'Portón Negro', zone: 6, fixed: true, about: 'Pide vaciar el Nido del Dragón. Las luces de Cuervo y Escarcha harán el resto.' },
   { id: 'r4_oro2', t: 'oro', x: 45, y: 3, name: 'Tributo de la corte', zone: 6, gold: 2000 },
   { id: 'r4_cris', t: 'cristales', x: 45, y: 24, name: 'Lágrimas de obsidiana', zone: 6, crystal: 10 },
-  { id: 'r4_fort', t: 'castillo', x: 45, y: 13, name: 'Ciudadela Final', zone: 6, fixed: true, about: 'El trono del rey Aldren.', g: { f: ['lich', 'king', 'knight'], s: 6.6, sc: 'ash', lv: 20, n: 4, noFlee: false } },
+  { id: 'r4_fort', t: 'castillo', x: 45, y: 13, name: 'Ciudadela Final', zone: 6, hp: { king: 0.85, lich: 0.85, knight: 0.85 }, fixed: true, about: 'El trono del rey Aldren.', g: { f: ['lich', 'king', 'knight'], s: 6.6, sc: 'ash', lv: 20, n: 4, noFlee: false } },
   { id: 'r4_patrulla', t: 'enemigo', x: 29, y: 8, name: 'Dragón en vuelo', zone: 6, route: [[29, 8], [29, 9], [29, 10], [29, 11], [29, 12], [29, 11], [29, 10], [29, 9], [29, 8], [29, 7]], g: { f: ['dragon'], s: 7.56, sc: 'ash', lv: 17, n: 4 } },
-  { id: 'r4_heraldos', t: 'enemigo', x: 22, y: 13, name: 'Pregón del rey', zone: 6, g: { f: ['herald', 'knight', 'gargoyle'], s: 8.0, sc: 'ash', lv: 16, n: 4 } },
+  { id: 'r4_heraldos', t: 'enemigo', x: 22, y: 13, name: 'Pregón del rey', zone: 6, hp: { herald: 0.8, knight: 0.8, gargoyle: 0.8 }, g: { f: ['herald', 'knight', 'gargoyle'], s: 8.0, sc: 'ash', lv: 16, n: 4 } },
   { id: 'r4_estatuas', t: 'enemigo', x: 17, y: 16, name: 'El corredor de estatuas', zone: 6, g: { f: ['gargoyle', 'gargoyle'], s: 8.4, sc: 'ash', lv: 16, n: 4 } },
   { id: 'r4_salon', t: 'enemigo', x: 42, y: 8, name: 'Salón de los juramentos', zone: 6, g: { f: ['armor', 'lich', 'herald'], s: 7.6, sc: 'ash', lv: 19, n: 4 } },
   { id: 'r4_vigilia', t: 'enemigo', x: 42, y: 19, name: 'La última vigilia', zone: 6, g: { f: ['armor', 'gargoyle', 'vampire'], s: 8.2, sc: 'ash', lv: 19, n: 4 } },
@@ -2812,6 +2908,12 @@ REGIONS[4] = { name: 'Fortaleza de Aldren', GRID: GRID4, NODES: NODES4, START: [
 ALL_NODES = ALL_NODES.concat(NODES4);
 // Los lugares de los encargos viven en su región; solo se ven mientras están activos.
 Object.keys(QUESTS).forEach(function (k) { var q = QUESTS[k].node; q.q = k; REGIONS[QUESTS[k].region].NODES.push(q); });
+[[1, 16, 3, 16, 7], [2, 23, 3, 23, 18], [3, 29, 3, 29, 20], [4, 29, 1, 32, 26]].forEach(function (s) {
+  ['mov', 'oro'].forEach(function (kind, i) {
+    var node = { id: 'senda' + s[0] + kind, t: 'senda', senda: kind, x: s[1 + i * 2], y: s[2 + i * 2], name: SENDAS[kind].name, zone: s[0] === 1 ? 2 : s[0] + 2, about: SENDAS[kind].about + ' Solo podréis elegir una de las dos veredas.' };
+    REGIONS[s[0]].NODES.push(node); ALL_NODES.push(node);
+  });
+});
 </script>
 </body>
 </html>

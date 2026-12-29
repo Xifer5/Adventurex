@@ -18,6 +18,10 @@ const { chromium } = require(process.argv[2] || 'playwright');
   p.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 140)));
   const shot = n => p.screenshot({ path: n + '.png' });
   const click = async t => { await p.getByRole('button', { name: t }).first().click(); await p.waitForTimeout(400); };
+  // Cada paso crítico se comprueba: si algo se rompe, la prueba termina con error.
+  const failures = [];
+  const check = async (name, ok) => { if (!ok) { failures.push(name); console.log('FALLO', name); } };
+  const save = () => p.evaluate(() => JSON.parse(localStorage.getItem('brisaluz.partida.v1') || 'null'));
   const info = () => p.evaluate(() => ({ focus: document.activeElement && (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim().slice(0, 30)), dialogs: [...document.querySelectorAll('[role=dialog]')].filter(d => d.offsetWidth).map(d => d.getAttribute('aria-label')) }));
   await p.goto('http://localhost:8799'); await p.waitForTimeout(2500); await shot('n-menu');
   await click('Opciones'); await shot('n-options'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -31,7 +35,7 @@ const { chromium } = require(process.argv[2] || 'playwright');
   await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400); await shot('n-land'); await p.setViewportSize({ width: 1440, height: 930 });
   await skip(); await p.waitForTimeout(1500);
   // La historia desemboca en el primer combate: se juega y se sigue leyendo.
-  console.log('combate de la plaza', await p.locator('.mbar').count() > 0); await shot('n-plaza');
+  await check('la historia desemboca en el combate de la plaza', await p.locator('.mbar').count() > 0); await shot('n-plaza');
   for (let i = 0; i < 80; i++) {
     const back = p.getByRole('button', { name: 'Volver al mapa' }); if (await back.count()) { await back.click(); break; }
     const ok = p.getByRole('button', { name: 'Entendido' }); if (await ok.count()) await ok.click();
@@ -44,6 +48,7 @@ const { chromium } = require(process.argv[2] || 'playwright');
   // La pantalla de recompensas va encima del mapa: se cierra antes de seguir.
   const got = p.getByRole('dialog', { name: 'Recompensas' }); if (await got.count()) { await shot('n-spoils'); await got.locator('button').click(); await p.waitForTimeout(300); }
   await shot('n-map');
+  await check('tras la plaza se vuelve al mapa con la partida guardada', await p.locator('.mp-game').count() > 0 && !!((await save()) || {}).plaza);
   console.log('toast', await p.locator('.mp-toast').count()); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('toast tras Escape', await p.locator('.mp-toast').count());
   for (const t of ['Grupo', 'Lugares', 'Diario']) { await click(t); await shot('n-tab-' + t); }
   await click('Lugar'); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); await shot('n-mmap');
@@ -52,7 +57,10 @@ const { chromium } = require(process.argv[2] || 'playwright');
   await dl.saveAs('save.json');
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.getByRole('button', { name: 'Importar partida' }).click()]);
   p.once('dialog', d => d.accept()); await fc.setFiles('save.json'); await p.waitForTimeout(600);
-  console.log('import', await p.locator('[role=status]').allTextContents()); await shot('n-mopts');
+  await check('exportar la partida', fs.statSync('save.json').size > 200);
+  await check('importar la partida', (await p.locator('[role=status]').allTextContents()).join().includes('importada')); await shot('n-mopts');
+  const before = await save(); await p.reload(); await p.waitForTimeout(1500); await p.getByRole('button', { name: /Continuar/ }).first().click(); await p.waitForTimeout(600);
+  const after = await save(); await check('cargar la partida guardada', !!after && after.gold === before.gold && after.party.length === before.party.length && await p.locator('.mp-game').count() > 0);
   await p.setViewportSize({ width: 1440, height: 930 });
   await p.goto('http://localhost:8799/Main.dc.html'); await p.waitForTimeout(2500); await shot('n-combat');
   await click(/Práctica/); await shot('n-combat-menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('menu abierto tras Escape', await p.locator('.pm').count());
@@ -60,5 +68,5 @@ const { chromium } = require(process.argv[2] || 'playwright');
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); await shot('n-mcombat'); await click(/Práctica/); await shot('n-mcombat-menu');
   await p.setViewportSize({ width: 1440, height: 930 }); await p.goto('http://localhost:8799/Heroe.dc.html'); await p.waitForTimeout(2000); await shot('n-hero');
   console.log('externas', external); console.log('errores', [...new Set(errors)]);
-  await br.close(); console.log('capturas en', shots); process.exit(errors.length || external.length ? 1 : 0);
+  await br.close(); console.log('capturas en', shots); process.exit(errors.length || external.length || failures.length ? 1 : 0);
 })().catch(e => { console.log('FALLO', e.message.slice(0, 600)); process.exit(1); });
