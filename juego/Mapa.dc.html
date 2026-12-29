@@ -179,8 +179,13 @@ body{margin:0;background:var(--md-sys-color-surface)}
 .mp .mp-end{display:none}
 .mp .mp-fab,.mp .mp-center{display:flex;position:absolute;right:8px;z-index:7;align-items:center;justify-content:center;border:2px solid var(--md-sys-color-primary);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-primary-bright);font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .mp .mp-fab{top:8px;min-height:48px;padding:0 16px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-body-medium-size)}
-.mp .mp-goal{right:auto;left:8px;top:64px;max-width:calc(100% - 140px)}
-.mp .mp-goal{flex-direction:column;align-items:flex-start;gap:0}
+/* El objetivo va en una franja propia sobre el mapa: no tapa ninguna casilla. */
+.mp .mp-goal{left:0;right:0;top:0;max-width:none;height:40px;min-height:40px;padding:0 12px;gap:8px;border-width:0 0 1px;border-radius:0;white-space:nowrap}
+.mp .mp-goal b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:var(--md-sys-typescale-body-small-size)}
+.mp .mp-goal::after{content:"›";margin-left:auto;font-size:var(--md-sys-typescale-title-large-size);color:var(--md-sys-color-primary-bright)}
+.mp .mp-main:has(.mp-goal) .mp-stage{top:40px}
+.mp .mp-main:has(.mp-goal) .mp-fab{top:48px}
+.mp .mp-main:has(.mp-goal) .mp-center{top:104px}
 .mp .mp-center{top:64px;width:48px;height:48px;border-radius:var(--md-sys-shape-corner-large);font-size:var(--md-sys-typescale-title-large-size)}
 .mp .mp-grow{display:block;flex:none;position:sticky;top:-10px;z-index:3;min-height:48px;margin:-10px 0 -6px;border:0;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-weight:800}
 .mp .mp-head .mp-res{width:auto;margin-left:0;flex:1 1 100%}
@@ -304,7 +309,7 @@ body{margin:0;background:var(--md-sys-color-surface)}
 <div class="mn-heroes" aria-hidden="true"><sc-for list="{{menu.heroes}}" as="h" hint-placeholder-count="3"><div class="mn-hero"><sc-for list="{{h.layers}}" as="y" hint-placeholder-count="2"><img src="{{y.src}}" alt=""></sc-for></div></sc-for></div>
 <h1 class="mn-title">Las luces de Valdren</h1>
 <p class="mn-sub">Un reino que no deja morir a nadie. Una mesa donde todavía no tienes sitio.</p>
-<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 18 · 28 de diciembre</p>
+<p class="mn-sub" style="opacity: .7; font-size: var(--md-sys-typescale-label-small-size)">Versión 19 · 28 de diciembre</p>
 <sc-if value="{{menu.hasSave}}" hint-placeholder-val="{{false}}"><button class="mn-btn mn-main" onClick="{{menu.resume}}"><span>Continuar</span><small>{{menu.saveText}}</small></button></sc-if>
 <button class="{{menu.playClass}}" onClick="{{menu.play}}"><span>Empezar juego</span></button>
 <button class="mn-btn" onClick="{{menu.openOptions}}"><span>Opciones</span></button>
