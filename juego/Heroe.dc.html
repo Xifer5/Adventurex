@@ -709,6 +709,7 @@ class Component extends DCLogic {
     var self = this, c = this.camp(), h = this.hero(), st = full(h), kind = kindOf(h.id);
     h.hp = Math.min(h.hp, st.maxHp); h.mp = Math.min(h.mp, st.maxMp);
     if (this.props.save) saveGame(this.props.save);
+    if (this.sel === undefined && this.props.book && c.books.indexOf(this.props.book) >= 0) this.sel = { kind: 'book', id: this.props.book };
     var tab = this.tab || 'all', sel = this.sel, note = this.note || '';
     var set = function (patch) { Object.assign(self, { note: '' }, patch); self.refresh(); };
     var faceOf = function (id) { var k = CROP[id]; return { img: PICS[id], iw: (20000 / k[2]) + '%', il: (-100 * k[0] / k[2]) + '%', it: (-100 * k[1] / k[2]) + '%' }; };
@@ -799,8 +800,17 @@ class Component extends DCLogic {
         var msg;
         if (b.spell) { h.known.push(b.spell); msg = HERO_NAME[h.id] + ' aprende ' + SKILL_NAMES[b.spell] + '. Equípalo en sus habilidades.'; }
         else { var gained = Math.round(b.xp * ({ dificil: 0.85, legendaria: 0.75, imposible: 0.65 }[c.diff] || 1)), was = full(h), ups = heroXp(h, gained), is = full(h); msg = HERO_NAME[h.id] + ' gana ' + gained + ' XP' + (ups ? ' y sube a nivel ' + h.level + ': ataque +' + (is.atk - was.atk) + ', magia +' + (is.mag - was.mag) + ', defensa +' + (is.def - was.def) + ', vida +' + (is.maxHp - was.maxHp) : '') + '.'; }
-        set({ sel: null, note: msg });
+        set({ sel: b.spell ? { kind: 'learned', id: b.spell } : null, note: msg });
       }, true, !can || known);
+    } else if (sel && sel.kind === 'learned') {
+      var full4 = h.skills.length >= 4;
+      d = { name: SKILL_NAMES[sel.id], color: '#c9a6ff', type: 'Recién aprendido', img: ITEMPICS.mochila, desc: full4 ? 'Ya lleváis cuatro habilidades: elige cuál dejar.' : 'Equípalo para usarlo en combate.', warn: '' };
+      (full4 ? h.skills.slice() : [null]).forEach(function (old) {
+        button(old ? 'Cambiar por ' + SKILL_NAMES[old] : 'Equipar', function () {
+          if (old) h.skills.splice(h.skills.indexOf(old), 1, sel.id); else h.skills.push(sel.id);
+          set({ sel: null, note: HERO_NAME[h.id] + ' lleva ahora ' + SKILL_NAMES[sel.id] + '.' });
+        }, !old);
+      });
     } else if (sel && sel.kind === 'quest') {
       var q = questItems(c).find(function (x) { return x.name === sel.id; });
       if (q) d = { name: q.name, color: 'var(--md-extended-color-ember)', type: 'Objeto de misión', img: itemPic(q), desc: q.desc, warn: '' };

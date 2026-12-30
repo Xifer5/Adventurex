@@ -35,6 +35,7 @@ const { chromium } = require(process.argv[2] || 'playwright');
   await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400); await shot('n-land'); await p.setViewportSize({ width: 1440, height: 930 });
   await skip(); await p.waitForTimeout(1500);
   // La historia desemboca en el primer combate: se juega y se sigue leyendo.
+  await p.locator('.mbar').first().waitFor({ timeout: 20000 }).catch(() => {});
   await check('la historia desemboca en el combate de la plaza', await p.locator('.mbar').count() > 0); await shot('n-plaza');
   for (let i = 0; i < 80; i++) {
     const back = p.getByRole('button', { name: 'Volver al mapa' }); if (await back.count()) { await back.click(); break; }
@@ -61,6 +62,35 @@ const { chromium } = require(process.argv[2] || 'playwright');
   await check('importar la partida', (await p.locator('[role=status]').allTextContents()).join().includes('importada')); await shot('n-mopts');
   const before = await save(); await p.reload(); await p.waitForTimeout(1500); await p.getByRole('button', { name: /Continuar/ }).first().click(); await p.waitForTimeout(600);
   const after = await save(); await check('cargar la partida guardada', !!after && after.gold === before.gold && after.party.length === before.party.length && await p.locator('.mp-game').count() > 0);
+  // En el teléfono: ranuras, vereda de cazadores y la ayuda tras una derrota.
+  await p.setViewportSize({ width: 390, height: 844 }); p.on('dialog', d => d.accept());
+  const load = async patch => {
+    await p.evaluate(x => { const k = 'brisaluz.partida.v1'; localStorage.setItem(k, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k)), x))); }, patch);
+    await p.reload(); await p.waitForTimeout(900); await p.getByRole('button', { name: /Continuar/ }).first().click(); await p.waitForTimeout(600); await skip();
+  };
+  await load({ plaza: true, read: { s1: true, s2: true, s2b: true }, node: { forja: true }, q: { perro: 'fin' }, choices: { plaza: 1 } });
+  await check('la franja del móvil muestre el siguiente paso', (await p.locator('.mp-goal b').innerText()).length > 0);
+  const kept = c => JSON.stringify([c.choices, c.node, c.q, c.bag, c.party.map(h => h.eq)]);
+  const original = await save();
+  await p.reload(); await p.waitForTimeout(900); await p.getByRole('button', { name: 'Opciones' }).click(); await p.getByRole('button', { name: 'Guardar en Ranura 1' }).click(); await p.waitForTimeout(300);
+  await p.evaluate(() => { const k = 'brisaluz.partida.v1'; localStorage.setItem(k, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k)), { choices: {}, node: {}, q: {}, bag: ['anillo_sabio'] }))); });
+  await p.getByRole('button', { name: 'Cargar Ranura 1' }).click(); await p.waitForTimeout(400);
+  await check('cargar una ranura conserva decisiones, equipo y encargos', kept(await save()) === kept(original));
+  await p.getByRole('button', { name: 'Volver' }).click(); await p.getByRole('button', { name: /Continuar/ }).first().click(); await p.waitForTimeout(600); await skip();
+
+  const feathers = (await save()).items.feather || 0;
+  await load({ pos: [16, 7], senda: {}, mp: 40, seen: Object.assign((await save()).seen, { '16,7': true }) });
+  await p.getByRole('button', { name: /^Lugares/ }).click(); await p.getByRole('button', { name: /Refugio de cazadores/ }).first().click(); await p.waitForTimeout(400);
+  await p.getByRole('button', { name: /senda de los cazadores/ }).click(); await p.waitForTimeout(400);
+  await check('las plumas de la vereda llegan al momento', (await save()).items.feather === feathers + 2);
+
+  const party = (await save()).party; party[0].id = 'mira'; party[0].skills = ['cure1', 'prayer']; party[0].known = [];
+  await load({ party, first: 'mira', books: ['libro_chain'], defeat: { id: 'castillo', place: 'Castillo Cuervo', round: 6, interrupts: 0, foes: [], lost: 0 } });
+  await p.getByRole('button', { name: 'Abrir la mochila' }).click(); await p.waitForTimeout(600); await shot('n-libro');
+  await p.getByRole('button', { name: /Que lo lea/ }).click(); await p.waitForTimeout(400);
+  await p.getByRole('button', { name: 'Equipar', exact: true }).click(); await p.waitForTimeout(400);
+  await check('de la derrota se llega al libro y se equipa', (await save()).party[0].skills.includes('chain'));
+
   await p.setViewportSize({ width: 1440, height: 930 });
   await p.goto('http://localhost:8799/Main.dc.html'); await p.waitForTimeout(2500); await shot('n-combat');
   await click(/Práctica/); await shot('n-combat-menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('menu abierto tras Escape', await p.locator('.pm').count());

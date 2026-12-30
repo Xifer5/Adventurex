@@ -1,6 +1,7 @@
 // Simula los combates del mapa con el motor real del juego.
 // Uso: node herramientas/simular.js [carpeta del juego] [combates por lugar]
 // SIN_FORJA=1 quita las forjas y SIN_EQUIPO=1 el equipo raro, por separado. HERO=lyra cambia de protagonista.
+// VEYR=1 simula la Ciudadela habiendo perdonado a Veyr.
 // DIFF=dificil cambia la dificultad; REAL=1 usa el nivel que de verdad alcanza el jugador.
 // El primer guardia de la Fortaleza se simula a nivel 17, el mínimo para bajar hasta él.
 const fs = require('fs');
@@ -72,7 +73,7 @@ function choose(g) {
 }
 
 function fight(node) {
-  const c = { party: makeParty(node), items: { potion: 4, ether: 2, tonic: 2, feather: 1 }, diff: DIFF, fights: 9, choices: {}, first: process.env.HERO || 'bram' };
+  const c = { party: makeParty(node), items: { potion: 4, ether: 2, tonic: 2, feather: 1 }, diff: DIFF, fights: 9, choices: { veyr: Number(process.env.VEYR || 0) }, first: process.env.HERO || 'bram' };
   const g = new M.Engine('normal', DIFF, {}, W.battleFor(c, node));
   let turns = 0; g.advance();
   while (g.phase !== 'over' && turns < 600) {

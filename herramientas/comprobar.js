@@ -7,7 +7,7 @@ const src = html.slice(at, html.indexOf('</script>', at));
 const store = {};
 global.window = {}; global.DCLogic = class {};
 global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
-const W = new Function(src + '; return { REGIONS, QUESTS, SAVE_KEY, loadGame, markOld, setRegion, gateOpen, passable, newCampaign, objectives, income, paydays };')();
+const W = new Function(src + '; return { REGIONS, QUESTS, SAVE_KEY, ALL_NODES, withChoices, shortcut, findPath, FORDS, HUNT, battleFor, loadGame, markOld, setRegion, gateOpen, passable, newCampaign, objectives, income, paydays };')();
 
 let failed = 0;
 const check = (name, ok, detail) => { if (!ok) { failed++; console.log('FALLO', name, detail || ''); } };
@@ -66,6 +66,32 @@ for (const r of [2, 3, 4]) {
   check('partida antigua en región ' + r + ': cobros', W.paydays(c) === 3 && W.income(c).gold > 100);
   c.cobros = 0;
   check('sin cobros queda el ingreso base', W.income(c).gold === 100 && W.income(c).dry === true);
+}
+// La Ciudadela conserva sus ajustes de vida en las dos ramas de la decisión sobre Veyr.
+const fort = W.ALL_NODES.find(n => n.id === 'r4_fort');
+for (const veyr of [0, 1]) {
+  const hp = W.withChoices({ choices: { veyr } }, fort).hp;
+  check('Ciudadela, veyr ' + veyr + ': ajustes conservados', hp.lich === fort.hp.lich && hp.knight === fort.hp.knight && Math.abs(hp.king - fort.hp.king * (veyr === 1 ? 0.9 : 1.06)) < 1e-9, JSON.stringify(hp));
+}
+// El atajo solo existe si todo el trayecto se ha recorrido o visto.
+{
+  const c = W.newCampaign('bram'), town = W.REGIONS[1].TOWN, t = town.join();
+  W.setRegion(c); c.pos = [14, 11]; c.seen = { [t]: true, [c.pos.join()]: true };
+  check('sin camino visto no hay atajo', !W.shortcut(c, town));
+  for (let x = 0; x < 20; x++) for (let y = 0; y < 16; y++) c.seen[x + ',' + y] = true;
+  check('con el camino visto hay atajo', !!W.shortcut(c, town));
+}
+// La atalaya abre un cruce que acorta camino, sin saltarse el portón.
+for (const r of [1, 2, 3, 4]) {
+  const c = W.newCampaign('bram'); c.region = r; c.senda = { [r]: 'mov' };
+  const R = W.REGIONS[r], goal = R.NODES.find(n => n.id === BEHIND[r]);
+  check('región ' + r + ': el cruce no abre el portón', !reach(c).has(goal.x + ',' + goal.y));
+  for (const [x, y] of W.FORDS[r]) check('región ' + r + ': el cruce se puede pisar', W.passable(c, x, y));
+  c.senda = {};
+  check('región ' + r + ': sin atalaya el cruce está cerrado', W.FORDS[r].every(([x, y]) => !W.passable(c, x, y)));
+  check('región ' + r + ': los cazadores señalan un combate que existe', R.NODES.some(n => n.id === W.HUNT[r].node && n.g));
+  c.senda = { [r]: 'oro' };
+  check('región ' + r + ': la ventaja llega al combate', W.battleFor(c, R.NODES.find(n => n.id === W.HUNT[r].node)).hunt === W.HUNT[r].flag);
 }
 console.log(failed ? failed + ' comprobaciones fallidas' : 'mapas y partidas antiguas: todo bien');
 process.exit(failed ? 1 : 0);
